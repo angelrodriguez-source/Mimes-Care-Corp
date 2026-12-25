@@ -52,12 +52,17 @@ const conConflicto = (hoyo: number) => props.partida.jugadores.some(j => golpe(j
 const primeroSinAcabar = () => props.partida.hoyos.findIndex(h => !completo(h.n))
 const indice = ref(Math.max(0, primeroSinAcabar()))
 const hoyo = computed(() => props.partida.hoyos[indice.value]!)
+// Quien apunta «completo» tiene la salida a mano en la fila, sin abrir el detalle
+const conSalida = computed(() => golf.identidad?.perfil?.detalle === 'completo' && hoyo.value.par > 3)
 const ultimo = computed(() => indice.value === props.partida.hoyos.length - 1)
 const todoApuntado = computed(() => props.partida.hoyos.every(h => completo(h.n)))
 
 const tira = ref<HTMLElement>()
+// Se ha apuntado algo en esta visita al hoyo: aunque ya esten todos, falta darlo por bueno
+const tocado = ref(false)
 function ir(i: number) {
   indice.value = i
+  tocado.value = false
   hojaDe.value = null
   void nextTick(centrar)
 }
@@ -90,6 +95,7 @@ const tabla = computed(() => {
 const enMayuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1)
 
 function apuntar(jugador: string, cambios: Partial<Apunte>) {
+  tocado.value = true
   store.apuntar(props.partida.id, jugador, hoyo.value.n, cambios)
 }
 
@@ -110,6 +116,7 @@ function darA(jugador: string | null, tiene: (e: Extra) => boolean, poner: (e: E
     const si = j.id === jugador
     if (tiene(extra) !== si) cambios[j.id] = { extra: limpiarExtra(poner(extra, si)) }
   }
+  tocado.value = true
   store.apuntarHoyo(props.partida.id, hoyo.value.n, cambios)
 }
 
@@ -302,7 +309,7 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
                 {{ f.nombre }}
                 <i v-if="f.recibe" class="puntos" :aria-label="f.recibe > 0 ? `recibe ${f.recibe}` : `da ${-f.recibe}`">{{ f.recibe > 0 ? '●'.repeat(f.recibe) : '−'.repeat(-f.recibe) }}</i>
               </strong>
-              <small>{{ [f.total, enMayuscula(f.resultado)].filter(Boolean).join(' · ') || 'Ver detalle' }}</small>
+              <small>{{ [f.total, enMayuscula(f.resultado)].filter(Boolean).join(' · ') || (f.miembros.length > 1 ? 'Detalle' : 'Ver detalle') }}</small>
             </span>
           </button>
           <ContadorGolpes
@@ -312,7 +319,7 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
           <button v-else class="raya-puesta" @click="apuntar(f.id, { raya: false })">Raya <small>quitar</small></button>
         </div>
 
-        <div v-if="conPutts || borrones || (pide.has('salida') && f.miembros.length > 1)" class="abajo">
+        <div v-if="conPutts || conSalida || borrones || (pide.has('salida') && f.miembros.length > 1)" class="abajo">
           <label v-if="conPutts && f.g.golpes !== null" class="mini">
             Putts
             <ContadorGolpes
@@ -320,6 +327,12 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
               :model-value="f.g.putts" @update:model-value="apuntar(f.id, { putts: $event })"
             />
           </label>
+          <div v-if="conSalida && f.miembros.length === 1" class="salida-de" role="group" :aria-label="`Salida de ${f.nombre}`">
+            <button
+              v-for="s in SALIDAS" :key="s.valor" class="g-chip marca" :aria-pressed="f.g.salida === s.valor"
+              @click="apuntar(f.id, { salida: f.g.salida === s.valor ? null : s.valor })"
+            >{{ s.texto }}</button>
+          </div>
           <button
             v-if="borrones && apuntado(f.id, hoyo.n)" class="g-chip marca" :aria-pressed="!!f.g.extra?.borron"
             :disabled="!f.g.extra?.borron && borrones.quedan(f.id) <= 0" @click="ponerExtra(f.id, { borron: !f.g.extra?.borron })"
@@ -338,7 +351,7 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 
   <div class="pasar">
     <button class="g-boton claro" :disabled="indice === 0" aria-label="Hoyo anterior" @click="ir(indice - 1)"><IconoLinea nombre="atras" /></button>
-    <button v-if="!completo(hoyo.n)" class="g-boton fuerte" @click="confirmar"><IconoLinea nombre="hecho" /> Confirmar hoyo</button>
+    <button v-if="!completo(hoyo.n) || tocado" class="g-boton fuerte" @click="confirmar"><IconoLinea nombre="hecho" /> Confirmar hoyo</button>
     <button v-else-if="todoApuntado || ultimo" class="g-boton" @click="emit('terminar')">Ver el marcador</button>
     <button v-else class="g-boton" @click="ir(indice + 1)">Hoyo {{ partida.hoyos[indice + 1]!.n }} <IconoLinea nombre="adelante" /></button>
   </div>
