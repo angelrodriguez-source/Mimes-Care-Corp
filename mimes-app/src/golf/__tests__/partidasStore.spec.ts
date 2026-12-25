@@ -7,7 +7,7 @@ const s = vi.hoisted(() => ({
   subirPartida: vi.fn(), subirCambios: vi.fn(), subirGolpes: vi.fn(), subirGreen: vi.fn(), subirPerfil: vi.fn(),
 }))
 vi.mock('../services/golfService', () => s)
-const golf = reactive({ identidad: null as { userId: string; id: string } | null, ponerPerfil: () => {} })
+const golf = reactive({ identidad: null as { userId: string; id: string } | null, ponerPerfil: () => {}, ponerAlDia: vi.fn() })
 vi.mock('../stores/golfStore', () => ({ useGolfStore: () => golf }))
 
 import { usePartidasStore } from '../stores/partidasStore'
@@ -318,6 +318,26 @@ describe('deshacer', () => {
     expect(store.datos.partidas[id]!.golpes['j1:1']!.golpes).toBeNull()
   })
 
+  it('no se lleva por delante lo que otro movil corrigio despues', async () => {
+    const { store, id } = conPartida()
+    s.descargar.mockImplementation(async () => ({ datos: { ...NADA, partidas: [comoServidor(store, id)] }, fallo: null }))
+    store.apuntarHoyo(id, 1, { j1: { golpes: 4 }, j2: { golpes: 4 } })
+    await store.sincronizar()
+    // Otro movil corrige a j2: llega con su propia marca
+    const servidor = comoServidor(store, id)
+    servidor.golpes = servidor.golpes.map((g: { jugador: string }) => (g.jugador === 'j2' ? { ...g, golpes: 7, version: 2, marca: 99, por: 'j2' } : { ...g, por: 'j1' }))
+    s.descargar.mockResolvedValue({ datos: { ...NADA, partidas: [servidor] }, fallo: null })
+    await store.sincronizar()
+    expect(store.datos.partidas[id]!.golpes['j2:1']).toMatchObject({ golpes: 7 })
+
+    expect(store.deshacer(id)).toBe(1)
+    const { golpes } = store.datos.partidas[id]!
+    expect(golpes['j1:1']!.golpes).toBeNull()
+    expect(golpes['j2:1']).toMatchObject({ golpes: 7, version: 2 })
+    expect(golpes['j2:1']!.sucio).toBeUndefined()
+    expect(store.avisoSuelto).toBe('deshacer')
+  })
+
   it('lo deshecho tambien sube', async () => {
     const { store, id } = conPartida()
     s.descargar.mockImplementation(async () => ({ datos: { ...NADA, partidas: [comoServidor(store, id)] }, fallo: null }))
@@ -339,6 +359,43 @@ describe('ajustes sueltos', () => {
     store.guardarPerfil({ apodo: 'Anita' })
     await store.sincronizar()
     expect(s.subirPerfil).toHaveBeenLastCalledWith({ apodo: 'Anita' })
+  })
+
+  it('a quien llega tarde se le apunta raya en lo ya jugado, y sube despues de su alta', async () => {
+    const { store, id } = conPartida()
+    store.apuntar(id, 'j1', 1, { golpes: 4 })
+    store.apuntar(id, 'j1', 2, { golpes: 5 })
+    store.apuntar(id, 'j1', 4, { golpes: 5 }) // se saltaron el 3
+    const pasos = store.pasosDe(id).length
+    store.editarPartida(id, { anadir: [{ id: 'j2', indice: null, barra: null, hcp: 0 }] })
+    const { golpes } = store.datos.partidas[id]!
+    expect([1, 2, 3, 4, 5].map(n => golpes[`j2:${n}`]?.raya ?? false)).toEqual([true, true, false, true, false])
+    // No es un paso que se pueda deshacer por descuido
+    expect(store.pasosDe(id)).toHaveLength(pasos)
+    const orden: string[] = []
+    s.subirCambios.mockImplementation(async () => { orden.push('alta'); return BIEN })
+    s.subirGolpes.mockImplementation((p, d, lote: Lote) => { orden.push('golpes'); return aceptar(p, d, lote) })
+    await store.sincronizar()
+    // Lo de j1 estaba pendiente de antes: sube sin lo de j2, que espera a su alta
+    expect(orden).toEqual(['golpes', 'alta', 'golpes'])
+    const [antes, despues] = s.subirGolpes.mock.calls.map(c => (c[2] as Lote).map(g => g.jugador))
+    expect([antes, despues]).toEqual([['j1', 'j1', 'j1'], ['j2', 'j2', 'j2']])
+    expect(store.pendientes).toBe(0)
+  })
+
+  it('lo que el servidor sabe de mi llega a mi identidad, con lo mio pendiente encima', async () => {
+    const store = abrir()
+    const yo = { id: 'j1', apodo: 'Ana', activo: true, indice: 15.2, perfil: { lema: 'viejo', plantillas: [] } }
+    s.descargar.mockResolvedValue({ datos: { ...NADA, jugadores: [yo] }, fallo: null })
+    await store.sincronizar()
+    expect(golf.ponerAlDia).toHaveBeenLastCalledWith(expect.objectContaining({ indice: 15.2, perfil: { lema: 'viejo', plantillas: [] } }))
+    // Un cambio mio hecho mientras baja manda sobre lo que baja; lo demas viene del servidor
+    s.descargar.mockImplementationOnce(async () => {
+      store.guardarPerfil({ perfil: { lema: 'nuevo' } })
+      return { datos: { ...NADA, jugadores: [{ ...yo, indice: 14 }] }, fallo: null }
+    })
+    await store.sincronizar()
+    expect(golf.ponerAlDia).toHaveBeenLastCalledWith(expect.objectContaining({ indice: 14, perfil: { lema: 'nuevo' } }))
   })
 
   it('un green marcado mientras llega una descarga no desaparece', async () => {

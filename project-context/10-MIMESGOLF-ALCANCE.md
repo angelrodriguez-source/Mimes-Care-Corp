@@ -36,7 +36,7 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 3. Sin cobertura → ya estaba (cola local); se mantiene para todo lo nuevo.
 4. Nadie se queda fuera → invitados + enlace publico de solo lectura (⏭).
 5. Reglas a la vista → cada juego explica resultado y desempate.
-6. Datos del jugador → copia JSON (✅), CSV/PDF (⏭).
+6. Datos del jugador → copia JSON (✅), golpes en CSV (✅), PDF (⏭).
 
 ## Mapa de funciones
 
@@ -102,7 +102,7 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 
 ### Dispositivos y datos
 - ✅ Sin cobertura · ✖ reloj, pantalla de bloqueo, conexion directa entre moviles
-- ⏭ Exportar CSV/PDF · ⏭ importar historial · ✖ API publica · ✖ ingles (grupo español)
+- ✅ Exportar los golpes a CSV (`logica/exportar.ts`, desde «Yo») · ⏭ PDF · ⏭ importar historial · ✖ API publica · ✖ ingles (grupo español)
 
 ## Rondas
 

@@ -2,7 +2,7 @@
 import { formatoDe, juegosDe } from './motor/catalogo'
 import type { ResultadoJuego } from './motor/nucleo'
 import type { Cuentas } from './motor/reparto'
-import type { Partida } from './tipos'
+import type { Apunte, Partida } from './tipos'
 
 /** Hoy en hora local (toISOString daria el dia en UTC) */
 export function hoy(): string {
@@ -72,4 +72,22 @@ export function resumenParaCompartir(
   })
   const pagos = cuentas.pagos.map(p => `${apodo(p.de)} paga ${conUnidad(p.cuanto, partida.ajustes?.unidad)} a ${apodo(p.a)}`)
   return [`⛳ ${partida.campo}, ${fechaCorta(partida.fecha)}`, ...juegos, ...(pagos.length ? ['', 'Cuentas', ...pagos] : [])].join('\n')
+}
+
+const SALIDA_ES = { recta: 'a la calle', izquierda: 'a la izquierda', derecha: 'a la derecha' } as const
+
+/**
+ * Un apunte entero en pocas palabras, para elegir entre lo de dos moviles:
+ * todo lo que puede chocar tiene que verse, o las dos opciones se leen igual.
+ */
+export function describirApunte(a: Apunte, apodo: (id: string) => string): string {
+  const lobo = a.extra?.lobo
+  return [
+    a.raya ? 'raya' : a.golpes === null ? 'sin golpes' : `${a.golpes}${a.putts === null ? '' : ` (${a.putts} ${a.putts === 1 ? 'putt' : 'putts'})`}`,
+    a.salida && `salida ${SALIDA_ES[a.salida]}`,
+    a.penalidad ? `${a.penalidad} de penalidad` : '',
+    a.bunker && 'búnker',
+    lobo && (lobo === 'solo' ? 'lobo solo' : lobo === 'ciego' ? 'lobo solo, a ciegas' : `lobo con ${apodo(lobo)}`),
+    a.extra?.salidaDe && `salida de ${apodo(a.extra.salidaDe)}`,
+  ].filter(Boolean).join(' · ')
 }

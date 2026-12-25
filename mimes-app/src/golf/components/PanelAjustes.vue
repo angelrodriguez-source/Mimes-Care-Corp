@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
 import { comprobarJuego, formatoDe, juegoPrincipal, juegosDe } from '../logica/motor/catalogo'
-import { comprobarJuegos, participante } from '../logica/partida'
+import { cambiarJuegos, comprobarJuegos, participante } from '../logica/partida'
 import { handicapDeCampo } from '../logica/puntuacion'
 import { decimal, leerNumero } from '../logica/texto'
 import type { Ajustes, Juego, Partida } from '../logica/tipos'
@@ -32,7 +32,7 @@ const juegos = computed({
   set: (nuevos) => {
     if (comprobarJuegos(nuevos, ids.value)) return void (borrador.value = nuevos)
     borrador.value = null
-    store.editarPartida(props.partida.id, { juegos: nuevos })
+    store.editarPartida(props.partida.id, cambiarJuegos(props.partida, nuevos))
   },
 })
 const falloJuegos = computed(() => (borrador.value ? comprobarJuegos(borrador.value, ids.value) : null))
@@ -61,7 +61,7 @@ const invitado = ref('')
 
 function anadir(id: string) {
   const jugador = store.datos.jugadores.find(j => j.id === id)
-  if (!jugador || ids.value.length >= MAX_JUGADORES) return
+  if (!jugador || ids.value.includes(id) || ids.value.length >= MAX_JUGADORES) return
   const campo = store.datos.campos.find(c => c.id === props.partida.campoId)
   const barra = campo?.barras.find(b => b.nombre === jugador.perfil?.barra) ?? campo?.barras[0]
   const hcpCampo = jugador.indice === null ? 0 : handicapDeCampo(jugador.indice, barra, campo?.hoyos ?? props.partida.hoyos, props.partida.hoyos.length)

@@ -64,6 +64,12 @@ async function ubicar() {
   if (!hallados.value.length) sitio.value = punto
 }
 
+/** El campo no esta entre los que salen: vale el sitio donde esta el movil */
+function usarAqui() {
+  sitio.value = aqui.value
+  aqui.value = null
+}
+
 onMounted(async () => {
   catalogo.value = await cargarCatalogo()
   // Desde «Nueva partida» se llega con el campo de al lado ya elegido
@@ -138,6 +144,7 @@ function guardar() {
           </button>
         </li>
       </ul>
+      <button v-if="aqui && hallados.length" type="button" class="g-enlace ninguno" @click="usarAqui">No es ninguno: guardar el sitio donde estoy</button>
       <p v-else-if="buscado.trim() || aqui" class="g-ayuda">{{ catalogo.length ? 'No aparece. Escribe el nombre abajo y listo.' : 'Guardado el sitio donde estás.' }}</p>
       <p v-if="catalogo.length" class="g-ayuda fuente">
         Campos: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Tu ubicación no sale del móvil.
@@ -194,6 +201,7 @@ function guardar() {
 .sitio { margin-top: 14px; padding: 14px; }
 .sitio h2 { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 600; }
 .sitio .g-ayuda { margin-top: 4px; }
+.ninguno { margin-top: 10px; }
 .situado { display: flex; align-items: center; gap: 8px; color: var(--g-bosque); font-weight: 600; }
 .situado span { flex: 1; }
 .situado svg { flex: none; }

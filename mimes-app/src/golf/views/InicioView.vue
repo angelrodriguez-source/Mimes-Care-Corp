@@ -58,8 +58,11 @@ const resumenUltima = computed(() => {
   const juegos = p.juegos!.map(j => formatoDe(j.formato).nombre).join(' + ')
   return `${p.campo} · ${p.jugadores.map(j => store.apodo(j.id)).join(', ')} · ${juegos}`
 })
+// Un segundo toque mientras se abre la partida no crea otra
+let repitiendo = false
 function repetirUltima() {
-  if (!otraVez.value) return
+  if (!otraVez.value || repitiendo) return
+  repitiendo = true
   void router.push({ name: 'golf-partida', params: { id: store.crearPartida(otraVez.value) } })
 }
 

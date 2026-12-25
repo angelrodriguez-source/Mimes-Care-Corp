@@ -4,7 +4,7 @@ import { onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
-import { usePartidasStore } from '../stores/partidasStore'
+import { AVISO_DESHACER, usePartidasStore } from '../stores/partidasStore'
 import { explicarFallo } from '../services/golfService'
 import { guardarDestino } from '../utils/destino'
 import IconoLinea, { type NombreIcono } from '../components/IconoLinea.vue'
@@ -20,7 +20,10 @@ const SECCIONES: { ruta: string; texto: string; icono: NombreIcono }[] = [
   { ruta: 'golf-jugadores', texto: 'Peña', icono: 'grupo' },
   { ruta: 'golf-yo', texto: 'Yo', icono: 'persona' },
 ]
-const AVISOS: Record<string, string> = { GF007: 'Ese apodo ya lo usa otro jugador: se queda el que tenías.' }
+const AVISOS: Record<string, string> = {
+  GF007: 'Ese apodo ya lo usa otro jugador: se queda el que tenías.',
+  [AVISO_DESHACER]: 'Parte de ese hoyo la cambió otro móvil después: eso no se ha deshecho.',
+}
 const golf = useGolfStore()
 const userStore = useUserStore()
 const partidas = usePartidasStore()

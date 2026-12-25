@@ -20,8 +20,17 @@ Primera version hecha el 2026-12-26. Version completa en marcha sobre la definic
 funcional: alcance y rondas en [10-MIMESGOLF-ALCANCE.md](10-MIMESGOLF-ALCANCE.md).
 
 Ya publicado: motor de 34 formatos con varios juegos por partida, rediseno,
-pantalla de juego con confirmar hoyo y deshacer, perfil, peña con cara a cara y
-administracion de la lista de correos.
+pantalla de juego con confirmar hoyo y deshacer, perfil, peña con cara a cara,
+administracion de la lista de correos, campos por ubicacion, distancia al green,
+handicap amistoso, racha y palmares, y exportar los golpes a CSV.
+
+Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
+estan corregidos, cada uno con su prueba: quien llega tarde ya no reabre los hoyos
+jugados (se le apunta raya) y sus golpes esperan a que suba su alta; deshacer no
+borra lo que corrigio otro movil; recolocar equipos en una sola bola no pierde la
+tarjeta; cambiar el orden de salida no deshace las parejas; la ubicacion no pisa
+el campo elegido a mano; el perfil solo manda lo que se cambia; el apodo ya no se
+saca del correo; las plantillas no desbordan el perfil.
 
 - [ ] Volcado automatico de la base de datos en un sitio privado (ahora: copia manual desde «Yo»)
 - [ ] Quitar jugadores de una partida ya empezada (anadir ya se puede, desde «Mas»)
@@ -29,7 +38,11 @@ administracion de la lista de correos.
   cambian a la vez, vale el ultimo
 - [ ] La ubicacion de un campo se puede cambiar pero no borrar
 - [ ] Las ligas solo suman puntos Stableford (aunque la partida tenga otro juego principal)
-- [ ] El nivel de detalle «completo» del perfil aun no ensena salida y penalidad en la fila: hay que abrir el detalle
+- [ ] Con el nivel «completo» la salida se marca en la fila; penalidad y bunker siguen en el detalle
+- [ ] `golf_crear_invitado` no mira en el servidor si el nombre ya existe (la app reutiliza al
+  que ya se llama asi; haria falta una migracion para cerrarlo tambien por la API)
+- [ ] «Que me juego» solo sale en el primer hoyo sin acabar: si el grupo se salta uno, no
+  aparece en los siguientes hasta volver a el
 
 ## Pendiente en Mimes (visto el 2026-12-25)
 

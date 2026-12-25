@@ -1,8 +1,8 @@
 /** partida.ts — Montar una partida nueva, o repetir una que ya se jugo. Puro. */
-import { bandosIniciales, comprobarJuego, comprobarMezcla, formatoDe, juegosDe } from './motor/catalogo'
+import { bandosIniciales, comprobarJuego, comprobarMezcla, formatoDe, juegoPrincipal, juegosDe } from './motor/catalogo'
 import { redondear } from './motor/nucleo'
 import { handicapDeCampo } from './puntuacion'
-import type { Ajustes, Campo, Hoyo, Juego, JugadorBasico, Participante, Partida } from './tipos'
+import { claveGolpe, type Ajustes, type Campo, type Hoyo, type Juego, type JugadorBasico, type Participante, type Partida } from './tipos'
 
 export type PartidaNueva = Omit<Partida, 'id' | 'estado' | 'creadaPor' | 'creadaEn' | 'golpes'>
 
@@ -17,20 +17,36 @@ export interface Alta {
 
 const acotar = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 
+const esIndividual = (juego: Juego) => ['golpes', 'stableford'].includes(juego.formato)
+
 /** Porcentaje del juego individual por golpes: el del juego principal si lo es, o el 95 % del WHS */
 function porcentajeIndividual(principal: Juego): number {
-  return ['golpes', 'stableford'].includes(principal.formato) ? (principal.pct ?? 95) : 95
+  return esIndividual(principal) ? (principal.pct ?? 95) : 95
 }
 
 /**
  * Ficha de un jugador en la partida. `hcp` son sus golpes en juego
  * individual: es lo que usan las ligas y los numeros, juegue a lo que juegue.
+ * Si el juego principal es individual, son los mismos que salen en el
+ * marcador, tambien cuando se los han puesto a mano.
  */
 export function participante(alta: Alta, principal: Juego): Participante {
   const hcpCampo = acotar(Math.round(alta.hcpCampo * 100) / 100, -20, 72)
+  const aMano = esIndividual(principal) ? principal.hcp?.[alta.id] : undefined
   return {
     id: alta.id, indice: alta.indice, barra: alta.barra, hcpCampo,
-    hcp: acotar(redondear(hcpCampo * porcentajeIndividual(principal) / 100), -20, 72),
+    hcp: acotar(aMano ?? redondear(hcpCampo * porcentajeIndividual(principal) / 100), -20, 72),
+  }
+}
+
+/** Los ajustes que valen para ese recorrido: sin concursos de otros hoyos ni un final a ciegas que lo tape entero */
+export function ajustesPara(ajustes: Ajustes, hoyos: Hoyo[]): Ajustes {
+  const { ciegos, concursos, ...resto } = ajustes
+  const suyos = Object.entries(concursos ?? {}).filter(([n]) => hoyos.some(h => h.n === Number(n)))
+  return {
+    ...resto,
+    ...(ciegos && ciegos < hoyos.length ? { ciegos } : {}),
+    ...(suyos.length ? { concursos: Object.fromEntries(suyos) } : {}),
   }
 }
 
@@ -52,7 +68,7 @@ export function montarPartida(o: {
     ligaId: o.ligaId,
     jugadores: o.altas.map(a => participante(a, principal)),
     juegos: o.juegos,
-    ajustes: o.ajustes,
+    ajustes: ajustesPara(o.ajustes, o.hoyos),
   }
 }
 
@@ -95,6 +111,8 @@ export function adaptarJuego(juego: Juego, jugadores: string[]): Juego {
  */
 export function ajustarJuegos(juegos: Juego[], antes: string[], ahora: { id: string; hcp: number }[]): Juego[] {
   const ids = ahora.map(j => j.id)
+  // Solo ha cambiado el orden de salida: los equipos hechos a mano se respetan
+  if (antes.length === ids.length && antes.every(id => ids.includes(id))) return juegos
   return juegos.map((juego) => {
     const formato = formatoDe(juego.formato)
     const adaptado = adaptarJuego(juego, ids)
@@ -103,6 +121,35 @@ export function ajustarJuegos(juegos: Juego[], antes: string[], ahora: { id: str
     const rehacer = !adaptado.bandos?.length || eranTodos || comprobarJuego(adaptado, ids) !== null
     return rehacer ? { ...adaptado, bandos: bandosIniciales(formato, ahora) } : adaptado
   })
+}
+
+/**
+ * Lo que hay que guardar al cambiar los juegos con la partida empezada:
+ *  - en una sola bola la tarjeta del bando cuelga de su primer miembro, asi
+ *    que quien ya la lleva sigue el primero aunque se rehagan los equipos;
+ *  - los golpes individuales de cada uno siguen al juego principal.
+ */
+export function cambiarJuegos(partida: Partida, juegos: Juego[]): { juegos: Juego[]; hcp?: Record<string, number> } {
+  const [principal, ...resto] = juegos
+  if (!principal) return { juegos }
+  const hoyosDe = (id: string) => partida.hoyos.filter((h) => {
+    const g = partida.golpes[claveGolpe(id, h.n)]
+    return g && (g.raya || g.golpes !== null)
+  }).length
+  const conTarjeta = formatoDe(principal.formato).unaBola
+    ? { ...principal, bandos: principal.bandos?.map(b => [...b].sort((x, y) => hoyosDe(y) - hoyosDe(x))) }
+    : principal
+
+  // Solo se toca lo que cambia por el juego: un handicap de antes de que hubiera juegos se queda como esta
+  const antes = juegoPrincipal(partida)
+  const hcp: Record<string, number> = {}
+  for (const j of partida.jugadores) {
+    if (j.hcpCampo == null) continue
+    const alta = { ...j, hcpCampo: j.hcpCampo }
+    const suyo = participante(alta, conTarjeta).hcp
+    if (suyo !== participante(alta, antes).hcp && suyo !== j.hcp) hcp[j.id] = suyo
+  }
+  return { juegos: [conTarjeta, ...resto], ...(Object.keys(hcp).length ? { hcp } : {}) }
 }
 
 /** Partida sin guardar, para ensenar los golpes de ventaja antes de empezar */

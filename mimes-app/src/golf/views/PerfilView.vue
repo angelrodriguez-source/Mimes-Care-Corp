@@ -24,8 +24,10 @@ const DETALLES: { valor: NonNullable<Perfil['detalle']>; texto: string; ayuda: s
   { valor: 'completo', texto: 'Completo', ayuda: 'Golpes, putts, salida, penalidad y búnker.' },
 ]
 
-const apodo = ref(yo.value.apodo)
-const indice = ref(escribirIndice(yo.value.indice))
+// Lo que habia al abrir: solo se manda lo que se cambie aqui, para no pisar lo que llegue mientras tanto
+const alAbrir = { apodo: yo.value.apodo, indice: escribirIndice(yo.value.indice) }
+const apodo = ref(alAbrir.apodo)
+const indice = ref(alAbrir.indice)
 const perfil = ref<Perfil>({ ...yo.value.perfil })
 const color = computed(() => colorDe(yo.value.id, perfil.value.color))
 const barras = computed(() => [...new Set(store.datos.campos.flatMap(c => c.barras.map(b => b.nombre)))])
@@ -40,18 +42,26 @@ function guardar() {
   if (numero === undefined || (numero != null && (numero < -10 || numero > 54))) {
     return void (error.value = 'Revisa el índice: un número hasta 54, o con + delante si es mejor que 0.')
   }
-  const repetido = store.datos.jugadores.some(j => j.id !== yo.value.id && j.activo && j.apodo.trim().toLowerCase() === nombre.toLowerCase())
+  const otroApodo = nombre !== alAbrir.apodo
+  const repetido = otroApodo && store.datos.jugadores.some(j => j.id !== yo.value.id && j.activo && j.apodo.trim().toLowerCase() === nombre.toLowerCase())
   if (repetido) return void (error.value = 'Ese apodo ya lo usa otro jugador. Añade una inicial para distinguiros.')
 
   error.value = ''
-  store.guardarPerfil({ apodo: nombre, indice: numero ?? null, perfil: { ...perfil.value, lema: perfil.value.lema?.trim() || undefined } })
+  const { color: suColor, barra, detalle, lema } = perfil.value
+  store.guardarPerfil({
+    ...(otroApodo ? { apodo: nombre } : {}),
+    ...(indice.value.trim() !== alAbrir.indice ? { indice: numero ?? null } : {}),
+    // Las plantillas no se tocan aqui: van las que haya ahora, vengan de donde vengan
+    perfil: { ...yo.value.perfil, color: suColor, barra, detalle, lema: lema?.trim() || undefined },
+  })
+  Object.assign(alAbrir, { apodo: nombre, indice: indice.value.trim() })
   guardado.value = true
   if (bienvenida) void router.replace({ name: 'golf-inicio' })
 }
 
+const plantillas = computed(() => yo.value.perfil?.plantillas ?? [])
 function quitarPlantilla(id: string) {
-  perfil.value = { ...perfil.value, plantillas: perfil.value.plantillas?.filter(p => p.id !== id) }
-  store.guardarPerfil({ perfil: { ...yo.value.perfil, plantillas: perfil.value.plantillas } })
+  store.guardarPerfil({ perfil: { ...yo.value.perfil, plantillas: plantillas.value.filter(p => p.id !== id) } })
 }
 
 function bajar(contenido: string, tipo: string, extension: string) {
@@ -120,10 +130,10 @@ async function salir() {
   </form>
 
   <template v-if="!bienvenida">
-    <template v-if="perfil.plantillas?.length">
+    <template v-if="plantillas.length">
       <h2 class="g-rotulo">Tus plantillas</h2>
       <ul class="g-tarjeta enlaces">
-        <li v-for="p in perfil.plantillas" :key="p.id">
+        <li v-for="p in plantillas" :key="p.id">
           <span><IconoLinea nombre="estrella" :lado="20" /> {{ p.nombre }}</span>
           <button class="g-icono" :aria-label="`Borrar la plantilla ${p.nombre}`" @click="quitarPlantilla(p.id)"><IconoLinea nombre="papelera" :lado="20" /></button>
         </li>

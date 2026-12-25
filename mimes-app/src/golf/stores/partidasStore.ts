@@ -17,6 +17,7 @@ import {
   claveGolpe, fundir, limpiarExtra, SIN_APUNTAR,
   type Apunte, type Campo, type Golpe, type JugadorBasico, type Liga, type Partida, type Punto,
 } from '../logica/tipos'
+import { filasDe } from '../logica/motor/catalogo'
 import { useGolfStore } from './golfStore'
 
 /** `grupo`: si una operacion se rechaza, las siguientes del mismo grupo esperan */
@@ -38,6 +39,8 @@ export interface Paso {
   cuando: number
   /** Lo que habia antes, por clave `jugador:hoyo` */
   antes: Record<string, Apunte>
+  /** La marca que dejo este movil en cada clave: si ya es otra, alguien lo ha cambiado despues */
+  despues?: Record<string, number>
 }
 
 interface Datos {
@@ -104,6 +107,9 @@ function conGreen(greens: Campo['greens'], hoyo: number, punto: Punto | null): N
   return punto ? { ...resto, [hoyo]: punto } : resto
 }
 const iguales = (a: Apunte, b: Apunte) => JSON.stringify(apunteDe(a)) === JSON.stringify(apunteDe(b))
+/** Aviso suelto: al deshacer se ha respetado lo que cambio otro movil */
+export const AVISO_DESHACER = 'deshacer'
+
 const marcaNueva = (g: Golpe) => Math.max(Date.now(), (g.marca ?? 0) + 1)
 const copia = <T>(valor: T): T => JSON.parse(JSON.stringify(valor))
 
@@ -203,7 +209,11 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     encolar({ grupo: liga.id, tipo: 'liga', liga: copia(liga) })
   }
 
+  /** El invitado con ese nombre. Si ya hay alguien que se llama asi, es ese: dos iguales no se distinguen */
   function crearInvitado(nombre: string): JugadorBasico {
+    const igual = (apodo: string) => apodo.trim().toLowerCase() === nombre.trim().toLowerCase()
+    const yaEsta = datos.value.jugadores.find(j => j.activo && igual(j.apodo))
+    if (yaEsta) return yaEsta
     const invitado = { id: crypto.randomUUID(), apodo: nombre.trim(), activo: true, indice: null, invitado: true }
     datos.value.jugadores.push(invitado)
     encolar({ grupo: invitado.id, tipo: 'invitado', apodo: invitado.apodo })
@@ -233,16 +243,31 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     }
     else if (cambios.estado) p.estado = cambios.estado
     if (cambios.ligaId !== undefined) p.ligaId = cambios.ligaId
+    const jugados = cambios.anadir?.length ? hoyosJugados(p) : []
     if (cambios.juegos) p.juegos = copia(cambios.juegos)
     if (cambios.ajustes) p.ajustes = copia(cambios.ajustes)
+    const tarde: string[] = []
     for (const nuevo of cambios.anadir ?? []) {
-      if (!p.jugadores.some(j => j.id === nuevo.id)) p.jugadores.push(copia(nuevo))
+      if (p.jugadores.some(j => j.id === nuevo.id)) continue
+      p.jugadores.push(copia(nuevo))
+      tarde.push(nuevo.id)
     }
     for (const j of p.jugadores) {
       j.hcp = cambios.hcp?.[j.id] ?? j.hcp
       j.hcpCampo = cambios.hcpCampo?.[j.id] ?? j.hcpCampo
     }
     encolar({ grupo: id, tipo: 'cambios', cambios: copia(cambios) })
+    // Quien llega tarde no ha jugado lo de antes: con raya, esos hoyos siguen acabados para todos
+    const conFila = filasDe(p).filter(f => tarde.includes(f.id))
+    for (const f of conFila) for (const hoyo of jugados) escribir(p, f.id, hoyo, { raya: true })
+    if (conFila.length && jugados.length) pedirGolpes(id)
+  }
+
+  /** Los hoyos que ya tienen apuntadas todas las filas de la tarjeta */
+  function hoyosJugados(p: Partida): number[] {
+    const filas = filasDe(p)
+    const apuntado = (g?: Golpe) => !!g && (g.raya || g.golpes !== null)
+    return p.hoyos.filter(h => filas.every(f => apuntado(p.golpes[claveGolpe(f.id, h.n)]))).map(h => h.n)
   }
 
   /** Cambia el apunte de un jugador en un hoyo y devuelve lo que habia */
@@ -259,14 +284,15 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     return apunteDe(antes)
   }
 
-  function recordar(partida: string, hoyo: number, antes: Record<string, Apunte>) {
+  function recordar(p: Partida, hoyo: number, antes: Record<string, Apunte>) {
     const pasos = datos.value.pasos
     const ultimo = pasos.at(-1)
     const claves = Object.keys(antes)
-    const sigue = ultimo && ultimo.partida === partida && Date.now() - ultimo.cuando < MISMO_PASO_MS
+    const despues = Object.fromEntries(claves.map(clave => [clave, p.golpes[clave]?.marca ?? 0]))
+    const sigue = ultimo && ultimo.partida === p.id && Date.now() - ultimo.cuando < MISMO_PASO_MS
       && claves.length === 1 && Object.keys(ultimo.antes).join() === claves[0]
-    if (sigue) ultimo.cuando = Date.now()
-    else pasos.push({ partida, hoyo, cuando: Date.now(), antes })
+    if (sigue) Object.assign(ultimo, { cuando: Date.now(), despues })
+    else pasos.push({ partida: p.id, hoyo, cuando: Date.now(), antes, despues })
     if (pasos.length > MAX_PASOS) pasos.splice(0, pasos.length - MAX_PASOS)
   }
 
@@ -277,7 +303,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     if (!p || p.estado !== 'en_juego' || !jugadores.length) return
     const antes: Record<string, Apunte> = {}
     for (const jugador of jugadores) antes[claveGolpe(jugador, hoyo)] = escribir(p, jugador, hoyo, porJugador[jugador]!)
-    recordar(partidaId, hoyo, antes)
+    recordar(p, hoyo, antes)
     pedirGolpes(partidaId)
   }
 
@@ -286,13 +312,22 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
 
   const pasosDe = (partidaId: string) => datos.value.pasos.filter(paso => paso.partida === partidaId)
 
-  /** Deshace el ultimo cambio de golpes hecho aqui en esa partida. Devuelve el hoyo */
+  /**
+   * Deshace el ultimo cambio de golpes hecho aqui en esa partida. Devuelve el hoyo.
+   * Lo que otro movil haya corregido despues no se toca: deshacer es quitar lo mio.
+   */
   function deshacer(partidaId: string): number | null {
     const p = datos.value.partidas[partidaId]
     const i = datos.value.pasos.map(paso => paso.partida).lastIndexOf(partidaId)
     if (!p || p.estado !== 'en_juego' || i < 0) return null
     const [paso] = datos.value.pasos.splice(i, 1)
-    for (const [clave, antes] of Object.entries(paso!.antes)) escribir(p, clave.split(':')[0]!, paso!.hoyo, antes)
+    let ajenos = 0
+    for (const [clave, antes] of Object.entries(paso!.antes)) {
+      const mia = paso!.despues?.[clave]
+      if (mia !== undefined && (p.golpes[clave]?.marca ?? 0) !== mia) ajenos++
+      else escribir(p, clave.split(':')[0]!, paso!.hoyo, antes)
+    }
+    if (ajenos) avisoSuelto.value = AVISO_DESHACER
     pedirGolpes(partidaId)
     return paso!.hoyo
   }
@@ -319,8 +354,11 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   // ---------- Subida y descarga ----------
 
   function hoyosPorSubir(p: Partida | undefined): HoyoSubido[] {
+    // El servidor no admite golpes de quien aun no esta en la partida: esperan a que suba su alta
+    const sinAlta = new Set(datos.value.cola.flatMap(op =>
+      (op.tipo === 'cambios' && op.grupo === p?.id ? (op.cambios.anadir ?? []).map(j => j.id) : [])))
     return Object.entries(p?.golpes ?? {})
-      .filter(([, g]) => g.sucio && !g.conflicto)
+      .filter(([clave, g]) => g.sucio && !g.conflicto && !sinAlta.has(clave.split(':')[0]!))
       .map(([clave, g]) => {
         const [jugador, hoyo] = clave.split(':')
         const { extra, ...apunte } = apunteDe(g)
@@ -427,6 +465,8 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
         if (yo) Object.assign(yo, copia(op.cambios))
       }
     }
+    const yo = d.jugadores.find(j => j.id === golf.identidad?.id)
+    if (yo) golf.ponerAlDia(copia(yo))
 
     // Descarga completa: lo que el servidor no trae y no esta por subir, sobra
     if (completa) {

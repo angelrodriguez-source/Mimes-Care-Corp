@@ -62,14 +62,17 @@ function abrirFicha(j?: Jugador) {
   errorFicha.value = ''
   ficha.value = { id: j?.id, apodo: j?.apodo ?? '', email: j?.email ?? '' }
 }
-// Con el correo basta: de apodo se propone lo de delante de la arroba y luego cada uno lo ajusta
-function proponerApodo() {
-  if (ficha.value && !ficha.value.id && !ficha.value.apodo.trim()) ficha.value.apodo = ficha.value.email.split('@')[0]!.slice(0, 30)
+// Con el correo basta. El apodo no sale del correo: lo ve todo el grupo y seria ensenarlo
+function apodoProvisional() {
+  const usados = new Set(jugadores.value.map(j => j.apodo.trim().toLowerCase()))
+  let n = jugadores.value.length + 1
+  while (usados.has(`jugador ${n}`)) n++
+  return `Jugador ${n}`
 }
 
 async function guardar() {
   if (!ficha.value) return
-  proponerApodo()
+  if (!ficha.value.apodo.trim()) ficha.value.apodo = apodoProvisional()
   guardando.value = true
   errorFicha.value = (await guardarJugador(ficha.value)) ?? ''
   guardando.value = false
@@ -97,11 +100,11 @@ async function alternarActivo(j: Jugador) {
     <h2>{{ ficha.id ? 'Corregir jugador' : 'Nuevo jugador' }}</h2>
     <label class="g-dato">
       Correo de Google
-      <input v-model="ficha.email" class="g-control" type="email" autocomplete="off" placeholder="nombre@gmail.com" @blur="proponerApodo" />
+      <input v-model="ficha.email" class="g-control" type="email" autocomplete="off" placeholder="nombre@gmail.com" />
     </label>
     <p class="g-ayuda">Déjalo vacío para un invitado al que le apuntáis vosotros: no podrá entrar.</p>
     <label class="g-dato">Apodo<input v-model="ficha.apodo" class="g-control" maxlength="30" autocomplete="off" /></label>
-    <p class="g-ayuda">Luego cada uno lo cambia en su perfil, junto con su índice.</p>
+    <p class="g-ayuda">Si lo dejas vacío entra como «Jugador» con un número, y cada uno pone el suyo y su índice al entrar.</p>
     <p v-if="errorFicha" class="g-error" role="alert">{{ errorFicha }}</p>
     <div class="botones">
       <button class="g-boton" :disabled="guardando || (!ficha.email.trim() && !ficha.apodo.trim())">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>

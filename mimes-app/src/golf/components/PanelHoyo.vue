@@ -14,6 +14,7 @@ import { loboDe } from '../logica/motor/formatos/alianzas'
 import { nombreResultado } from '../logica/motor/formatos/comun'
 import { lista, type ResultadoJuego } from '../logica/motor/nucleo'
 import { CONCURSOS } from '../logica/motor/reparto'
+import { describirApunte } from '../logica/texto'
 import { claveGolpe, limpiarExtra, SIN_APUNTAR, type Apunte, type Extra, type Golpe, type Partida, type Salida } from '../logica/tipos'
 import ContadorGolpes from './ContadorGolpes.vue'
 import DistanciaGreen from './DistanciaGreen.vue'
@@ -112,7 +113,10 @@ function ponerExtra(jugador: string, cambios: Extra) {
 function darA(jugador: string | null, tiene: (e: Extra) => boolean, poner: (e: Extra, si: boolean) => Extra) {
   const cambios: Record<string, Partial<Apunte>> = {}
   for (const j of props.partida.jugadores) {
-    const extra = golpe(j.id, hoyo.value.n).extra ?? {}
+    const g = golpe(j.id, hoyo.value.n)
+    // Una fila en duda entre dos moviles espera a que alguien elija: no se resuelve de rebote
+    if (g.conflicto) continue
+    const extra = g.extra ?? {}
     const si = j.id === jugador
     if (tiene(extra) !== si) cambios[j.id] = { extra: limpiarExtra(poner(extra, si)) }
   }
@@ -208,6 +212,7 @@ function confirmar() {
   const cambios: Record<string, Partial<Apunte>> = {}
   for (const f of filas.value) {
     const g = golpe(f.id, n)
+    if (g.conflicto) continue
     if (!apuntado(f.id, n)) {
       cambios[f.id] = { golpes: hoyo.value.par, raya: false, ...(pide.value.has('putts') ? { putts: PUTTS_PROPUESTOS } : {}) }
     } else if (pide.value.has('putts') && !g.raya && g.putts === null) {
@@ -216,8 +221,10 @@ function confirmar() {
   }
   store.apuntarHoyo(props.partida.id, n, cambios)
   recien.value = n
-  const siguiente = primeroSinAcabar()
-  if (siguiente < 0) return emit('terminar')
+  // Se sigue hacia delante; a un hoyo que el grupo se dejo atras solo se vuelve al final
+  const sinAcabar = props.partida.hoyos.flatMap((h, i) => (completo(h.n) ? [] : [i]))
+  const siguiente = sinAcabar.find(i => i > indice.value) ?? sinAcabar[0]
+  if (siguiente === undefined) return emit('terminar')
   ir(siguiente)
   window.scrollTo({ top: 0 })
 }
@@ -242,7 +249,7 @@ const claseDe = (golpes: number) => {
   return d <= -2 ? 'eagle' : d === -1 ? 'birdie' : d === 1 ? 'bogey' : d >= 2 ? 'doble' : ''
 }
 
-const describir = (a: Apunte) => (a.raya ? 'raya' : a.golpes === null ? 'sin apuntar' : `${a.golpes}${a.putts === null ? '' : ` (${a.putts} putts)`}`)
+const describir = (a: Apunte) => describirApunte(a, store.apodo)
 
 // Otro movil ha completado el hoyo que se estaba mirando: no hay nada que confirmar
 watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcabar()) })
@@ -468,6 +475,15 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
   grid-template-columns: 60px 1fr;
   gap: 10px;
   margin-top: 14px;
+}
+/* Lo que pasa por debajo de la barra se desvanece, en vez de asomar a medias */
+.pasar::before {
+  content: '';
+  position: absolute;
+  inset: -18px -16px calc(-8px - env(safe-area-inset-bottom));
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent, var(--g-papel) 40%);
+  pointer-events: none;
 }
 .pasar .claro { padding: 0; background: var(--g-papel); }
 /* En el primer hoyo no hay a donde volver: el hueco se queda, sin boton a medio ver */

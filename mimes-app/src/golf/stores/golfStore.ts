@@ -86,6 +86,13 @@ export const useGolfStore = defineStore('golf', () => {
     localStorage.setItem(CLAVE, JSON.stringify(identidad.value))
   }
 
+  /** Lo que la ultima descarga dice de mi: el indice lo mueve cada partida, y el perfil, mi otro movil */
+  function ponerAlDia(jugador: { apodo: string; indice: number | null; perfil?: Perfil }) {
+    if (!identidad.value) return
+    identidad.value = { ...identidad.value, apodo: jugador.apodo, indice: jugador.indice, perfil: jugador.perfil }
+    localStorage.setItem(CLAVE, JSON.stringify(identidad.value))
+  }
+
   // Cerrar sesion (en cualquiera de las dos apps) o cambiar de cuenta
   supabase.auth.onAuthStateChange((evento, sesion) => {
     const otraCuenta = !!sesion && !!identidad.value && sesion.user.id !== identidad.value.userId
@@ -95,5 +102,5 @@ export const useGolfStore = defineStore('golf', () => {
     else if (evento === 'TOKEN_REFRESHED' && estado.value === 'error') setTimeout(comprobar, 0)
   })
 
-  return { identidad, estado, esAdmin, esNuevo, comprobar, olvidar, ponerPerfil }
+  return { identidad, estado, esAdmin, esNuevo, comprobar, olvidar, ponerPerfil, ponerAlDia }
 })

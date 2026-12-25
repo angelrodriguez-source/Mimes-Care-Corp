@@ -11,7 +11,8 @@ import { cargarCatalogo } from '../services/catalogoCampos'
 import { pedirUbicacion, ubicacionPermitida } from '../services/ubicacion'
 import { escribirDistancia, masCercanos, sinAcentos, type CampoCatalogo } from '../logica/cercania'
 import { juegosDe } from '../logica/motor/catalogo'
-import { ajustarJuegos, borradorDe, comprobarJuegos, montarPartida, type Alta } from '../logica/partida'
+import { ajustarJuegos, ajustesPara, borradorDe, comprobarJuegos, montarPartida, type Alta } from '../logica/partida'
+import { plantillasQueCaben } from '../logica/perfil'
 import { handicapDeCampo, recorridoDe } from '../logica/puntuacion'
 import { decimal, escribirIndice, hoy, leerIndice, leerNumero } from '../logica/texto'
 import type { Ajustes, Campo, Juego, Plantilla, Punto } from '../logica/tipos'
@@ -69,6 +70,7 @@ async function mirarCerca(preguntando: boolean) {
   if (!preguntando && !(await ubicacionPermitida())) return
   mirando.value = true
   avisoCerca.value = ''
+  const alEmpezar = campoId.value
   const aqui = await pedirUbicacion()
   mirando.value = false
   if (!aqui) {
@@ -78,7 +80,8 @@ async function mirarCerca(preguntando: boolean) {
   const nuestro = campoAMano(aqui) ?? await campoPublico(aqui, preguntando)
   if (!nuestro) return
   cerca.value = nuestro
-  if (!campoPedido || preguntando) campoId.value = nuestro.nuestro.id
+  // Si mientras tanto han elegido otro a mano, manda lo elegido
+  if (preguntando || (!campoPedido && campoId.value === alEmpezar)) campoId.value = nuestro.nuestro.id
 }
 /** El campo del grupo que esta al lado, si lo hay */
 function campoAMano(aqui: Punto) {
@@ -179,7 +182,9 @@ function adelantar(id: string) {
 const invitado = ref('')
 function anadirInvitado() {
   if (!invitado.value.trim()) return
-  alternar(store.crearInvitado(invitado.value).id)
+  // Si ya hay alguien con ese nombre es ese: no se vuelve a crear
+  const { id } = store.crearInvitado(invitado.value)
+  if (!elegidos.value.includes(id)) alternar(id)
   invitado.value = ''
 }
 
@@ -191,6 +196,8 @@ const ajustes = ref<Ajustes>(JSON.parse(JSON.stringify(plantilla?.ajustes ?? ant
 const conHcp = () => altas.value.map(a => ({ id: a.id, hcp: a.hcpCampo }))
 // Cambia quien juega: los juegos se adaptan (y los equipos se rehacen si hace falta)
 watch(elegidos, (_ahora, antes) => { juegos.value = ajustarJuegos(juegos.value, antes ?? [], conHcp()) }, { immediate: true })
+// Cambia el recorrido: fuera los concursos de otros hoyos y el final a ciegas que lo taparia entero
+watch(hoyos, (recorrido) => { ajustes.value = ajustesPara(ajustes.value, recorrido) })
 
 const fecha = ref(hoy())
 const ligas = computed(() => store.datos.ligas.filter(l => l.activa))
@@ -216,11 +223,15 @@ function guardarPlantilla() {
     jugadores: elegidos.value, juegos: juegos.value, ajustes: ajustes.value,
   }
   const resto = plantillas.value.filter(p => p.nombre.toLowerCase() !== nombre.toLowerCase())
-  store.guardarPerfil({ perfil: { ...golf.identidad?.perfil, plantillas: [suya, ...resto].slice(0, MAX_PLANTILLAS) } })
+  const perfil = golf.identidad?.perfil
+  store.guardarPerfil({ perfil: { ...perfil, plantillas: plantillasQueCaben(perfil, [suya, ...resto].slice(0, MAX_PLANTILLAS)) } })
 }
 
 const error = ref('')
+// Un segundo toque mientras se abre la partida no crea otra
+let empezando = false
 function empezar() {
+  if (empezando) return
   if (!campo.value) return void (error.value = 'Elige un campo.')
   if (!elegidos.value.length) return void (error.value = 'Elige al menos un jugador.')
   const malo = elegidos.value.find(id => indiceDe(id) === undefined)
@@ -228,6 +239,7 @@ function empezar() {
   const fallo = comprobarJuegos(juegos.value, elegidos.value)
   if (fallo || !nueva.value) return void (error.value = fallo ?? 'Elige al menos un juego.')
 
+  empezando = true
   guardarPlantilla()
   const id = store.crearPartida(nueva.value)
   void router.replace({ name: 'golf-partida', params: { id } })
