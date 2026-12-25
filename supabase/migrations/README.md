@@ -1,6 +1,6 @@
 # Migraciones automaticas
 
-**Las migraciones NUEVAS van aqui** y se aplican solas al hacer push
+**Las migraciones NUEVAS van aqui** y se aplican solas al hacer push a `main`
 (workflow `migrate.yml` + `scripts/apply-migrations.sh`).
 
 Las historicas (`schema.sql` y `migration_v2` a `v7`, en `supabase/`)
@@ -11,6 +11,8 @@ volverian a ejecutarse y fallarian.
 
 `YYYYMMDDHHMM_descripcion.sql` — el orden alfabetico es el orden de
 aplicacion. Ejemplo: `202607171200_tienda_sombreros.sql`
+
+Antes de subirla: `scripts/test-db.sh` monta todo en un Postgres vacio y prueba los permisos.
 
 ## Reglas
 

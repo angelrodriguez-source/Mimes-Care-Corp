@@ -82,7 +82,7 @@ onMounted(() => {
         </div>
       </div>
       <p class="hint">Toca un Mime para interactuar</p>
-      <router-link to="/" class="care-link">
+      <router-link :to="{ name: 'login' }" class="care-link">
         Iniciar sesion &#8594;
       </router-link>
     </template>
@@ -105,7 +105,7 @@ onMounted(() => {
 
       <p class="hint">Toca un Mime para interactuar</p>
 
-      <router-link to="/care" class="care-link">
+      <router-link :to="{ name: 'login' }" class="care-link">
         Pantalla de cuidado &#8594;
       </router-link>
     </template>

@@ -1,5 +1,8 @@
 /* Mimes Care Corp — Estilos base globales */
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap');
+/* Servida desde el propio sitio: el @import de Google Fonts bloqueaba el
+   primer pintado cuando la cobertura es mala */
+@import '@fontsource/baloo-2/latin-500.css';
+@import '@fontsource/baloo-2/latin-700.css';
 
 *,
 *::before,

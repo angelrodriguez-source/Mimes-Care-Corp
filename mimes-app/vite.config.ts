@@ -1,8 +1,47 @@
+import { createHash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
+
+/**
+ * Genera dist/sw.js a partir de sw/sw.js con la version del build y la
+ * lista de archivos que MimesGolf necesita para abrirse sin cobertura:
+ * el arranque, todo lo de src/golf/ y sus fuentes. Mimes no se precarga.
+ */
+function serviceWorker(): Plugin {
+  return {
+    name: 'service-worker',
+    apply: 'build',
+    writeBundle(opciones, bundle) {
+      const archivos = new Set<string>()
+      const anadir = (nombre: string) => {
+        const chunk = bundle[nombre]
+        if (!chunk || archivos.has(nombre)) return
+        archivos.add(nombre)
+        if (chunk.type !== 'chunk') return
+        chunk.imports.forEach(anadir)
+        chunk.viteMetadata?.importedCss.forEach(anadir)
+      }
+      for (const [nombre, chunk] of Object.entries(bundle)) {
+        const esGolf = chunk.type === 'chunk' && chunk.moduleIds.some(id => id.includes('/src/golf/'))
+        if (esGolf || (chunk.type === 'chunk' && chunk.isEntry)) anadir(nombre)
+        if (/barlow.*\.woff2$/.test(nombre)) anadir(nombre)
+      }
+
+      const version = createHash('sha256').update(Object.keys(bundle).sort().join()).digest('hex').slice(0, 10)
+      const precache = ['./', './manifest.webmanifest', './icon.svg', './icon-mimes.svg', ...[...archivos].sort()]
+      const plantilla = readFileSync(fileURLToPath(new URL('./sw/sw.js', import.meta.url)), 'utf8')
+      writeFileSync(
+        join(opciones.dir!, 'sw.js'),
+        plantilla.replace("'mimes-__VERSION__'", `'mimes-${version}'`).replace('= __PRECACHE__', `= ${JSON.stringify(precache)}`),
+      )
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,6 +51,7 @@ export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
+    serviceWorker(),
   ],
   resolve: {
     alias: {

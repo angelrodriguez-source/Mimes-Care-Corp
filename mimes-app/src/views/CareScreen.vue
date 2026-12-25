@@ -378,7 +378,7 @@ function applySuccessEffects(action: CareAction) {
 }
 
 function goBack() {
-  router.push('/dashboard')
+  router.push({ name: 'dashboard' })
 }
 
 async function handleReset() {

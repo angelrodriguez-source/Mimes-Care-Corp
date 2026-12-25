@@ -81,6 +81,24 @@ Mensajes dueno <-> cuidador via Mime. No implementado en la app aun.
 | `read` | BOOLEAN | default false |
 | `created_at` | TIMESTAMPTZ | |
 
+### `golf_jugadores` (v16)
+
+Jugadores de MimesGolf. Ver [09-MIMESGOLF.md](09-MIMESGOLF.md).
+
+| Columna | Tipo | Descripcion |
+|---------|------|-------------|
+| `id` | UUID PK | Al que apuntaran las partidas |
+| `apodo` | TEXT | 1-30 caracteres |
+| `email` | TEXT UNIQUE | En minusculas. null = invitado sin acceso. Solo lo lee el admin |
+| `rol` | TEXT | 'admin' o 'jugador'. No se cambia desde la app |
+| `activo` | BOOLEAN | false = de baja. No se borran filas |
+
+Funciones: `golf_yo()` (que soy: miembro, no_invitado o sin_google), `golf_mi_id()`,
+`golf_es_miembro()`, `golf_es_admin()`, `golf_admin_jugadores()` (lista con correos).
+
+La v15 (`_heartbeat`, `keepalive_ping()`) es el latido del keepalive. La v17 cierra
+`log_pm` y `create_starter_mime` y guarda solo el nombre de pila de Google.
+
 ## Row Level Security (RLS)
 
 Todas las tablas tienen RLS activado. Sin politicas, nadie puede leer ni escribir.

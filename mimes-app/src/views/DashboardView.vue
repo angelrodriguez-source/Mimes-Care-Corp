@@ -252,12 +252,12 @@ async function handleRelease(mimeId: string) {
 }
 
 function goToCare(mimeId: string) {
-  router.push(`/care/${mimeId}`)
+  router.push({ name: 'care', params: { id: mimeId } })
 }
 
 async function handleLogout() {
   await userStore.signOut()
-  router.push('/')
+  router.push({ name: 'login' })
 }
 
 async function copyCode(code: string) {
@@ -271,7 +271,7 @@ async function shareCodeNative(code: string, nombre: string) {
   const text =
     `Cuida a mi Mime "${nombre}" en Mimes Care Corp 🐾\n` +
     `Codigo de adopcion: ${code}\n` +
-    `https://angelrodriguez-source.github.io/Mimes-Care-Corp/`
+    `https://angelrodriguez-source.github.io/Mimes-Care-Corp/#/mimes`
   if (navigator.share) {
     try {
       await navigator.share({ text })
@@ -610,7 +610,7 @@ onUnmounted(() => {
         <div v-if="caringMimes.length === 0" class="empty-state">
           <p>No estas cuidando ningun Mime todavia.</p>
           <p class="empty-hint">Pide a alguien que comparta su Mime contigo</p>
-          <button class="demo-btn" @click="router.push('/care/demo')">
+          <button class="demo-btn" @click="router.push({ name: 'care', params: { id: 'demo' } })">
             🎮 Probar el modo demo
           </button>
         </div>
@@ -637,7 +637,7 @@ onUnmounted(() => {
         <button
           v-if="caringMimes.length > 0"
           class="demo-link"
-          @click="router.push('/care/demo')"
+          @click="router.push({ name: 'care', params: { id: 'demo' } })"
         >🎮 Modo demo (para ensenar la app, nada se guarda)</button>
       </section>
 

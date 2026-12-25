@@ -6,12 +6,13 @@
 
 ### Como se publica (automatico desde 2026-07-17)
 
-**Push a `main` = deploy.** El workflow `.github/workflows/deploy.yml`:
-1. `npm ci` + `npm run test` + `npm run build` (si algo falla, NO se publica)
-2. Publica `mimes-app/dist/` en la rama `gh-pages` (peaceiris/actions-gh-pages)
+**Push a `main` = deploy.** `.github/workflows/deploy.yml`, desde 2026-12-25:
+1. En paralelo: tests + build del frontend, y migraciones + permisos en un Postgres vacio
+2. Migraciones pendientes en Supabase (llama a `migrate.yml`)
+3. Publica `dist/` en la rama `gh-pages`
 
-GitHub Pages sigue sirviendo la rama `gh-pages` — no hubo que cambiar
-configuracion. En PRs el workflow solo testea y buildea (sin publicar).
+Cada paso espera al anterior; si uno falla, no se publica. En ramas `claude/**` y
+en PRs solo corre el paso 1.
 
 Deploy manual de emergencia (el metodo antiguo sigue funcionando):
 
@@ -24,8 +25,8 @@ npx gh-pages -d dist       # publica dist/ a la rama gh-pages del remoto
 ### Migraciones de base de datos (automatico desde 2026-07-17)
 
 Las migraciones NUEVAS van en `supabase/migrations/` con nombre
-`YYYYMMDDHHMM_descripcion.sql`. Al hacer push, el workflow
-`.github/workflows/migrate.yml` ejecuta `scripts/apply-migrations.sh`,
+`YYYYMMDDHHMM_descripcion.sql`. Al hacer push a `main`, `deploy.yml` llama a
+`.github/workflows/migrate.yml`, que ejecuta `scripts/apply-migrations.sh`,
 que aplica solo lo pendiente (registro en la tabla `public._migrations`,
 cada archivo en su propia transaccion).
 
@@ -61,11 +62,18 @@ npm run preview      # Preview del build local
 
 ### PWA
 
-La app es instalable como PWA (2026-07-14):
-- `public/manifest.webmanifest` — nombre, colores, `display: standalone`, icono SVG
-- `public/icon.svg` — icono de la app (carita de Mime)
-- `public/sw.js` — service worker: red-primero para HTML (no sirve versiones viejas), cache-primero para `/assets/` (inmutables por hash de Vite). No intercepta llamadas a Supabase
-- El SW se registra en `main.ts` solo en produccion (`import.meta.env.PROD`)
+Una sola PWA para las dos apps, con nombre e icono de MimesGolf (2026-12-25):
+- `public/manifest.webmanifest`, `icon.svg` y los PNG (`icon-180` es el que usa iOS)
+- `sw/sw.js` es una plantilla: `vite.config.ts` le pone la version del build y la lista
+  de archivos de MimesGolf, que se descargan enteros en la primera visita para abrir sin
+  cobertura. Mimes no se precarga. HTML red-primero con limite de 4 s; `/assets/` cache-primero
+- El SW se registra en `main.ts` solo en produccion
+
+### Keepalive de Supabase
+
+`keepalive.yml` escribe cada 6 h (RPC `keepalive_ping`, v15) para que Supabase no pause el
+proyecto. GitHub apaga los crons tras 60 dias sin commits (paso el 2026-11-25); el propio
+workflow se reactiva en cada pasada para evitarlo.
 
 ### Dependencias principales
 

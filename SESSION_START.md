@@ -46,7 +46,7 @@ Toda la documentación viva está en `project-context/`. **Empieza siempre por a
 
 **Rama principal**: `main`
 
-- Desarrollo sobre `main` (o una rama de feature cuando el cambio sea grande).
+- Desarrollo en una rama. A `main` solo cuando el usuario dice que publique: publica en produccion.
 - **Nunca** desarrollar directamente sobre `gh-pages` (es solo para el build publicado).
 - Al terminar: commit + push.
 - Solo crear PR si el usuario lo pide explícitamente.
@@ -69,22 +69,8 @@ Ejemplos: `feat(dashboard):`, `fix(minigames):`, `docs(ideas):`, `refactor(store
 
 ## 4. Deploy a GitHub Pages
 
-El deploy es **manual**. Se hace así:
-
-```bash
-cd mimes-app
-npm install          # si no has instalado aún
-npx vite build       # genera dist/
-
-cd ..                # volver a la raíz del repo
-git checkout gh-pages
-# borrar archivos viejos del root (cuidado de no borrar .git)
-# copiar contenido de mimes-app/dist/ al root
-git add -A
-git commit -m "deploy: <descripción>"
-git push origin gh-pages
-git checkout -f main  # volver a la rama principal
-```
+Automatico: un push a `main` pasa los tests, aplica las migraciones y publica.
+En cualquier otra rama solo se pasan los tests.
 
 Ver `07-DEPLOYMENT.md` para el detalle completo.
 
@@ -122,4 +108,4 @@ Ver `07-DEPLOYMENT.md` para el detalle completo.
 
 ---
 
-*Última actualización: 2026-04-10*
+*Última actualización: 2026-12-25*

@@ -153,12 +153,14 @@ export const useUserStore = defineStore('user', () => {
    * handle_new_user crea el perfil + 3 mimes igual que en el registro
    * por email (v8: toma el nombre de la cuenta de Google).
    */
-  async function signInWithGoogle() {
+  async function signInWithGoogle(elegirCuenta = false) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
         // Volver a la raiz de la app (funciona en GitHub Pages y en dev)
         redirectTo: window.location.origin + import.meta.env.BASE_URL,
+        // Forzar el selector: si no, Google reutiliza la ultima cuenta
+        queryParams: elegirCuenta ? { prompt: 'select_account' } : undefined,
       },
     })
     return error

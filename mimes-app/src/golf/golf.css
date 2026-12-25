@@ -1,0 +1,67 @@
+/* MimesGolf — variables y piezas comunes. Todo cuelga de body.es-golf
+   (lo pone el router) para no tocar los estilos de Mimes. */
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+
+body.es-golf {
+  --g-bosque: #0d4a33;
+  --g-calle: #2f8a4e;
+  --g-green: #9bd67f;
+  --g-tinta: #10261c;
+  --g-tinta-suave: #4c6157;
+  --g-papel: #f2f6ef;
+  --g-tarjeta: #ffffff;
+  --g-linea: #cfdacb;
+  --g-bandera: #ff5a36;
+  --g-error: #b3261e;
+  --g-titular: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+
+  background: var(--g-papel);
+  color: var(--g-tinta);
+  font-family: 'Barlow', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+/* :where() para que cualquier clase pueda cambiarlo */
+:where(.es-golf) :where(button, input) { font: inherit; color: inherit; }
+.es-golf :focus-visible { outline: 3px solid var(--g-bandera); outline-offset: 2px; }
+
+.g-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--g-bosque);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.g-boton:active { background: #093524; }
+.g-boton:disabled { opacity: 0.6; cursor: default; }
+
+.g-enlace {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--g-bosque);
+  cursor: pointer;
+}
+
+.g-titulo {
+  font-family: var(--g-titular);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  text-wrap: balance;
+}

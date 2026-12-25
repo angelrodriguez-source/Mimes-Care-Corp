@@ -1,57 +1,102 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { useUserStore } from '../stores/userStore'
+import { useGolfStore } from '../golf/stores/golfStore'
+import { consumirDestino } from '../golf/utils/destino'
 
+/**
+ * Dos apps en un mismo sitio:
+ *   /          portada de MimesGolf
+ *   /golf/*    MimesGolf, solo para jugadores de la lista
+ *   /mimes/*   Mimes Care Corp
+ */
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
+      name: 'portada',
+      component: () => import('../golf/views/PortadaView.vue'),
+      meta: { golf: true },
+    },
+    {
+      path: '/golf',
+      component: () => import('../golf/views/GolfLayout.vue'),
+      meta: { golf: true, soloJugadores: true },
+      children: [
+        { path: '', name: 'golf-inicio', component: () => import('../golf/views/InicioView.vue') },
+        { path: 'jugadores', name: 'golf-jugadores', component: () => import('../golf/views/JugadoresView.vue') },
+      ],
+    },
+
+    {
+      path: '/mimes',
       name: 'login',
       component: () => import('../views/LoginView.vue'),
     },
     {
-      path: '/dashboard',
+      path: '/mimes/dashboard',
       name: 'dashboard',
       component: () => import('../views/DashboardView.vue'),
+      meta: { requiereLogin: true },
     },
     {
-      path: '/care/:id',
+      path: '/mimes/care/:id',
       name: 'care',
       component: () => import('../views/CareScreen.vue'),
+      meta: { requiereLogin: true },
     },
     {
-      path: '/explore',
+      path: '/mimes/explore',
       name: 'explore',
       component: () => import('../views/HomeView.vue'),
-      meta: { public: true },
     },
+
+    // Enlaces de antes de que MimesGolf ocupara la portada
+    { path: '/dashboard', redirect: { name: 'dashboard' } },
+    { path: '/care/:id', redirect: to => ({ name: 'care', params: { id: to.params.id } }) },
+    { path: '/explore', redirect: { name: 'explore' } },
+    { path: '/:resto(.*)*', redirect: { name: 'portada' } },
   ],
 })
-
-// Rutas que no requieren login
-const publicRoutes = ['login', 'explore']
 
 router.beforeEach(async (to) => {
   const userStore = useUserStore()
 
-  // Explore es totalmente publica: no hace falta esperar a la sesion
-  if (to.name === 'explore' || to.meta.public) return true
+  if (to.name === 'portada') {
+    // Solo hay destino pendiente al volver de Google. En una visita normal
+    // la portada se pinta sin esperar a nada.
+    const destino = consumirDestino()
+    if (!destino) return true
+    await userStore.waitUntilReady()
+    if (destino === 'mimes') return { name: userStore.isLoggedIn ? 'dashboard' : 'login' }
+    return userStore.isLoggedIn ? { name: 'golf-inicio' } : true
+  }
+
+  if (to.meta.soloJugadores) {
+    const golf = useGolfStore()
+    if (golf.identidad) {
+      // Ya conocido en este movil: entra ya y se confirma por detras
+      if (golf.estado !== 'miembro') void golf.comprobar()
+      return true
+    }
+    await golf.comprobar()
+    return golf.identidad ? true : { name: 'portada' }
+  }
 
   // Esperar a que la sesion inicial este comprobada. Sin esto, un usuario
   // no autenticado podia ver brevemente el dashboard mientras init() corria.
-  await userStore.waitUntilReady()
+  if (to.meta.requiereLogin || to.name === 'login') await userStore.waitUntilReady()
 
-  // Si va a login y ya esta logueado → dashboard
-  if (to.name === 'login' && userStore.isLoggedIn) {
-    return { name: 'dashboard' }
-  }
-
-  // Si va a ruta protegida y NO esta logueado → login
-  if (!publicRoutes.includes(to.name as string) && !userStore.isLoggedIn) {
-    return { name: 'login' }
-  }
-
+  if (to.name === 'login' && userStore.isLoggedIn) return { name: 'dashboard' }
+  if (to.meta.requiereLogin && !userStore.isLoggedIn) return { name: 'login' }
   return true
+})
+
+router.afterEach((to) => {
+  const golf = !!to.meta.golf
+  document.body.classList.toggle('es-golf', golf)
+  document.title = golf ? 'MimesGolf' : 'Mimes Care Corp'
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', golf ? '#0d4a33' : '#5c6bc0')
 })
 
 export default router

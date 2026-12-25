@@ -1,23 +1,24 @@
-# Migraciones automaticas de Supabase
+# Migraciones de Supabase
 #
-# Se dispara cuando cambia algo en supabase/migrations/ (o a mano desde la
-# pestana Actions > "Migraciones Supabase" > Run workflow).
+# Lo llama deploy.yml en cada push a main, antes de publicar el frontend.
+# Tambien se puede lanzar a mano (Actions > "Migraciones Supabase").
 #
 # Aplica SOLO las migraciones nuevas: lleva la cuenta en la tabla
-# public._migrations de tu base de datos (ver scripts/apply-migrations.sh).
+# public._migrations (ver scripts/apply-migrations.sh).
 #
-# REQUISITO (una sola vez): crear el secret SUPABASE_DB_URL en
-# Settings > Secrets and variables > Actions, con la connection string de
-# Supabase Dashboard > Settings (engranaje) > Database > Connection string
-# (URI, session pooler). Sin el secret, el workflow avisa y no hace nada.
+# Necesita el secret SUPABASE_DB_URL (Settings > Secrets and variables >
+# Actions) con la connection string de Supabase (URI, session pooler).
 name: Migraciones Supabase
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'supabase/migrations/**'
+  workflow_call:
+    secrets:
+      SUPABASE_DB_URL:
+        required: false
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   migrar:
@@ -30,7 +31,7 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           if [ -z "$SUPABASE_DB_URL" ]; then
-            echo "::warning::Falta el secret SUPABASE_DB_URL — no se aplican migraciones. Crealo en Settings > Secrets and variables > Actions."
-            exit 0
+            echo "::error::Falta el secret SUPABASE_DB_URL: no se pueden aplicar migraciones, asi que no se publica."
+            exit 1
           fi
           bash scripts/apply-migrations.sh

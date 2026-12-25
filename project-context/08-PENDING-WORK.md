@@ -11,15 +11,19 @@ la UI de GitHub en Settings > Branches o desde la vista de ramas del repo:
 
 ## Accion requerida del usuario
 
-- [ ] **Ejecutar `supabase/migration_v7_social.sql`** en el SQL Editor de Supabase.
-  Sin ella: mensajeria no persiste el "leido", realtime no emite, la tienda
-  de accesorios falla al comprar, y los PM siguen con el metodo antiguo
-  (el frontend degrada con fallbacks, pero la v7 es necesaria para todo lo social)
-- [ ] **Crear el secret `SUPABASE_DB_URL`** en GitHub (Settings > Secrets and
-  variables > Actions > New repository secret) con la connection string de
-  Supabase Dashboard > Settings > Database > Connection string (URI).
-  Con el secret creado, las migraciones futuras en `supabase/migrations/`
-  se aplican solas al hacer push (ver 07-DEPLOYMENT)
+- [ ] **Crear el primer administrador de MimesGolf** con el SQL de
+  [09-MIMESGOLF.md](09-MIMESGOLF.md), despues de publicar el esqueleto
+
+## MimesGolf
+
+Fases y preguntas abiertas en [09-MIMESGOLF.md](09-MIMESGOLF.md).
+
+## Pendiente en Mimes (visto el 2026-12-25)
+
+- [ ] El "modo visita" solo esta en la interfaz: por la API, un dueno aun puede cambiar
+  stats y afinidad de su Mime cedido (policy `dueno_manages_mime`) y cobrar mas PM
+- [ ] Con el modo visita, los pasos `care-actions` y `care-difficulty` del tutorial se
+  quedan sin elemento que senalar si el usuario no cuida ningun Mime
 
 ## Inmediato (en progreso)
 

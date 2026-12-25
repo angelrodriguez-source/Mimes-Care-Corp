@@ -1,27 +1,30 @@
-# CI/CD del frontend
+# CI/CD
 #
-# En cada push a main (y en PRs): instala, testea, type-checkea y buildea.
-# Si es un push a main y todo pasa, publica dist/ en la rama gh-pages
-# (GitHub Pages ya sirve esa rama, no hay que tocar nada mas).
+# En cualquier rama de trabajo y en PRs: tests, compilacion y permisos de la
+# base de datos. No publica nada.
 #
-# Resultado: desplegar = hacer git push. Se acabo el `npx gh-pages` manual.
+# En main, ademas y en este orden:
+#   1. aplica las migraciones pendientes en Supabase
+#   2. solo si han ido bien, publica el frontend en gh-pages
+# Asi nunca llega a los moviles una version que pide tablas que no existen.
 name: CI y Deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
   pull_request:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+  # En main no se cancela: podria cortar una migracion a medias
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  build-y-deploy:
+  frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,9 +47,52 @@ jobs:
       - name: Type-check + build
         run: npm run build
 
-      - name: Publicar en GitHub Pages (rama gh-pages)
+      - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          name: dist
+          path: mimes-app/dist
+          retention-days: 3
+
+  base-de-datos:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: prueba
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migraciones y permisos en un Postgres vacio
+        env:
+          TEST_DB_URL: postgresql://postgres:prueba@localhost:5432/postgres
+        run: bash scripts/test-db.sh
+
+  migrar:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [frontend, base-de-datos]
+    uses: ./.github/workflows/migrate.yml
+    secrets:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+  publicar:
+    needs: migrar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Publicar en GitHub Pages (rama gh-pages)
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: mimes-app/dist
+          publish_dir: dist

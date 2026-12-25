@@ -4,7 +4,7 @@
 # suficiente" durante ~7 dias. La historia de esta guerra:
 #   - SELECT vacio cada 3 dias → aviso de pausa (2026-08-26)
 #   - 1 escritura diaria (RPC keepalive_ping, v15) → OTRO aviso
-#     (2026-09-26) con 47 dias seguidos de latido en verde. El escaner
+#     (2026-09-26) pese a un mes de latido diario en verde. El escaner
 #     de avisos parece exigir mas volumen (aunque nunca llego a pausar).
 #   - Ahora: RAFAGA de 20 escrituras + 1 lectura, 4 veces al dia
 #     (~84 peticiones/dia — irrisorio para los limites del free tier).
@@ -14,8 +14,9 @@
 # Bonus: si Supabase esta caido o pausado, el workflow falla y GitHub
 # te avisa por email — funciona tambien como monitorizacion gratuita.
 #
-# Nota: GitHub deshabilita los crons si el repo lleva 60 dias sin
-# commits. Si eso pasa, se reactiva con un click en la pestana Actions.
+# GitHub apaga los crons tras 60 dias sin commits (paso el 2026-11-25). El
+# ultimo paso vuelve a activar este workflow en cada pasada para reiniciar
+# esa cuenta; es el truco habitual, no algo que GitHub garantice.
 name: Keepalive Supabase
 
 on:
@@ -23,6 +24,9 @@ on:
     # Cada 6 horas (minuto 17 para esquivar los picos de crons de GitHub)
     - cron: '17 */6 * * *'
   workflow_dispatch:
+
+permissions:
+  actions: write
 
 jobs:
   ping:
@@ -56,3 +60,9 @@ jobs:
             echo "::error::Supabase no responde (HTTP $ULTIMO — si es 000 el dominio no resuelve, tipico de proyecto PAUSADO; si es 404, falta la migracion v15). Entra en https://supabase.com/dashboard, pulsa 'Restore project' si esta pausado, y relanza este workflow."
             exit 1
           fi
+
+      - name: Evitar que GitHub apague este cron por inactividad
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keepalive.yml/enable"

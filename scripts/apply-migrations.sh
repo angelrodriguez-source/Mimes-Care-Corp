@@ -82,9 +82,12 @@ for file in $(ls "$MIGRATIONS_DIR"/*.sql 2>/dev/null | sort); do
   fi
 
   echo ">> Aplicando $name ..."
-  psql "$SUPABASE_DB_URL" -q -v ON_ERROR_STOP=1 -1 -f "$file"
-  psql "$SUPABASE_DB_URL" -q -v ON_ERROR_STOP=1 -c \
-    "INSERT INTO public._migrations (name) VALUES ('$name');"
+  # Migracion y registro en la MISMA transaccion: si se corta a medias no
+  # puede quedar aplicada sin registrar. VERBOSITY=terse evita que un
+  # error imprima datos de filas (correos) en los logs, que son publicos.
+  psql "$SUPABASE_DB_URL" -q -v ON_ERROR_STOP=1 -v VERBOSITY=terse -1 \
+    -f "$file" \
+    -c "INSERT INTO public._migrations (name) VALUES ('$name');"
   echo "   OK"
   applied=$((applied + 1))
 done

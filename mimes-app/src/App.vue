@@ -43,7 +43,7 @@ onUnmounted(() => window.removeEventListener('mimes-sw-update', onSwUpdate))
 
   <!-- Toast de version nueva -->
   <button v-if="updateSW" class="update-toast" @click="applyUpdate">
-    ✨ Hay una version nueva — toca para actualizar
+    ✨ Hay una versión nueva. Toca para actualizar
   </button>
 </template>
 
@@ -67,7 +67,7 @@ onUnmounted(() => window.removeEventListener('mimes-sw-update', onSwUpdate))
 /* Toast de actualizacion de la PWA */
 .update-toast {
   position: fixed;
-  bottom: 16px;
+  bottom: calc(80px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   background: #5c6bc0;

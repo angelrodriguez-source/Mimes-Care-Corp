@@ -6,6 +6,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { useUserStore } from './stores/userStore'
+import { useGolfStore } from './golf/stores/golfStore'
 
 const app = createApp(App)
 
@@ -19,6 +20,8 @@ app.mount('#app')
 
 const userStore = useUserStore()
 userStore.init()
+// Se crea ya para enterarse de un cierre de sesion hecho desde Mimes
+useGolfStore()
 
 // PWA: registrar el service worker solo en produccion (en dev molesta
 // porque cachea y esconde los cambios del hot reload)
@@ -46,7 +49,9 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       })
 
       // Cuando el SW nuevo toma el control (tras aceptar), recargar una vez
-      let recargado = false
+      // En la primera visita no habia ninguno: tomar el control no es una
+      // version nueva y no hay que recargar
+      let recargado = !navigator.serviceWorker.controller
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (recargado) return
         recargado = true

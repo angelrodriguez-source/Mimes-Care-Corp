@@ -9,6 +9,7 @@
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/userStore'
+import { guardarDestino } from '../golf/utils/destino'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -26,13 +27,14 @@ const googleLoading = ref(false)
 // creandose en background — en cuanto exista, saltar al dashboard.
 watch(
   () => userStore.isLoggedIn,
-  logged => { if (logged) router.push('/dashboard') },
+  logged => { if (logged) router.push({ name: 'dashboard' }) },
   { immediate: true },
 )
 
 async function handleGoogle() {
   error.value = ''
   googleLoading.value = true
+  guardarDestino('mimes')
   const err = await userStore.signInWithGoogle()
   if (err) {
     error.value = 'No se pudo iniciar sesion con Google'
@@ -51,6 +53,8 @@ async function handleSubmit() {
       submitting.value = false
       return
     }
+    // El enlace del correo de confirmacion tambien vuelve a la raiz
+    guardarDestino('mimes')
     const err = await userStore.signUp(email.value, password.value, displayName.value)
     if (err) {
       error.value = err.message
@@ -61,7 +65,7 @@ async function handleSubmit() {
       if (loginErr) {
         error.value = 'Cuenta creada. Revisa tu email para confirmarla.'
       } else {
-        router.push('/dashboard')
+        router.push({ name: 'dashboard' })
       }
     }
   } else {
@@ -69,7 +73,7 @@ async function handleSubmit() {
     if (err) {
       error.value = 'Email o contraseña incorrectos'
     } else {
-      router.push('/dashboard')
+      router.push({ name: 'dashboard' })
     }
   }
 
@@ -156,7 +160,7 @@ function toggleMode() {
       </p>
     </div>
 
-    <router-link to="/explore" class="explore-link">
+    <router-link :to="{ name: 'explore' }" class="explore-link">
       Explore Mimes 🎭
     </router-link>
   </div>

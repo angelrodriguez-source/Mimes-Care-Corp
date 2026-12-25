@@ -18,10 +18,15 @@ Hash mode (`createWebHashHistory`) para compatibilidad con GitHub Pages.
 
 | Ruta | Nombre | Vista | Protegida | Descripcion |
 |------|--------|-------|-----------|-------------|
-| `/` | login | LoginView | No* | Login/registro. Redirige a /dashboard si ya logueado |
-| `/dashboard` | dashboard | DashboardView | Si | Hub principal: mis mimes, mimes a cargo, adoptar |
-| `/care/:id` | care | CareScreen | Si | Cuidar un Mime especifico (por UUID) |
-| `/explore` | explore | HomeView | No | Preview de 3 mimes demo sin login |
+| `/` | portada | golf/PortadaView | No | Portada de MimesGolf, con acceso a Mimes abajo |
+| `/golf` | golf-inicio | golf/InicioView | Lista de jugadores | Inicio de MimesGolf |
+| `/golf/jugadores` | golf-jugadores | golf/JugadoresView | Lista de jugadores | El grupo; el admin lo gestiona |
+| `/mimes` | login | LoginView | No* | Login/registro. Redirige a /dashboard si ya logueado |
+| `/mimes/dashboard` | dashboard | DashboardView | Si | Hub principal: mis mimes, mimes a cargo, adoptar |
+| `/mimes/care/:id` | care | CareScreen | Si | Cuidar un Mime especifico (por UUID) |
+| `/mimes/explore` | explore | HomeView | No | Preview de 3 mimes demo sin login |
+
+Las rutas anteriores (`/dashboard`, `/care/:id`, `/explore`) redirigen a las nuevas. El login con Google vuelve siempre a `/`; `golf/utils/destino.ts` recuerda a que app se queria entrar.
 
 *Guard*: `router.beforeEach` espera `userStore.waitUntilReady()` antes de decidir (la ruta `explore` es la unica que no espera). Rutas protegidas redirigen a login si no hay sesion; login redirige a dashboard si ya la hay. Ya no existe el gap durante la inicializacion de auth.
 

@@ -30,7 +30,7 @@ App.vue
 Pantalla de autenticacion con toggle login/registro.
 
 **Funcionalidad**:
-- Modo login: email + password -> `userStore.signIn()` -> redirect a `/dashboard`
+- Modo login: email + password -> `userStore.signIn()` -> redirect a `/mimes/dashboard`
 - Modo registro: nombre + email + password -> `userStore.signUp()` -> intenta login directo
 - Si el registro requiere confirmacion de email, muestra mensaje
 - Link "Explore Mimes" fijado abajo (`position: fixed; bottom: 24px`)
@@ -38,7 +38,7 @@ Pantalla de autenticacion con toggle login/registro.
 **UI**: Card blanca centrada con sombra, inputs con borde redondeado, boton morado `#5c6bc0`.
 
 ### HomeView.vue
-**Ruta**: `/explore` | **Archivo**: `src/views/HomeView.vue`
+**Ruta**: `/mimes/explore` | **Archivo**: `src/views/HomeView.vue`
 
 **Dos modos**:
 1. **Explore** (sin login): 3 Mimes hardcoded (aventurero/celeste, tranquilo/lila, picaro/melocoton) como demo
@@ -47,7 +47,7 @@ Pantalla de autenticacion con toggle login/registro.
 **Nota**: Tiene CSS residual (`.mood-selector`, `.mood-btn`) que no se usa en el template actual.
 
 ### DashboardView.vue
-**Ruta**: `/dashboard` | **Archivo**: `src/views/DashboardView.vue`
+**Ruta**: `/mimes/dashboard` | **Archivo**: `src/views/DashboardView.vue`
 
 Hub principal despues de login. Usa `mimeService.loadDashboardData()` para cargar datos.
 
@@ -76,7 +76,7 @@ Hub principal despues de login. Usa `mimeService.loadDashboardData()` para carga
 - **Cesion check**: al cargar, `checkCesionExpiry()` se ejecuta para Mimes propios y a cargo. Si expirada, devuelve Mime + da PM al cuidador
 
 ### CareScreen.vue
-**Ruta**: `/care/:id` | **Archivo**: `src/views/CareScreen.vue`
+**Ruta**: `/mimes/care/:id` | **Archivo**: `src/views/CareScreen.vue`
 
 Pantalla principal de gameplay. Carga un Mime por su UUID desde la URL.
 
