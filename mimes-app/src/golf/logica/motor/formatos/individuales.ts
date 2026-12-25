@@ -10,11 +10,11 @@ import { DESEMPATE, pleno, puntosDe, tablaDe, TABLAS } from './comun'
 const WHS_INDIVIDUAL = 'El WHS recomienda el 95 % en juego individual por golpes, Stableford y par/bogey.'
 
 /** "El segundo está a 2 puntos del primero" */
-export const distancia = (unidad: string) => (orden: (Tanteo & { puesto: number })[]) => {
+export const distancia = (uno: string) => (orden: (Tanteo & { puesto: number })[]) => {
   const [primero, segundo] = orden
   if (!primero || !segundo) return null
   const hueco = primero.total - segundo.total
-  return hueco ? `El segundo está a ${num(hueco)} ${unidad} del primero.` : 'Los dos primeros van empatados.'
+  return hueco ? `El segundo está a ${plural(hueco, uno)} del primero.` : 'Los dos primeros van empatados.'
 }
 
 export const golpes: Formato = {
@@ -36,7 +36,7 @@ export const golpes: Formato = {
     marcador: t => conSigno(-t.total),
     detalle: t => golpesDe(c, t.id),
     enHoyo: v => conSigno(-v),
-    siguiente: distancia('golpes'),
+    siguiente: distancia('golpe'),
   }),
 }
 
@@ -54,12 +54,12 @@ export const stableford: Formato = {
       ],
       ayuda: 'Puntos por albatros, eagle, birdie, par, bogey y doble bogey o peor.',
     },
-    { clave: 'pAlbatros', nombre: 'A medida: albatros', defecto: 5, min: -5, max: 20 },
-    { clave: 'pEagle', nombre: 'A medida: eagle', defecto: 4, min: -5, max: 20 },
-    { clave: 'pBirdie', nombre: 'A medida: birdie', defecto: 3, min: -5, max: 20 },
-    { clave: 'pPar', nombre: 'A medida: par', defecto: 2, min: -5, max: 20 },
-    { clave: 'pBogey', nombre: 'A medida: bogey', defecto: 1, min: -5, max: 20 },
-    { clave: 'pDoble', nombre: 'A medida: doble bogey o peor', defecto: 0, min: -5, max: 20 },
+    { clave: 'pAlbatros', nombre: 'Albatros o mejor', defecto: 5, min: -5, max: 20 , si: { clave: 'tabla', valor: 'medida' } },
+    { clave: 'pEagle', nombre: 'Eagle', defecto: 4, min: -5, max: 20 , si: { clave: 'tabla', valor: 'medida' } },
+    { clave: 'pBirdie', nombre: 'Birdie', defecto: 3, min: -5, max: 20 , si: { clave: 'tabla', valor: 'medida' } },
+    { clave: 'pPar', nombre: 'Par', defecto: 2, min: -5, max: 20 , si: { clave: 'tabla', valor: 'medida' } },
+    { clave: 'pBogey', nombre: 'Bogey', defecto: 1, min: -5, max: 20 , si: { clave: 'tabla', valor: 'medida' } },
+    { clave: 'pDoble', nombre: 'Doble bogey o peor', defecto: 0, min: -5, max: 20 , si: { clave: 'tabla', valor: 'medida' } },
     DESEMPATE,
   ],
   ventaja: pleno(95, WHS_INDIVIDUAL),
@@ -73,7 +73,7 @@ export const stableford: Formato = {
       },
       marcador: t => conMenos(t.total),
       detalle: t => golpesDe(c, t.id),
-      siguiente: distancia('puntos'),
+      siguiente: distancia('punto'),
     })
   },
 }
@@ -93,11 +93,11 @@ export const parbogey: Formato = {
     },
     marcador: t => conMas(t.total),
     detalle: (t) => {
-      const cuenta = (signo: number) => t.porHoyo.filter(v => v === signo).length
-      return `${cuenta(1)} ganados, ${cuenta(0)} empatados, ${cuenta(-1)} perdidos`
+      const cuenta = (signo: number, uno: string) => plural(t.porHoyo.filter(v => v === signo).length, uno)
+      return `${cuenta(1, 'ganado')}, ${cuenta(0, 'empatado')}, ${cuenta(-1, 'perdido')}`
     },
     enHoyo: v => (v > 0 ? 'gana' : v < 0 ? 'pierde' : 'empata'),
-    siguiente: distancia('hoyos'),
+    siguiente: distancia('hoyo'),
   }),
 }
 
@@ -128,7 +128,7 @@ export const maximo: Formato = {
     marcador: t => conSigno(-t.total),
     detalle: t => golpesDe(c, t.id),
     enHoyo: v => conSigno(-v),
-    siguiente: distancia('golpes'),
+    siguiente: distancia('golpe'),
   }),
 }
 
@@ -147,7 +147,7 @@ export const borron: Formato = {
     const maximos = Number(c.op('borrones'))
     // Solo valen los primeros borrones, en orden de juego
     const borrados = new Map(c.tarjetas.map((id) => {
-      const marcados = c.hoyos.filter(h => c.celda(id, h)?.g.extra?.borron)
+      const marcados = c.hoyos.filter(h => c.celda(id, h) && c.extra(id, h).borron)
       return [id, new Set(marcados.slice(0, maximos).map(h => h.n))]
     }))
     const sobrePar = (id: string, n: number) => {
@@ -170,7 +170,7 @@ export const borron: Formato = {
         return `Le ${quedan === 1 ? 'queda' : 'quedan'} ${plural(quedan, 'borrón', 'borrones')}${mejora}`
       },
       enHoyo: v => conSigno(-v),
-      siguiente: distancia('golpes'),
+      siguiente: distancia('golpe'),
     })
   },
 }
@@ -225,7 +225,7 @@ export const chicago: Formato = {
       },
       marcador: t => conMas(t.total),
       detalle: t => `${plural(t.total + cuota(t.id), 'punto')}, cuota de ${cuota(t.id)}`,
-      siguiente: distancia('puntos'),
+      siguiente: distancia('punto'),
     })
   },
 }
@@ -247,6 +247,6 @@ export const escalera: Formato = {
     },
     marcador: t => num(t.total),
     detalle: t => golpesDe(c, t.id),
-    siguiente: distancia('puntos'),
+    siguiente: distancia('punto'),
   }),
 }

@@ -20,11 +20,14 @@ const centimos = (n: number) => Math.round(n * 100)
 
 /** Minimos pagos: el que mas debe paga al que mas tiene que cobrar, y se repite */
 export function saldar(saldos: Map<string, number>): Pago[] {
-  const cuentas = [...saldos].map(([id, s]) => ({ id, s: centimos(s) })).filter(x => x.s)
-  // El redondeo puede dejar un centimo suelto: se lo queda quien mas cobra
+  // `resto` es lo que el redondeo se ha comido, en millonesimas de centimo para poder comparar
+  const cuentas = [...saldos].map(([id, s]) => ({ id, s: centimos(s), resto: Math.round((s * 100 - centimos(s)) * 1e6) }))
+  // El redondeo puede dejar centimos sueltos: cada uno se ajusta a quien mas se redondeo
+  // y, a igualdad, a quien mas cobra (nadie paga de mas)
   const descuadre = cuentas.reduce((t, x) => t + x.s, 0)
-  const mayor = cuentas.reduce<typeof cuentas[number] | undefined>((m, x) => (!m || x.s > m.s ? x : m), undefined)
-  if (mayor) mayor.s -= descuadre
+  const paso = Math.sign(descuadre)
+  const masRedondeados = [...cuentas].sort((x, y) => (x.resto - y.resto) * paso || y.s - x.s)
+  for (const cuenta of masRedondeados.slice(0, Math.abs(descuadre))) cuenta.s -= paso
 
   const pagos: Pago[] = []
   for (;;) {

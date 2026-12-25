@@ -21,6 +21,8 @@ export interface Opcion {
   max?: number
   defecto: string | number | boolean
   ayuda?: string
+  /** Solo se pregunta si otra opcion tiene ese valor */
+  si?: { clave: string; valor: string | number | boolean }
 }
 
 export type ModoVentaja = 'pleno' | 'diferencia'
@@ -129,12 +131,14 @@ export interface Ctx {
   unaBola: boolean
   /** Lo apuntado en un hoyo ademas de los golpes, aunque aun no haya resultado */
   extra(id: string, hoyo: Hoyo): Extra
-  /** Apodo de un jugador o nombre de un lado */
+  /** Apodo de un jugador (por id) o nombre de un lado con todos sus miembros */
   nombre(id: string | Lado): string
   /** Opcion elegida o la que trae el formato por defecto */
   op(clave: string): string | number | boolean
   /** Golpes de ventaja de una tarjeta en este juego */
   hcp(id: string): number
+  /** Golpes que recibe en ese hoyo (negativo si los da) */
+  recibe(id: string, hoyo: Hoyo): number
   celda(id: string, hoyo: Hoyo): Celda | null
   /** Hoyo completo para este juego */
   cerrado(hoyo: Hoyo): boolean
@@ -146,6 +150,9 @@ export interface Ctx {
 
 /** Redondeo del handicap: la mitad sube, y sin errores de coma flotante */
 export const redondear = (n: number) => Math.round(Number(n.toFixed(6))) || 0
+
+/** Un bando de varios pide el verbo en plural: "ganan Ana y Luis" */
+export const esPlural = (lado: { miembros: string[] }) => lado.miembros.length > 1
 
 export function lista(nombres: string[]): string {
   if (nombres.length < 2) return nombres[0] ?? ''
@@ -183,13 +190,15 @@ export function crearCtx(
     const calculado = formato.unaBola && formato.ventaja.bando && lado
       ? formato.ventaja.bando(lado.miembros.map(deCampo).sort((a, b) => a - b)) * (juego.pct ?? 100) / 100
       : deCampo(id) * pct / 100
-    hcps.set(id, juego.hcp?.[id] ?? redondear(calculado))
+    hcps.set(id, redondear(calculado))
   }
   const modo = typeof formato.ventaja.modo === 'function' ? formato.ventaja.modo(juego) : formato.ventaja.modo
   if (modo === 'diferencia' && hcps.size) {
     const minimo = Math.min(...hcps.values())
     for (const [id, h] of hcps) hcps.set(id, h - minimo)
   }
+  // Lo puesto a mano manda sobre todo lo anterior: son los golpes que se reciben
+  for (const id of tarjetas) if (juego.hcp?.[id] !== undefined) hcps.set(id, juego.hcp[id]!)
   // Los golpes se reparten sobre toda la vuelta, aunque parte este oculta
   const reparto = new Map([...hcps].map(([id, h]) => [id, repartirGolpes(h, partida.hoyos)]))
 
@@ -215,10 +224,7 @@ export function crearCtx(
   const cerrados = hoyos.filter(cerrado)
 
   const opciones = new Map((formato.opciones ?? []).map(o => [o.clave, o.defecto]))
-  const nombre = (x: string | Lado) => {
-    const lado = typeof x === 'string' ? lados.find(l => l.id === x && l.miembros.length > 1) : x
-    return lado ? lista(lado.miembros.map(apodo)) : apodo(x as string)
-  }
+  const nombre = (x: string | Lado) => (typeof x === 'string' ? apodo(x) : lista(x.miembros.map(apodo)))
 
   return {
     partida, juego, hoyos, lados, jugadores, tarjetas, nombre, celda, cerrado, cerrados,
@@ -226,7 +232,8 @@ export function crearCtx(
     extra: (id, hoyo) => partida.golpes[claveGolpe(id, hoyo.n)]?.extra ?? {},
     op: clave => juego.opciones?.[clave] ?? opciones.get(clave) ?? false,
     hcp: id => hcps.get(id) ?? 0,
-    proximo: hoyos.find(h => !cerrado(h)),
+    recibe: (id, hoyo) => reparto.get(id)?.get(hoyo.n) ?? 0,
+    proximo: cerrada ? undefined : hoyos.find(h => !cerrado(h)),
     terminado: hasta === undefined && tarjetas.length > 0 && (cerrada || cerrados.length === partida.hoyos.length),
   }
 }
@@ -299,12 +306,15 @@ interface ConfigClasificacion {
   pendiente?: string | null
 }
 
-/** Mejores ultimos 9, 6, 3 y 1 hoyos (o su proporcion si la vuelta es mas corta) */
-function porUltimosHoyos(a: Tanteo, b: Tanteo): number {
-  const n = a.porHoyo.length
+/**
+ * Mejores ultimos 9, 6, 3 y 1 hoyos (o su proporcion si se jugaron menos).
+ * `jugados` son las posiciones de los hoyos completados, en orden de juego.
+ */
+function porUltimosHoyos(a: Tanteo, b: Tanteo, jugados: number[]): number {
+  const n = jugados.length
   for (const tramo of [n / 2, n / 3, n / 6, 1]) {
-    const desde = n - Math.max(1, Math.ceil(tramo))
-    const suma = (t: Tanteo) => t.porHoyo.slice(desde).reduce<number>((s, v) => s + (v ?? 0), 0)
+    const ultimos = jugados.slice(n - Math.max(1, Math.ceil(tramo)))
+    const suma = (t: Tanteo) => ultimos.reduce((s, i) => s + (t.porHoyo[i] ?? 0), 0)
     if (suma(a) !== suma(b)) return suma(b) - suma(a)
   }
   return 0
@@ -318,10 +328,12 @@ export function clasificacion(c: Ctx, cfg: ConfigClasificacion): ResultadoJuego 
   })
 
   const conDesempate = c.terminado && c.op('desempate') !== 'compartido'
-  const comparar = (a: Tanteo, b: Tanteo) => b.total - a.total || (conDesempate ? porUltimosHoyos(a, b) : 0)
+  const completados = c.hoyos.flatMap((h, i) => (c.cerrado(h) ? [i] : []))
+  const comparar = (a: Tanteo, b: Tanteo) => b.total - a.total || (conDesempate ? porUltimosHoyos(a, b, completados) : 0)
   const conDatos = conPuestos(tanteos.filter(t => t.jugados), comparar)
   const sinDatos = tanteos.filter(t => !t.jugados)
-  const saldos = saldoBote([...conDatos, ...sinDatos.map(t => ({ ...t, puesto: null }))])
+  // Quien aun no ha empezado no entra en el bote hasta que tenga resultado
+  const saldos = [...saldoBote(conDatos), ...sinDatos.map(() => 0)]
 
   const filas: Fila[] = [...conDatos, ...sinDatos.map(t => ({ ...t, puesto: null }))].map((t, i) => ({
     id: t.id, miembros: t.miembros, puesto: t.puesto,
@@ -332,7 +344,7 @@ export function clasificacion(c: Ctx, cfg: ConfigClasificacion): ResultadoJuego 
   }))
 
   const hoyos: Record<number, string> = {}
-  const escribir = cfg.enHoyo ?? (v => num(v))
+  const escribir = cfg.enHoyo ?? (v => conMenos(v))
   c.hoyos.forEach((h, i) => {
     if (!c.cerrado(h)) return
     const partes = tanteos.filter(t => t.porHoyo[i] !== null).map(t => `${c.nombre(t)} ${escribir(t.porHoyo[i]!, h)}`)
@@ -344,9 +356,11 @@ export function clasificacion(c: Ctx, cfg: ConfigClasificacion): ResultadoJuego 
   if (primeros.length) {
     const quien = lista(primeros.map(t => c.nombre(t)))
     const cuanto = cfg.marcador(primeros[0]!)
+    const varios = esPlural(primeros[0]!)
     if (c.lados.length === 1) estado = `${quien}: ${cuanto} ${cfg.unidad}`
     else if (primeros.length > 1) estado = `${c.terminado ? 'Empatan' : 'Van empatados'} ${quien} con ${cuanto}`
-    else estado = `${c.terminado ? 'Gana' : 'Va primero'} ${quien} con ${cuanto}`
+    else if (c.terminado) estado = `${varios ? 'Ganan' : 'Gana'} ${quien} con ${cuanto}`
+    else estado = `${varios ? 'Van primeros' : 'Va primero'} ${quien} con ${cuanto}`
     // Si el empate a puntos se ha deshecho, hay que decir como
     const segundo = conDatos[1]
     if (conDesempate && primeros.length === 1 && segundo && segundo.total === primeros[0]!.total) {

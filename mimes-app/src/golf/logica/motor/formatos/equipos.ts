@@ -6,7 +6,7 @@
 import { conSigno } from '../../texto'
 import type { Hoyo } from '../../tipos'
 import {
-  clasificacion, conMas, conMenos, conPuestos, type Celda, type Ctx, type Fila, type Formato, type Lado, type Opcion, type ResultadoJuego,
+  clasificacion, conMas, conMenos, conPuestos, plural, type Celda, type Ctx, type Fila, type Formato, type Lado, type Opcion, type ResultadoJuego,
 } from '../nucleo'
 import { DESEMPATE, diferencia, modoDe, MODO_BANDO, MODO_EQUIPO, SIN_RECOMENDACION, TABLAS } from './comun'
 import { comoPartido, mejorBola, sinRivales } from './duelos'
@@ -46,15 +46,21 @@ function porBolas(c: Ctx, bolas: Bolas, nota?: (n: number) => string): Resultado
     siguiente: (orden) => {
       const n = tope(c, bolas(c, c.proximo!, c.partida.hoyos.indexOf(c.proximo!)))
       const cuentan = nota ? `${nota(n)}. ` : ''
-      return cuentan + (distancia(porGolpes ? 'golpes' : 'puntos')(orden) ?? '')
+      return cuentan + (distancia(porGolpes ? 'golpe' : 'punto')(orden) ?? '')
     },
   })
 }
 
 const cuentan = (n: number) => (n === 1 ? 'Cuenta 1 bola' : `Cuentan ${n} bolas`)
 
-const WHS_BOLAS = 'El WHS recomienda el 75 % si cuenta 1 bola de 4, el 85 % si cuentan 2 y el 100 % si cuentan 3 o 4.'
-const pctPorBolas = (n: number) => (n <= 1 ? 75 : n === 2 ? 85 : 100)
+const WHS_BOLAS = 'WHS: con equipos de cuatro, 75 % si cuenta 1 bola, 85 % si cuentan 2 y 100 % si cuentan 3 o 4. Por parejas, 85 % si cuenta la mejor. Si cuentan todas, 100 %.'
+/** Porcentaje segun cuantas bolas cuentan y de cuantos es el equipo mas grande */
+function pctPorBolas(bolas: number, bandos: string[][]): number {
+  const tam = Math.max(2, ...bandos.map(b => b.length))
+  if (bolas >= tam || bolas >= 3) return 100
+  if (tam === 2) return 85
+  return bolas <= 1 ? 75 : 85
+}
 
 const BANDOS_PAREJAS = { n: [2, 6] as [number, number], tam: [2, 2] as [number, number] }
 const BANDOS_EQUIPOS = { n: [1, 6] as [number, number], tam: [2, 6] as [number, number] }
@@ -90,7 +96,7 @@ export const mejoresbolas: Formato = {
   jugadores: [2, 24],
   bandos: BANDOS_EQUIPOS,
   opciones: [OPCION_BOLAS(2), MODO_EQUIPO, DESEMPATE],
-  ventaja: { modo: 'pleno', pct: juego => pctPorBolas(Number(juego.opciones?.bolas ?? 2)), explica: WHS_BOLAS },
+  ventaja: { modo: 'pleno', pct: (juego, bandos) => pctPorBolas(Number(juego.opciones?.bolas ?? 2), bandos), explica: WHS_BOLAS },
   calcular: c => porBolas(c, () => Number(c.op('bolas'))),
 }
 
@@ -101,7 +107,7 @@ export const shamble: Formato = {
   jugadores: [2, 24],
   bandos: BANDOS_EQUIPOS,
   opciones: [OPCION_BOLAS(1), MODO_EQUIPO, DESEMPATE],
-  ventaja: { modo: 'pleno', pct: juego => pctPorBolas(Number(juego.opciones?.bolas ?? 1)), explica: `Se usa lo mismo que en mejores bolas. ${WHS_BOLAS}` },
+  ventaja: { modo: 'pleno', pct: (juego, bandos) => pctPorBolas(Number(juego.opciones?.bolas ?? 1), bandos), explica: `Se usa lo mismo que en mejores bolas. ${WHS_BOLAS}` },
   calcular: c => porBolas(c, () => Number(c.op('bolas'))),
 }
 
@@ -125,8 +131,11 @@ export const irishrumble: Formato = {
   opciones: [MODO_EQUIPO, DESEMPATE],
   ventaja: { modo: 'pleno', pct: () => 85, explica: 'Sin recomendación oficial: se usa el 85 % de las dos mejores bolas, el caso intermedio.' },
   calcular: c => porBolas(c, (ctx, _h, i) => {
-    const avance = i / ctx.partida.hoyos.length
-    return avance < 6 / 18 ? 1 : avance < 11 / 18 ? 2 : avance < 17 / 18 ? 3 : 4
+    // El ultimo hoyo cuentan todas, se juegue la vuelta que se juegue
+    const total = ctx.partida.hoyos.length
+    if (i === total - 1) return 4
+    const avance = i / total
+    return avance < 6 / 18 ? 1 : avance < 11 / 18 ? 2 : 3
   }, cuentan),
 }
 
@@ -155,7 +164,7 @@ export const brutoneto: Formato = {
       marcador: t => (porGolpes ? conSigno(-t.total) : conMenos(t.total)),
       detalle: t => `${t.jugados} ${t.jugados === 1 ? 'hoyo' : 'hoyos'}`,
       enHoyo: v => (porGolpes ? conSigno(-v) : conMenos(v)),
-      siguiente: distancia(porGolpes ? 'golpes' : 'puntos'),
+      siguiente: distancia(porGolpes ? 'golpe' : 'punto'),
     })
   },
 }
@@ -180,8 +189,10 @@ export const vegas: Formato = {
     const hoyos: Record<number, string> = {}
     for (const h of c.cerrados) {
       const numero = (lado: Lado, girado: boolean) => {
-        const [menor, mayor] = lado.miembros.map(id => c.celda(id, h)!.neto).sort((x, y) => x - y) as [number, number]
-        return mayor >= 10 || girado ? mayor * 10 + menor : menor * 10 + mayor
+        // Un neto de cero o menos cuenta como 1: el numero se forma con cifras
+        const [menor, mayor] = lado.miembros.map(id => Math.max(1, c.celda(id, h)!.neto)).sort((x, y) => x - y) as [number, number]
+        // Se escriben uno detras de otro: 4 y 5 son 45; 10 y 11, 1110
+        return Number(mayor >= 10 || girado ? `${mayor}${menor}` : `${menor}${mayor}`)
       }
       const birdie = (lado: Lado) => lado.miembros.some((id) => {
         const celda = c.celda(id, h)
@@ -202,7 +213,7 @@ export const vegas: Formato = {
     return {
       filas, unidad: 'puntos', hoyos,
       estado: !empezado ? 'Sin empezar' : !dif ? 'Van igualados' : `${c.terminado ? 'Ganan' : 'Van ganando'} ${c.nombre(dif > 0 ? a : b)} por ${Math.abs(dif)}`,
-      siguiente: c.proximo ? (dif ? `${c.nombre(dif > 0 ? a : b)} van ${Math.abs(dif)} puntos por delante.` : 'Van igualados.') : null,
+      siguiente: c.proximo ? (dif ? `${c.nombre(dif > 0 ? a : b)} van ${plural(Math.abs(dif), 'punto')} por delante.` : 'Van igualados.') : null,
       pendiente: null, terminado: c.terminado,
     }
   },

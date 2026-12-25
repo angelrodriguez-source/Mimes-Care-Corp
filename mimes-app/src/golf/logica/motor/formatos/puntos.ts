@@ -42,10 +42,12 @@ function tabla(c: Ctx, t: Tabla): ResultadoJuego {
   let estado = t.estado ?? 'Sin empezar'
   if (empezado && !t.estado) {
     const primeros = orden.filter(f => f.puesto === 1)
-    const cuanto = marcador(primeros[0]!.id, t.puntos.get(primeros[0]!.id) ?? 0)
+    const lleva = t.puntos.get(primeros[0]!.id) ?? 0
+    // Las unidades vienen en plural ("skins", "puntos"): con 1 se quita la s
+    const unidad = lleva === 1 ? t.unidad.replace(/s$/, '') : t.unidad
     estado = primeros.length === ids.length
       ? 'Todos igualados'
-      : `${primeros.length > 1 ? (c.terminado ? 'Empatan' : 'Van empatados') : (c.terminado ? 'Gana' : 'Va primero')} ${lista(primeros.map(f => c.nombre(f.id)))} con ${cuanto} ${t.unidad}`
+      : `${primeros.length > 1 ? (c.terminado ? 'Empatan' : 'Van empatados') : (c.terminado ? 'Gana' : 'Va primero')} ${lista(primeros.map(f => c.nombre(f.id)))} con ${marcador(primeros[0]!.id, lleva)} ${unidad}`
   }
 
   return {
@@ -86,8 +88,12 @@ export const skins: Formato = {
     const ganados = new Map<string, number[]>()
     const hoyos: Record<number, string> = {}
     let acumulados = 0
+    // Lo que hay en juego en el primer hoyo sin apuntar, aunque despues haya otros apuntados
+    let enElProximo = 1
 
-    for (const h of c.cerrados) {
+    for (const h of c.hoyos) {
+      if (h === c.proximo) enElProximo = 1 + acumulados
+      if (!c.cerrado(h)) continue
       const enJuego = 1 + acumulados
       const ganador = ganadorUnico(c, h)
       if (ganador) {
@@ -119,9 +125,10 @@ export const skins: Formato = {
       unidad: 'skins', puntos, hoyos,
       detalle: (id) => {
         const suyos = ganados.get(id) ?? []
-        return suyos.length ? `${suyos.length === 1 ? 'Hoyo' : 'Hoyos'} ${lista(suyos.map(String))}` : 'Aún sin skins'
+        if (suyos.length) return `${suyos.length === 1 ? 'Hoyo' : 'Hoyos'} ${lista(suyos.map(String))}`
+        return puntos.get(id) ? 'Reparto del empate final' : c.terminado ? 'Sin skins' : 'Aún sin skins'
       },
-      siguiente: acumulados ? `Hay ${1 + acumulados} skins en juego.` : 'Hay 1 skin en juego.',
+      siguiente: enElProximo === 1 ? 'Hay 1 skin en juego.' : `Hay ${enElProximo} skins en juego.`,
     })
   },
 }
@@ -140,7 +147,7 @@ export const bbb: Formato = {
     const sinDatos: number[] = []
     for (const h of c.cerrados) {
       const partes = PREMIOS.flatMap((premio) => {
-        const quien = c.jugadores.find(id => c.celda(id, h)?.g.extra?.[premio])
+        const quien = c.jugadores.find(id => c.extra(id, h)[premio])
         if (!quien) return []
         sumar(puntos, quien, 1)
         return `${premio} ${c.nombre(quien)}`

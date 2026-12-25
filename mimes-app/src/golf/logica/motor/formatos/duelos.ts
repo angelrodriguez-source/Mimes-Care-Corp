@@ -3,7 +3,7 @@
  * Sixes. `partido` lo reutilizan tambien las parejas y los equipos.
  */
 import type { Hoyo } from '../../tipos'
-import { conMas, type Ctx, type Fila, type Formato, type Lado, type ResultadoJuego } from '../nucleo'
+import { conMas, esPlural, type Ctx, type Fila, type Formato, type Lado, type ResultadoJuego } from '../nucleo'
 import { diferencia, SIN_RECOMENDACION } from './comun'
 
 /** El mejor neto de un lado en un hoyo (su unica bola, o la mejor de sus miembros) */
@@ -28,11 +28,15 @@ export interface Partido {
   trayecto: Map<number, number>
 }
 
-/** Juega un partido sobre unos hoyos. Se para cuando ya no se puede remontar. */
+/**
+ * Juega un partido sobre unos hoyos (todos los del tramo, tambien los que
+ * el final a ciegas oculta: esos siguen por jugar). Se para cuando ya no se
+ * puede remontar.
+ */
 export function partido(c: Ctx, a: Lado, b: Lado, hoyos: Hoyo[], comp: Comp): Partido {
   const p: Partido = { dif: 0, jugados: 0, quedan: hoyos.length, decidido: false, resultado: '', ganador: 0, hoyos: {}, trayecto: new Map() }
   for (const h of hoyos) {
-    if (!c.cerrado(h)) continue
+    if (!c.hoyos.includes(h) || !c.cerrado(h)) continue
     if (p.decidido) break
     const [ca, cb] = [comp(a, h), comp(b, h)]
     const signo = ca === cb ? 0 : ca < cb ? 1 : -1
@@ -41,7 +45,8 @@ export function partido(c: Ctx, a: Lado, b: Lado, hoyos: Hoyo[], comp: Comp): Pa
     p.quedan--
     p.trayecto.set(h.n, p.dif)
     const marcha = p.dif ? `${c.nombre(p.dif > 0 ? a : b)} ${Math.abs(p.dif)} arriba` : 'igualados'
-    p.hoyos[h.n] = signo ? `Lo gana ${c.nombre(signo > 0 ? a : b)}: ${marcha}` : `Empatado: ${marcha}`
+    const ganador = signo > 0 ? a : b
+    p.hoyos[h.n] = signo ? `Lo ${esPlural(ganador) ? 'ganan' : 'gana'} ${c.nombre(ganador)}: ${marcha}` : `Empatado: ${marcha}`
     if (Math.abs(p.dif) > p.quedan) p.decidido = true
   }
   const acabado = p.decidido || p.quedan === 0 || (c.terminado && p.jugados > 0)
@@ -57,19 +62,24 @@ export function partido(c: Ctx, a: Lado, b: Lado, hoyos: Hoyo[], comp: Comp): Pa
 /** Lo que se juega el siguiente hoyo de un partido en marcha */
 export function tension(c: Ctx, a: Lado, b: Lado, p: Partido): string | null {
   if (p.decidido || !p.quedan) return null
-  if (!p.dif) return `Van igualados y quedan ${p.quedan}.`
+  const quedan = p.quedan === 1 ? 'queda 1' : `quedan ${p.quedan}`
+  if (!p.dif) return `Van igualados y ${quedan}.`
   const [delante, detras] = p.dif > 0 ? [a, b] : [b, a]
   const ventaja = Math.abs(p.dif)
-  if (ventaja === p.quedan) return `${c.nombre(delante)} va ${ventaja} arriba y quedan ${p.quedan}: le basta empatar un hoyo; ${c.nombre(detras)} tiene que ganarlos todos.`
-  if (ventaja + 1 > p.quedan - 1) return `Si ${c.nombre(delante)} gana este hoyo, gana el partido.`
-  return `${c.nombre(delante)} va ${ventaja} arriba y quedan ${p.quedan}.`
+  const [va, les, gana, ganan] = esPlural(delante) ? ['van', 'les', 'ganan', 'ganan'] : ['va', 'le', 'gana', 'gana']
+  const tiene = esPlural(detras) ? 'tienen' : 'tiene'
+  if (ventaja === p.quedan) {
+    return `${c.nombre(delante)} ${va} ${ventaja} arriba y ${quedan}: ${les} basta empatar un hoyo; ${c.nombre(detras)} ${tiene} que ${p.quedan === 1 ? 'ganarlo' : 'ganarlos todos'}.`
+  }
+  if (ventaja + 1 > p.quedan - 1) return `Si ${c.nombre(delante)} ${gana} este hoyo, ${ganan} el partido.`
+  return `${c.nombre(delante)} ${va} ${ventaja} arriba y ${quedan}.`
 }
 
 /** Resultado de un juego que es un unico partido entre dos lados */
 export function comoPartido(c: Ctx, comp: Comp): ResultadoJuego {
   const [a, b] = c.lados
   if (!a || !b) return sinRivales(c)
-  const p = partido(c, a, b, c.hoyos, comp)
+  const p = partido(c, a, b, c.partida.hoyos, comp)
   const fila = (lado: Lado, signo: number): Fila => ({
     ...lado,
     puesto: p.jugados ? (p.dif * signo >= 0 ? 1 : 2) : null,
@@ -83,7 +93,7 @@ export function comoPartido(c: Ctx, comp: Comp): ResultadoJuego {
     unidad: 'match play',
     estado: !p.jugados ? 'Sin empezar'
       : !p.dif ? (p.ganador === 0 && (p.quedan === 0 || c.terminado) ? 'Partido empatado' : 'Van igualados')
-      : `${p.ganador ? 'Gana' : 'Va ganando'} ${c.nombre(lider)}, ${p.resultado}`,
+      : `${p.ganador ? (esPlural(lider) ? 'Ganan' : 'Gana') : (esPlural(lider) ? 'Van ganando' : 'Va ganando')} ${c.nombre(lider)}, ${p.resultado}`,
     hoyos: p.hoyos,
     siguiente: c.proximo ? tension(c, a, b, p) : null,
     pendiente: null,
@@ -124,7 +134,10 @@ function sumaDePartidos(c: Ctx, tramos: Tramo[], unidad: string, siguiente: stri
         if (t.p.jugados) frases.get(id)!.push(`${t.nombre}: ${!t.p.dif ? 'igualados' : `${Math.abs(t.p.dif)} ${t.p.dif * signo > 0 ? 'arriba' : 'abajo'}`}`)
       }
     }
-    for (const [n, texto] of Object.entries(t.p.hoyos)) hoyos[Number(n)] = [hoyos[Number(n)], `${t.nombre}: ${texto.toLowerCase()}`].filter(Boolean).join(' · ')
+    // Solo baja la primera letra: detras vienen nombres
+    for (const [n, texto] of Object.entries(t.p.hoyos)) {
+      hoyos[Number(n)] = [hoyos[Number(n)], `${t.nombre}: ${texto.charAt(0).toLowerCase()}${texto.slice(1)}`].filter(Boolean).join(' · ')
+    }
   }
   const empezado = tramos.some(t => t.p.jugados)
   const orden = [...c.lados].sort((x, y) => saldos.get(y.id)! - saldos.get(x.id)!)
@@ -141,7 +154,7 @@ function sumaDePartidos(c: Ctx, tramos: Tramo[], unidad: string, siguiente: stri
     unidad,
     estado: !empezado ? 'Sin empezar'
       : tramos.filter(t => t.p.jugados).map(t => `${t.nombre}: ${t.p.dif ? `${c.nombre(t.p.dif > 0 ? t.a : t.b)} ${t.p.resultado}` : t.p.resultado.toLowerCase()}`).join(' · ')
-        + (c.terminado && lideres.length === 1 && mejor > 0 ? `. Gana ${c.nombre(lideres[0]!)}` : ''),
+        + (c.terminado && lideres.length === 1 && mejor > 0 ? `. ${esPlural(lideres[0]!) ? 'Ganan' : 'Gana'} ${c.nombre(lideres[0]!)}` : ''),
     hoyos, siguiente: c.proximo ? siguiente : null, pendiente: null, terminado: c.terminado,
   }
 }
@@ -170,10 +183,9 @@ export const nassau: Formato = {
     const comp = mejorBola(c)
     const todos = c.partida.hoyos
     const mitad = Math.ceil(todos.length / 2)
-    const visibles = (hoyos: Hoyo[]) => hoyos.filter(h => c.hoyos.includes(h))
     const tramos: Tramo[] = []
     const abrir = (nombre: string, hoyos: Hoyo[], conPress: boolean) => {
-      const p = partido(c, a, b, visibles(hoyos), comp)
+      const p = partido(c, a, b, hoyos, comp)
       tramos.push({ nombre, p, a, b })
       const umbral = Number(c.op('press'))
       if (!conPress || !umbral) return
@@ -211,13 +223,14 @@ export const sixes: Formato = {
     const nombres = ['Primer tercio', 'Segundo tercio', 'Tercer tercio']
     const tramos = cruces.map(([a, b], i) => ({
       nombre: nombres[i]!, a, b,
-      p: partido(c, a, b, todos.slice(i * tercio, (i + 1) * tercio).filter(h => c.hoyos.includes(h)), comp),
+      p: partido(c, a, b, todos.slice(i * tercio, (i + 1) * tercio), comp),
     }))
     const actual = c.proximo ? Math.min(2, Math.floor(todos.indexOf(c.proximo) / tercio)) : 0
     const [a, b] = cruces[actual]!
     const nombre = (l: Lado) => l.miembros.map(id => c.nombre(id)).join(' y ')
     const p = tramos[actual]!.p
-    const marcha = p.dif ? `van ${Math.abs(p.dif)} arriba ${nombre(p.dif > 0 ? a : b)}` : 'van igualados'
+    const marcha = p.decidido ? `ya lo han ganado ${nombre(p.dif > 0 ? a : b)}, ${p.resultado}`
+      : p.dif ? `van ${Math.abs(p.dif)} arriba ${nombre(p.dif > 0 ? a : b)}` : 'van igualados'
     return sumaDePartidos(c, tramos.map(t => ({ ...t, a: { ...t.a }, b: { ...t.b } })), 'partidos',
       `${nombres[actual]}: ${nombre(a)} contra ${nombre(b)}; ${marcha}.`)
   },

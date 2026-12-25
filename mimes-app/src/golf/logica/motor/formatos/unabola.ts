@@ -61,7 +61,7 @@ function deUnaBola(d: DeUnaBola): Formato {
         notaHoyo: d.multiplica ? h => `Valía ×${por(h.n)}` : undefined,
         siguiente: orden => [
           d.multiplica ? `El hoyo ${c.proximo!.n} vale ×${por(c.proximo!.n)}.` : '',
-          distancia(porGolpes ? 'golpes' : 'puntos')(orden) ?? '',
+          distancia(porGolpes ? 'golpe' : 'punto')(orden) ?? '',
         ].filter(Boolean).join(' ') || null,
       })
     },
@@ -70,10 +70,7 @@ function deUnaBola(d: DeUnaBola): Formato {
 
 /** Reparto del WHS para scramble, del handicap mas bajo al mas alto */
 const SCRAMBLE: Record<number, number[]> = { 1: [1], 2: [0.35, 0.15], 3: [0.3, 0.2, 0.1], 4: [0.25, 0.2, 0.15, 0.1] }
-const scrambleHcp = (hcps: number[]) => {
-  const pesos = SCRAMBLE[hcps.length] ?? [...SCRAMBLE[4]!, ...hcps.slice(4).map(() => 0.05)]
-  return hcps.reduce((suma, h, i) => suma + h * pesos[i]!, 0)
-}
+const scrambleHcp = (hcps: number[]) => hcps.reduce((suma, h, i) => suma + h * (SCRAMBLE[hcps.length]?.[i] ?? 0), 0)
 const WHS_SCRAMBLE = 'WHS para scramble, del hándicap más bajo al más alto: 35 % y 15 % con dos jugadores; 30, 20 y 10 % con tres; 25, 20, 15 y 10 % con cuatro.'
 const sesentaCuarenta = (hcps: number[]) => (hcps.length < 2 ? hcps[0] ?? 0 : 0.6 * hcps[0]! + 0.4 * hcps[1]!)
 
@@ -109,7 +106,7 @@ export const scramble2 = deUnaBola({
 })
 
 export const scramble = deUnaBola({
-  id: 'scramble', nombre: 'Scramble', familia: 'equipos', tam: [2, 6],
+  id: 'scramble', nombre: 'Scramble', familia: 'equipos', tam: [2, 4],
   mecanica: 'Todos pegan desde el mejor golpe',
   reglas: 'Todos pegan cada golpe, el equipo elige el mejor y todos vuelven a pegar desde ahí, hasta embocar. Se apunta un solo resultado por equipo.',
   bando: scrambleHcp, explica: WHS_SCRAMBLE,
@@ -127,7 +124,7 @@ function salidasDe(c: Ctx, id: string): Map<string, number> {
 }
 
 export const texas = deUnaBola({
-  id: 'texas', nombre: 'Texas Scramble', familia: 'equipos', tam: [2, 6],
+  id: 'texas', nombre: 'Texas Scramble', familia: 'equipos', tam: [2, 4],
   mecanica: 'Scramble con un mínimo de salidas de cada jugador',
   reglas: 'Como el scramble, pero hay que usar un mínimo de salidas de cada jugador. La app lleva la cuenta de las que faltan; no completarlas se resuelve entre vosotros.',
   bando: scrambleHcp, explica: WHS_SCRAMBLE,
@@ -141,14 +138,14 @@ export const texas = deUnaBola({
 })
 
 export const miami = deUnaBola({
-  id: 'miami', nombre: 'Miami', familia: 'equipos', tam: [2, 6],
+  id: 'miami', nombre: 'Miami', familia: 'equipos', tam: [2, 4],
   mecanica: 'Quien aporta la salida elegida no vuelve a pegar hasta el green',
   reglas: 'Scramble en el que el jugador cuya salida se elige descansa: no pega más hasta que la bola está en green. Así todos tienen que aportar.',
   bando: scrambleHcp, explica: WHS_SCRAMBLE,
 })
 
 export const multscramble = deUnaBola({
-  id: 'multscramble', nombre: 'Multiplicador Scramble', familia: 'equipos', tam: [2, 6],
+  id: 'multscramble', nombre: 'Multiplicador Scramble', familia: 'equipos', tam: [2, 4],
   mecanica: 'Scramble en Stableford con multiplicador al azar',
   reglas: 'Scramble por puntos Stableford en el que cada hoyo multiplica sus puntos por 1, 2 o 3. El multiplicador es el mismo para todos y lo sortea la app antes de salir.',
   bando: scrambleHcp, explica: WHS_SCRAMBLE, multiplica: true,

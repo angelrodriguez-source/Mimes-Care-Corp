@@ -37,7 +37,7 @@ describe('Mejor bola', () => {
       jugadores, tarjetas: { ana: [4, 5, 4], luis: [3, 6, 4], eva: [4, 4, 4], teo: [6, 4, 3] },
       juego: { formato: 'mejorbola', bandos: PAREJAS, opciones: { modo: 'match' } },
     })
-    expect(r.estado).toBe('Gana eva y teo, 1 arriba')
+    expect(r.estado).toBe('Ganan eva y teo, 1 arriba')
     expect(saldos(r)).toEqual({ eva: 1, teo: 1, ana: -1, luis: -1 })
   })
 
@@ -76,10 +76,13 @@ describe('equipos con bola propia', () => {
     expect(r.filas.map(f => f.marcador)).toEqual(['4', '4'])
   })
 
-  it('WHS: 75 % con una bola, 85 % con dos y 100 % con tres o cuatro', () => {
-    const p = partidaDe({ jugadores: { ana: 20, luis: 20 }, tarjetas: { ana: [4] } })
-    const pct = (bolas: number) => ventajaDe(p, { id: 'j', formato: 'mejoresbolas', bandos: [['ana', 'luis']], opciones: { bolas } }, apodo).pct
-    expect([1, 2, 3, 4].map(pct)).toEqual([75, 85, 100, 100])
+  it('WHS: de cuatro, 75 % con una bola, 85 % con dos y 100 % con tres o cuatro; por parejas, 85 %', () => {
+    const p = partidaDe({ jugadores: { ana: 20, luis: 20, eva: 20, teo: 20 }, tarjetas: { ana: [4] } })
+    const pct = (bandos: string[][]) => (bolas: number) => ventajaDe(p, { id: 'j', formato: 'mejoresbolas', bandos, opciones: { bolas } }, apodo).pct
+    expect([1, 2, 3, 4].map(pct([['ana', 'luis', 'eva', 'teo']]))).toEqual([75, 85, 100, 100])
+    expect([1, 2].map(pct(PAREJAS))).toEqual([85, 100])
+    // Quien ya no esta en la partida no cambia el porcentaje
+    expect(pct([['ana', 'luis', 'fantasma'], ['eva', 'teo']])(1)).toBe(85)
   })
 
   it('Cha Cha Cha: cuentan 1, 2 y 3 bolas, y vuelta a empezar', () => {
@@ -100,6 +103,16 @@ describe('equipos con bola propia', () => {
     expect(r.filas[0]!.marcador).toBe('76')
   })
 
+  it('Irish Rumble: en el ultimo hoyo cuentan todas tambien con 9 hoyos', () => {
+    const cuatro = cero('ana', 'luis', 'eva', 'teo')
+    const r = jugar({
+      hoyos: pares4(9), jugadores: cuatro, tarjetas: Object.fromEntries(Object.keys(cuatro).map(id => [id, Array<number>(9).fill(4)])),
+      juego: { formato: 'irishrumble', bandos: [Object.keys(cuatro)], pct: 100 },
+    })
+    // 3x2 + 3x4 + 2x6 + 1x8
+    expect(r.filas[0]!.marcador).toBe('38')
+  })
+
   it('Bruto mas neto: el mejor bruto y el mejor neto del equipo', () => {
     const r = jugar({
       jugadores: { ana: 0, luis: 2 }, tarjetas: { ana: [4, 3], luis: [5, 5] },
@@ -118,6 +131,11 @@ describe('equipos con bola propia', () => {
 
 describe('Vegas', () => {
   const jugadores = cero('ana', 'luis', 'eva', 'teo')
+
+  it('con dos resultados de 10 o mas el numero tiene cuatro cifras', () => {
+    const r = jugar({ jugadores, tarjetas: { ana: [10], luis: [11], eva: [4], teo: [13] }, juego: { formato: 'vegas', bandos: PAREJAS } })
+    expect(r.hoyos[1]).toBe('1110 contra 134: 976 para eva y teo')
+  })
 
   it('los dos resultados forman un numero y cuenta la diferencia', () => {
     const r = jugar({ jugadores, tarjetas: { ana: [4, 3], luis: [5, 5], eva: [4, 4], teo: [6, 5] }, juego: { formato: 'vegas', bandos: PAREJAS } })
@@ -176,7 +194,7 @@ describe('una sola bola', () => {
       juego: { formato: 'foursome', bandos: PAREJAS, opciones: { modo: 'match' } },
     })
     // 15 contra 16: Eva y Teo reciben 1, en el hoyo 1
-    expect(r.hoyos[1]).toBe('Lo gana eva y teo: eva y teo 1 arriba')
+    expect(r.hoyos[1]).toBe('Lo ganan eva y teo: eva y teo 1 arriba')
     expect(r.hoyos[2]).toBe('Empatado: eva y teo 1 arriba')
   })
 

@@ -68,7 +68,7 @@ describe('Match Play', () => {
     expect(jugar({ ...base, tarjetas: { ana: [4, 4], luis: [5, 5] } }).siguiente).toBe('Si ana gana este hoyo, gana el partido.')
     expect(jugar({ ...base, tarjetas: { ana: [4], luis: [4] } }).siguiente).toBe('Van igualados y quedan 4.')
     expect(jugar({ ...base, tarjetas: { ana: [4, 4, 4, 5], luis: [5, 4, 4, 5] } }).siguiente)
-      .toBe('ana va 1 arriba y quedan 1: le basta empatar un hoyo; luis tiene que ganarlos todos.')
+      .toBe('ana va 1 arriba y queda 1: le basta empatar un hoyo; luis tiene que ganarlo.')
   })
 
   it('llegar igualados al final es empate', () => {
@@ -287,5 +287,64 @@ describe('Sixes', () => {
       tarjetas: { ana: [4, 4], luis: [4, 4], eva: [4, 4], teo: [4, 4] }, juego: { formato: 'sixes' },
     })
     expect(r.siguiente).toBe('Segundo tercio: ana y eva contra luis y teo; van igualados.')
+  })
+})
+
+describe('hallazgos de la revision', () => {
+  const dos = cero('ana', 'luis')
+  const gana = (n: number) => ({ ana: Array<number>(n).fill(4), luis: Array<number>(n).fill(5) })
+
+  it('con final a ciegas los hoyos ocultos siguen por jugar: el partido no se decide antes', () => {
+    const tarjetas = { ana: [4, 4, 4, 4, ...Array<number>(8).fill(4)], luis: [5, 5, 5, 5, ...Array<number>(8).fill(4)] }
+    const r = jugar({ hoyos: pares4(18), jugadores: dos, tarjetas, ciegos: 3, juego: { formato: 'matchplay' } })
+    expect(r.terminado).toBe(false)
+    expect(r.estado).toMatch(/^Va ganando ana, 4 arriba/)
+    expect(saldos(r)).toEqual({ ana: 0, luis: 0 })
+  })
+
+  it('en Nassau el final a ciegas no paga la vuelta ni el total con hoyos ocultos', () => {
+    const tarjetas = { ana: [...Array<number>(14).fill(4), 4], luis: [...Array<number>(14).fill(4), 5] }
+    const r = jugar({ hoyos: pares4(18), jugadores: dos, tarjetas, ciegos: 3, juego: { formato: 'nassau', bandos: [['ana'], ['luis']] } })
+    expect(saldos(r)).toEqual({ ana: 0, luis: 0 })
+  })
+
+  it('los golpes puestos a mano mandan tambien cuando se juega a la diferencia', () => {
+    const r = jugar({
+      jugadores: { ana: 10, luis: 20 }, tarjetas: { ana: [4], luis: [5] }, hoyos: pares4(18),
+      juego: { formato: 'matchplay', hcp: { luis: 6 } },
+    })
+    // luis recibe 6 (uno en el hoyo 1) y ana ninguno: 4 contra 5 − 1
+    expect(r.hoyos[1]).toBe('Empatado: igualados')
+  })
+
+  it('cerrada sin acabar, el juego ya no habla del hoyo siguiente', () => {
+    for (const formato of ['matchplay', 'skins', 'rabbit', 'stableford']) {
+      const r = jugar({ hoyos: pares4(18), estado: 'cerrada', jugadores: dos, tarjetas: gana(9), juego: { formato } })
+      expect([formato, r.terminado, r.siguiente]).toEqual([formato, true, null])
+    }
+  })
+
+  it('en Nassau los nombres de los hoyos conservan la mayuscula', () => {
+    const r = jugar({ hoyos: pares4(18), jugadores: { Ana: 0, Luis: 0 }, tarjetas: { Ana: [4], Luis: [5] }, juego: { formato: 'nassau', bandos: [['Ana'], ['Luis']] } })
+    expect(r.hoyos[1]).toBe('Ida: lo gana Ana: Ana 1 arriba · Total: lo gana Ana: Ana 1 arriba')
+  })
+
+  it('skins: con un hoyo sin apuntar en medio, dice lo que vale ese hoyo', () => {
+    const r = jugar({ jugadores: dos, hoyos: pares4(6), tarjetas: { ana: [4, null, 4], luis: [4, null, 4] }, juego: { formato: 'skins' } })
+    expect(r.siguiente).toBe('Hay 2 skins en juego.')
+  })
+
+  it('skins: quien solo cobra del reparto final no figura como sin skins', () => {
+    const r = jugar({ jugadores: cero('ana', 'luis', 'eva'), tarjetas: { ana: [4, 4], luis: [4, 4], eva: [5, 5] }, estado: 'cerrada', juego: { formato: 'skins' } })
+    expect([r.de('ana').marcador, r.de('ana').detalle, r.de('eva').detalle]).toEqual(['1', 'Reparto del empate final', 'Sin skins'])
+    expect(r.estado).toBe('Empatan ana y luis con 1 skin')
+  })
+
+  it('bingo bango bongo: el premio vale aunque no se hayan apuntado los golpes de quien lo gana', () => {
+    const r = jugar({
+      jugadores: cero('ana', 'luis'), tarjetas: { ana: [4], luis: [null] }, estado: 'cerrada',
+      extra: { 'luis:1': { bango: true }, 'ana:1': { bingo: true, bongo: true } }, juego: { formato: 'bbb' },
+    })
+    expect([r.de('ana').marcador, r.de('luis').marcador]).toEqual(['2', '1'])
   })
 })

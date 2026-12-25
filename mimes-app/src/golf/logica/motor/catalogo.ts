@@ -9,7 +9,7 @@ import { brutoneto, chachacha, irishrumble, mejorbola, mejoresbolas, shamble, ve
 import { borron, chicago, escalera, golpes, maximo, multiplicador, parbogey, stableford } from './formatos/individuales'
 import { bbb, defender, nueves, rabbit, skins, snake, splitsixes } from './formatos/puntos'
 import { chapman, foursome, greensome, miami, multscramble, scramble, scramble2, texas } from './formatos/unabola'
-import { crearCtx, plural, type Ctx, type Familia, type Formato, type Pide, type ResultadoJuego } from './nucleo'
+import { crearCtx, plural, type Ctx, type Familia, type Formato, type Lado, type Pide, type ResultadoJuego } from './nucleo'
 
 /** En el orden en que se ensenan */
 export const FORMATOS: Formato[] = [
@@ -52,6 +52,42 @@ export function juegosDe(partida: Partida): Juego[] {
     pct: partida.porcentaje,
     hcp: Object.fromEntries(partida.jugadores.map(j => [j.id, j.hcp])),
   }]
+}
+
+/** El juego que manda: el primero. De el salen las filas de la tarjeta */
+export const juegoPrincipal = (partida: Partida): Juego => juegosDe(partida)[0]!
+
+/**
+ * Quien tiene fila en la tarjeta: cada jugador, o cada bando si el juego
+ * principal se juega con una sola bola.
+ */
+/**
+ * Cuenta para ligas, numeros y cara a cara: cerrada, de las de verdad y con
+ * cada uno jugando su bola (en una sola bola la tarjeta es del equipo).
+ */
+export const cuentaParaNumeros = (partida: Partida): boolean =>
+  partida.estado === 'cerrada' && (partida.ajustes?.tipo ?? 'normal') === 'normal'
+  && !formatoDe(juegoPrincipal(partida).formato).unaBola
+
+export function filasDe(partida: Partida): Lado[] {
+  const principal = juegoPrincipal(partida)
+  const enPartida = partida.jugadores.map(j => j.id)
+  if (formatoDe(principal.formato).unaBola) {
+    const bandos = (principal.bandos ?? []).map(b => b.filter(id => enPartida.includes(id))).filter(b => b.length)
+    if (bandos.length) return bandos.map(miembros => ({ id: miembros[0]!, miembros }))
+  }
+  return enPartida.map(id => ({ id, miembros: [id] }))
+}
+
+/** Por que esos juegos no pueden ir en la misma partida; null si pueden */
+export function comprobarMezcla(juegos: Juego[]): string | null {
+  const deUnaBola = juegos.filter(j => formatoDe(j.formato).unaBola)
+  if (!deUnaBola.length) return null
+  if (deUnaBola.length < juegos.length) {
+    return `En ${formatoDe(deUnaBola[0]!.formato).nombre} el equipo juega una sola bola: no se puede combinar con juegos en los que cada uno juega la suya.`
+  }
+  const bandos = (j: Juego) => JSON.stringify((j.bandos ?? []).map(b => [...b].sort()).sort())
+  return deUnaBola.every(j => bandos(j) === bandos(deUnaBola[0]!)) ? null : 'Los juegos de una sola bola tienen que llevar los mismos equipos.'
 }
 
 /** Hoyos a la vista: el final a ciegas oculta los ultimos hasta que se cierra */
@@ -104,11 +140,12 @@ export function comprobarJuego(juego: Juego, enPartida: string[]): string | null
     return `En ${f.nombre} cada ${que[0]} es de ${rango(tMin, tMax, 'jugador', 'jugadores')}.`
   }
   if (new Set(bandos.flat()).size !== bandos.flat().length) return 'Hay un jugador en dos bandos a la vez.'
+  if (juego.opciones?.modo === 'match' && bandos.length !== 2) return `${f.nombre} en match play es entre dos ${que[1]}.`
   return null
 }
 
 const rango = (min: number, max: number, uno: string, varios: string) =>
-  (min === max ? `${min} ${min === 1 ? uno : varios}` : max >= 12 ? `${min} ${varios} o más` : `entre ${min} y ${max} ${varios}`)
+  (min === max ? `${min} ${min === 1 ? uno : varios}` : max >= 12 ? `${min} ${min === 1 ? uno : varios} o más` : `entre ${min} y ${max} ${varios}`)
 
 /** Lo que hay que apuntar en cada hoyo ademas de los golpes, segun los juegos activos */
 export function pideLaPartida(partida: Partida): Set<Pide> {
@@ -120,7 +157,7 @@ export const tarjetasDe = (partida: Partida, juego: Juego): string[] => {
   const f = formatoDe(juego.formato)
   const enPartida = partida.jugadores.map(j => j.id)
   if (f.unaBola) return (juego.bandos ?? []).map(b => b.find(id => enPartida.includes(id))).filter((id): id is string => !!id)
-  return f.bandos ? (juego.bandos ?? []).flat().filter(id => enPartida.includes(id)) : (juego.quien ?? enPartida)
+  return f.bandos ? (juego.bandos ?? []).flat().filter(id => enPartida.includes(id)) : (juego.quien?.filter(id => enPartida.includes(id)) ?? enPartida)
 }
 
 // ------------------------------------------------------------
@@ -140,13 +177,16 @@ export interface VentajaDeJuego {
 export function ventajaDe(partida: Partida, juego: Juego, apodo: (id: string) => string): VentajaDeJuego {
   const f = formatoDe(juego.formato)
   const c = contextoDe(partida, juego, apodo, undefined)
-  const recomendado = f.unaBola ? 100 : f.ventaja.pct(juego, juego.bandos ?? [])
+  // Con los bandos tal como juegan: sin quien ya no esta en la partida
+  const recomendado = f.unaBola ? 100 : f.ventaja.pct(juego, c.lados.map(l => l.miembros))
   return {
     pct: juego.pct ?? recomendado,
     recomendado,
     modo: typeof f.ventaja.modo === 'function' ? f.ventaja.modo(juego) : f.ventaja.modo,
     explica: f.ventaja.explica,
-    golpes: c.tarjetas.map(id => ({ id, nombre: c.nombre(id), golpes: c.hcp(id), aMano: juego.hcp?.[id] !== undefined })),
+    golpes: c.tarjetas.map(id => ({
+      id, nombre: c.nombre(c.lados.find(l => l.id === id) ?? id), golpes: c.hcp(id), aMano: juego.hcp?.[id] !== undefined,
+    })),
   }
 }
 
@@ -203,6 +243,19 @@ export const formatosPara = (n: number) => FORMATOS.filter(f => comprobarTamano(
  * Reparte jugadores en bandos lo mas parejos posible: del mejor al peor, en
  * zigzag (1-2-2-1). Con `azar` baraja primero: un sorteo.
  */
+/**
+ * Bandos con los que arranca un juego recien elegido: dos o mas si salen
+ * completos (asi se compite) y, si no, los menos posibles.
+ */
+export function bandosIniciales(f: Formato, jugadores: { id: string; hcp: number }[], azar?: () => number): string[][] {
+  if (!f.bandos) return []
+  const { n: [nMin, nMax], tam: [tMin, tMax] } = f.bandos
+  const total = jugadores.length
+  const caben = Array.from({ length: nMax - nMin + 1 }, (_, i) => nMin + i)
+    .filter(k => Math.ceil(total / k) <= tMax && Math.floor(total / k) >= tMin)
+  return repartirBandos(jugadores, caben.find(k => k >= 2) ?? caben[0] ?? nMin, azar)
+}
+
 export function repartirBandos(jugadores: { id: string; hcp: number }[], nBandos: number, azar?: () => number): string[][] {
   const bandos: string[][] = Array.from({ length: Math.max(1, nBandos) }, () => [])
   let orden = [...jugadores]

@@ -160,7 +160,7 @@ describe('otros individuales', () => {
   it('Par/Bogey: cada hoyo se gana, se empata o se pierde contra el par', () => {
     const r = jugar({ jugadores: { ana: 0, luis: 0 }, tarjetas: { ana: [3, 4, 5, 'x'], luis: [3, 3, 4, 4] }, juego: { formato: 'parbogey', pct: 100 } })
     expect(r.de('ana').marcador).toBe('−1')
-    expect(r.de('ana').detalle).toBe('1 ganados, 1 empatados, 2 perdidos')
+    expect(r.de('ana').detalle).toBe('1 ganado, 1 empatado, 2 perdidos')
     expect(r.de('luis').marcador).toBe('+2')
   })
 
@@ -228,5 +228,24 @@ describe('otros individuales', () => {
       juego: { formato: 'escalera', pct: 100 },
     })
     expect(r.filas.map(f => [f.id, f.marcador])).toEqual([['ana', '4'], ['luis', '2'], ['eva', '1']])
+  })
+})
+
+describe('hallazgos de la revision', () => {
+  it('el desempate mira los ultimos hoyos jugados, no los de la vuelta entera', () => {
+    const tarjetas = { ana: [5, 5, 5, 4, 4, 4, 3, 3, 3], luis: [3, 3, 3, 4, 4, 4, 5, 5, 5] }
+    const r = jugar({ hoyos: pares4(18), estado: 'cerrada', jugadores: { ana: 0, luis: 0 }, tarjetas, juego: { formato: 'stableford', pct: 100 } })
+    // Empatan a 18 puntos; en los ultimos 5 jugados ana hace 2+2+3+3+3
+    expect(r.estado).toBe('Gana ana con 18 (desempate por los últimos hoyos)')
+  })
+
+  it('con tablas que restan, el resumen del hoyo conserva el signo', () => {
+    const r = jugar({ jugadores: { ana: 0, luis: 0 }, tarjetas: { ana: [5], luis: [6] }, juego: { formato: 'stableford', pct: 100, opciones: { tabla: 'torneo' } } })
+    expect(r.hoyos[1]).toBe('ana −1 · luis −3')
+  })
+
+  it('quien aun no ha empezado no paga el bote', () => {
+    const r = jugar({ jugadores: { ana: 0, luis: 0, eva: 0 }, tarjetas: { ana: [4], luis: [5], eva: [null] }, juego: { formato: 'golpes', pct: 100 } })
+    expect(saldos(r)).toEqual({ ana: 1, luis: -1, eva: 0 })
   })
 })
