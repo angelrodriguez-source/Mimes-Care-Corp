@@ -47,10 +47,15 @@ const ESPERA_MS = 1200
 // Margen por si otra subida empezo antes de la ultima descarga y acabo despues
 const SOLAPE_MS = 2 * 60 * 1000
 
+let idDispositivo: string | null = null
 function dispositivo(): string {
-  let id = localStorage.getItem(CLAVE_DISPOSITIVO)
-  if (!id) localStorage.setItem(CLAVE_DISPOSITIVO, (id = crypto.randomUUID()))
-  return id
+  idDispositivo ??= localStorage.getItem(CLAVE_DISPOSITIVO) ?? crypto.randomUUID()
+  try {
+    localStorage.setItem(CLAVE_DISPOSITIVO, idDispositivo)
+  } catch {
+    // Sin espacio: vale el de memoria para poder subir lo que hay
+  }
+  return idDispositivo
 }
 
 function leer(userId: string): Datos {
@@ -66,6 +71,7 @@ function apunteDe(g: Apunte): Apunte {
   return { golpes, raya, putts, salida, penalidad, bunker }
 }
 const iguales = (a: Apunte, b: Apunte) => JSON.stringify(apunteDe(a)) === JSON.stringify(apunteDe(b))
+const marcaNueva = (g: Golpe) => Math.max(Date.now(), (g.marca ?? 0) + 1)
 const copia = <T>(valor: T): T => JSON.parse(JSON.stringify(valor))
 
 export const usePartidasStore = defineStore('golf-partidas', () => {
@@ -83,7 +89,11 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   const partidas = computed(() => Object.values(datos.value.partidas)
     .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.creadaEn.localeCompare(a.creadaEn)))
   const enJuego = computed(() => partidas.value.filter(p => p.estado === 'en_juego'))
-  const pendientes = computed(() => datos.value.cola.length)
+  const golpesCon = (p: Partida, marca: 'sucio' | 'conflicto') => Object.values(p.golpes).filter(g => g[marca]).length
+  /** Hoyos en los que este movil y otro no coinciden */
+  const dudasDe = (p: Partida) => golpesCon(p, 'conflicto')
+  // Un hoyo en duda ya no esta en la cola, pero tampoco esta subido
+  const pendientes = computed(() => datos.value.cola.length + partidas.value.reduce((n, p) => n + golpesCon(p, 'sucio'), 0))
 
   const apodo = (id: string) => datos.value.jugadores.find(j => j.id === id)?.apodo ?? 'Jugador'
 
@@ -102,7 +112,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   watch(() => golf.identidad?.userId ?? null, (nuevo) => {
     // Al salir se borra lo descargado, salvo que quede algo sin subir: la
     // sesion puede cerrarse sola y esos golpes no estan en ningun otro sitio
-    if (userId && !nuevo && !datos.value.cola.length) localStorage.removeItem(claveDatos(userId))
+    if (userId && !nuevo && !pendientes.value) localStorage.removeItem(claveDatos(userId))
     userId = nuevo
     datos.value = nuevo ? leer(nuevo) : vacio()
     fallo.value = null
@@ -178,7 +188,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     if (!p || p.estado !== 'en_juego') return
     const clave = claveGolpe(jugador, hoyo)
     const antes: Golpe = p.golpes[clave] ?? { ...SIN_APUNTAR, version: 0 }
-    const ahora: Golpe = { ...antes, ...cambios, sucio: true }
+    const ahora: Golpe = { ...antes, ...cambios, marca: marcaNueva(antes), sucio: true }
     // Cambiarlo despues de ver el conflicto es elegir lo de este movil
     if (antes.conflicto) {
       ahora.version = antes.conflicto.version
@@ -202,7 +212,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     if (!g?.conflicto) return
     const { version, por: _por, ...suyo } = g.conflicto
     datos.value.partidas[partidaId]!.golpes[clave] = conLoMio
-      ? { ...apunteDe(g), version, sucio: true }
+      ? { ...apunteDe(g), version, marca: marcaNueva(g), sucio: true }
       : { ...apunteDe(suyo), version }
     pedirGolpes(partidaId)
   }
@@ -214,7 +224,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
       .filter(([, g]) => g.sucio && !g.conflicto)
       .map(([clave, g]) => {
         const [jugador, hoyo] = clave.split(':')
-        return { jugador: jugador!, hoyo: Number(hoyo), version: g.version, ...apunteDe(g) }
+        return { jugador: jugador!, hoyo: Number(hoyo), version: g.version, marca: g.marca ?? 0, ...apunteDe(g) }
       })
   }
 
@@ -249,7 +259,15 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
       case 'liga': return (await servicio.subirLiga(op.liga)).fallo
       case 'invitado': return (await servicio.subirInvitado(op.grupo, op.apodo)).fallo
       case 'partida': return (await servicio.subirPartida(op.partida)).fallo
-      case 'cambios': return (await servicio.subirCambios(op.grupo, op.cambios)).fallo
+      case 'cambios': {
+        // No se cierra una partida con hoyos en duda: cada movil veria un ganador
+        const p = datos.value.partidas[op.grupo]
+        if (op.cambios.estado === 'cerrada' && p && dudasDe(p)) {
+          delete op.cambios.estado
+          p.estado = 'en_juego'
+        }
+        return (await servicio.subirCambios(op.grupo, op.cambios)).fallo
+      }
       case 'golpes': return subirGolpes(op.grupo)
     }
   }
@@ -276,7 +294,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     }
   }
 
-  function mezclar(n: Novedades) {
+  function mezclar(n: Novedades, completa: boolean) {
     const d = datos.value
     const pendiente = (tipo: Operacion['tipo'], id: string) => d.cola.some(op => op.tipo === tipo && op.grupo === id)
     const conLoPendiente = <T extends { id: string }>(suyos: T[], mios: T[], tipo: Operacion['tipo']) => [
@@ -288,7 +306,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     d.ligas = conLoPendiente(n.ligas, d.ligas, 'liga')
 
     // Descarga completa: lo que el servidor no trae y no esta por subir, sobra
-    if (!d.desde) {
+    if (completa) {
       const vigentes = new Set([...n.partidas.map(p => p.id), ...d.cola.map(op => op.grupo)])
       for (const id of Object.keys(d.partidas)) if (!vigentes.has(id)) delete d.partidas[id]
     }
@@ -305,11 +323,17 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
       }
       if (!mia && cambiada) continue // borrada aqui, aun sin subir
       const suyos: Record<string, Golpe> = {}
-      for (const { jugador, hoyo, version, ...apunte } of golpes) {
-        suyos[claveGolpe(jugador, hoyo)] = { ...apunteDe(apunte as Apunte), version }
+      const autores: Record<string, string> = {}
+      for (const { jugador, hoyo, version, marca, por, ...apunte } of golpes) {
+        suyos[claveGolpe(jugador, hoyo)] = { ...apunteDe(apunte), version, marca }
+        autores[claveGolpe(jugador, hoyo)] = apodo(por)
       }
       for (const [clave, g] of Object.entries(mia?.golpes ?? {})) {
-        if (g.sucio && !(suyos[clave] && iguales(suyos[clave], g))) suyos[clave] = g
+        const suyo = suyos[clave]
+        if (!g.sucio || (suyo && iguales(suyo, g))) continue
+        // El otro movil puede haber corregido despues de aparecer la duda
+        if (g.conflicto && suyo) g.conflicto = { ...apunteDe(suyo), version: suyo.version, por: autores[clave]! }
+        suyos[clave] = g
       }
       d.partidas[id] = { ...(mia && cambiada ? mia : { ...cabecera, estado }), golpes: suyos }
     }
@@ -325,12 +349,18 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
       const usuario = userId
       fallo.value = await vaciarCola()
       if (fallo.value || userId !== usuario) return
-      const res = await servicio.descargar(datos.value.desde)
-      if (userId !== usuario) return
-      fallo.value = res.fallo
-      if (!res.datos) return
-      mezclar(res.datos)
-      guardar()
+      for (;;) {
+        const { desde } = datos.value
+        const res = await servicio.descargar(desde)
+        if (userId !== usuario) return
+        // Se ha pedido empezar de cero (descartar) con esta descarga en marcha
+        if (datos.value.desde !== desde) continue
+        fallo.value = res.fallo
+        if (!res.datos) return
+        mezclar(res.datos, desde === null)
+        guardar()
+        return
+      }
     })().finally(() => {
       sincronizando.value = false
       enCurso = null
@@ -369,7 +399,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   }
 
   return {
-    datos, partidas, enJuego, pendientes, sincronizando, fallo, sinEspacio,
+    datos, partidas, enJuego, pendientes, dudasDe, sincronizando, fallo, sinEspacio,
     apodo, guardarCampo, guardarLiga, crearInvitado, crearPartida, editarPartida, apuntar, resolver,
     sincronizar, reintentar, descartar, exportar,
   }

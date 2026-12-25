@@ -85,7 +85,7 @@ const LIMITE_SUBIDA_MS = 15000
 
 async function llamar<T>(funcion: string, parametros: object): Promise<Respuesta<T>> {
   const pedir = async (): Promise<Respuesta<T>> => {
-    const { data, error } = await supabase.rpc(funcion, parametros)
+    const { data, error } = await supabase.rpc(funcion, parametros).abortSignal(AbortSignal.timeout(LIMITE_SUBIDA_MS))
     if (!error) return { datos: data as T, fallo: null }
     // GF: reglas nuestras. 22 y 23: dato que la base de datos no admite. El
     // resto (sin red, sesion caducada, servidor caido) se reintenta mas tarde
@@ -99,6 +99,7 @@ export interface HoyoSubido extends Apunte {
   jugador: string
   hoyo: number
   version: number
+  marca?: number
 }
 
 export interface RespuestaHoyo {
@@ -113,7 +114,7 @@ export interface Novedades {
   jugadores: JugadorBasico[]
   campos: Campo[]
   ligas: Liga[]
-  partidas: (Omit<Partida, 'golpes' | 'estado'> & { estado: Partida['estado'] | 'borrada'; golpes: HoyoSubido[] })[]
+  partidas: (Omit<Partida, 'golpes' | 'estado'> & { estado: Partida['estado'] | 'borrada'; golpes: (HoyoSubido & { por: string })[] })[]
 }
 
 export interface CambiosPartida {

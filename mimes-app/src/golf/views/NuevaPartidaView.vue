@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
 import { golpesDeJuego, hoyosDe, type Recorrido } from '../logica/puntuacion'
-import { hoy, leerNumero } from '../logica/texto'
+import { escribirIndice, hoy, leerIndice } from '../logica/texto'
 import type { Modalidad } from '../logica/tipos'
 import ContadorGolpes from '../components/ContadorGolpes.vue'
 
@@ -47,9 +47,8 @@ function alternar(id: string) {
     elegidos.value = elegidos.value.filter(x => x !== id)
     return
   }
-  const indice = store.datos.jugadores.find(j => j.id === id)?.indice
   fichas[id] ??= {
-    indice: indice == null ? '' : String(indice).replace('.', ','),
+    indice: escribirIndice(store.datos.jugadores.find(j => j.id === id)?.indice),
     barra: anterior?.jugadores.find(j => j.id === id)?.barra ?? '',
     ajuste: 0,
   }
@@ -67,7 +66,7 @@ const barraDe = (id: string) => {
   return barras.find(b => b.nombre === fichas[id]?.barra) ?? barras[0]
 }
 const indiceDe = (id: string) => {
-  const n = leerNumero(fichas[id]?.indice ?? '')
+  const n = leerIndice(fichas[id]?.indice ?? '')
   return n != null && (n < -10 || n > 54) ? undefined : n
 }
 // Sin indice no hay cuenta que hacer: empieza en 0 y se pone a mano
@@ -92,7 +91,7 @@ function empezar() {
   if (!elegidos.value.length) return void (error.value = 'Elige al menos un jugador.')
   if (elegidos.value.length > MAX_JUGADORES) return void (error.value = `Como mucho ${MAX_JUGADORES} jugadores por partida.`)
   const malo = elegidos.value.find(id => indiceDe(id) === undefined)
-  if (malo) return void (error.value = `Revisa el índice de ${store.apodo(malo)}: un número entre −10 y 54.`)
+  if (malo) return void (error.value = `Revisa el índice de ${store.apodo(malo)}: un número hasta 54, o con + delante si es mejor que 0.`)
 
   const id = store.crearPartida({
     campoId: campo.value.id,

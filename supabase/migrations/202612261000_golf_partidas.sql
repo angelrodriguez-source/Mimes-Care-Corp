@@ -8,6 +8,8 @@
 --   - los ids los pone el movil, y repetir una subida no duplica nada
 --   - cada hoyo lleva version: si otro movil lo cambio antes, no se pisa,
 --     se devuelve como conflicto y decide una persona
+--   - cada edicion lleva una marca creciente: una subida que llega tarde no
+--     deshace una correccion posterior del mismo movil
 --   - la partida guarda COPIA del campo y del handicap de cada jugador;
 --     corregir un campo despues no cambia resultados antiguos
 -- ============================================================
@@ -91,6 +93,7 @@ CREATE TABLE IF NOT EXISTS public.golf_golpes (
   version      INTEGER NOT NULL DEFAULT 1,
   por          UUID NOT NULL REFERENCES public.golf_jugadores(id),
   dispositivo  TEXT NOT NULL CHECK (char_length(dispositivo) <= 60),
+  marca        BIGINT NOT NULL DEFAULT 0, -- orden de las ediciones de ese movil
   cambiado_en  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (partida_id, jugador_id, hoyo),
   FOREIGN KEY (partida_id, jugador_id)
@@ -233,7 +236,8 @@ BEGIN
           FROM public.golf_partida_jugadores j WHERE j.partida_id = p.id),
         'golpes', (SELECT COALESCE(json_agg(json_build_object(
             'jugador', g.jugador_id, 'hoyo', g.hoyo, 'golpes', g.golpes, 'raya', g.raya, 'putts', g.putts,
-            'salida', g.salida, 'penalidad', g.penalidad, 'bunker', g.bunker, 'version', g.version)), '[]')
+            'salida', g.salida, 'penalidad', g.penalidad, 'bunker', g.bunker, 'version', g.version,
+            'marca', g.marca, 'por', g.por)), '[]')
           FROM public.golf_golpes g WHERE g.partida_id = p.id)
       )), '[]')
       FROM public.golf_partidas p
@@ -378,7 +382,7 @@ BEGIN
   FOR v_item IN
     SELECT * FROM jsonb_to_recordset(p_golpes) AS x(
       jugador UUID, hoyo INTEGER, golpes INTEGER, raya BOOLEAN, putts INTEGER,
-      salida TEXT, penalidad INTEGER, bunker BOOLEAN, version INTEGER)
+      salida TEXT, penalidad INTEGER, bunker BOOLEAN, version INTEGER, marca BIGINT)
   LOOP
     IF NOT v_partida.hoyos @> jsonb_build_array(jsonb_build_object('n', v_item.hoyo)) THEN
       RAISE EXCEPTION 'Ese hoyo no se juega' USING ERRCODE = 'GF006';
@@ -388,10 +392,15 @@ BEGIN
     WHERE partida_id = p_partida AND jugador_id = v_item.jugador AND hoyo = v_item.hoyo;
     v_existe := FOUND;
 
-    IF v_existe AND (v_hay.golpes, v_hay.raya, v_hay.putts, v_hay.salida, v_hay.penalidad, v_hay.bunker)
+    IF v_existe AND v_hay.dispositivo = p_dispositivo AND COALESCE(v_item.marca, 0) < v_hay.marca THEN
+      v_version := v_hay.version; -- llega tarde: ese movil ya ha subido algo posterior
+
+    ELSIF v_existe AND (v_hay.golpes, v_hay.raya, v_hay.putts, v_hay.salida, v_hay.penalidad, v_hay.bunker)
         IS NOT DISTINCT FROM (v_item.golpes, COALESCE(v_item.raya, FALSE), v_item.putts, v_item.salida,
                               v_item.penalidad, COALESCE(v_item.bunker, FALSE)) THEN
-      v_version := v_hay.version; -- ya esta igual
+      v_version := v_hay.version; -- ya esta igual: solo se anota la edicion mas reciente
+      UPDATE public.golf_golpes SET dispositivo = p_dispositivo, marca = COALESCE(v_item.marca, 0)
+      WHERE partida_id = p_partida AND jugador_id = v_item.jugador AND hoyo = v_item.hoyo;
 
     ELSIF v_existe AND v_hay.version <> COALESCE(v_item.version, 0) AND v_hay.dispositivo <> p_dispositivo THEN
       v_res := v_res || jsonb_build_object(
@@ -405,13 +414,14 @@ BEGIN
     ELSE
       v_version := CASE WHEN v_existe THEN v_hay.version + 1 ELSE 1 END;
       INSERT INTO public.golf_golpes (partida_id, jugador_id, hoyo, golpes, raya, putts, salida, penalidad,
-                                      bunker, version, por, dispositivo)
+                                      bunker, version, por, dispositivo, marca)
       VALUES (p_partida, v_item.jugador, v_item.hoyo, v_item.golpes, COALESCE(v_item.raya, FALSE), v_item.putts,
-              v_item.salida, v_item.penalidad, COALESCE(v_item.bunker, FALSE), v_version, v_yo, p_dispositivo)
+              v_item.salida, v_item.penalidad, COALESCE(v_item.bunker, FALSE), v_version, v_yo, p_dispositivo,
+              COALESCE(v_item.marca, 0))
       ON CONFLICT (partida_id, jugador_id, hoyo) DO UPDATE SET
         golpes = EXCLUDED.golpes, raya = EXCLUDED.raya, putts = EXCLUDED.putts, salida = EXCLUDED.salida,
         penalidad = EXCLUDED.penalidad, bunker = EXCLUDED.bunker, version = EXCLUDED.version,
-        por = EXCLUDED.por, dispositivo = EXCLUDED.dispositivo, cambiado_en = NOW();
+        por = EXCLUDED.por, dispositivo = EXCLUDED.dispositivo, marca = EXCLUDED.marca, cambiado_en = NOW();
       IF v_existe THEN
         INSERT INTO public.golf_historial (partida_id, por, antes, despues)
         VALUES (p_partida, v_yo, to_jsonb(v_hay), to_jsonb(v_item));

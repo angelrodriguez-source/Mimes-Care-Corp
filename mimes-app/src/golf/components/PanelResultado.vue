@@ -18,7 +18,7 @@ const medal = computed(() => props.partida.modalidad === 'medal')
 const total = computed(() => props.partida.hoyos.length)
 const puestos = computed(() => clasificar(props.partida))
 const faltan = computed(() => puestos.value.reduce((n, r) => n + total.value - r.jugados, 0))
-const dudas = computed(() => Object.values(props.partida.golpes).filter(g => g.conflicto).length)
+const dudas = computed(() => store.dudasDe(props.partida))
 
 const miId = computed(() => golf.identidad?.id)
 const puedeBorrar = computed(() => golf.esAdmin || props.partida.creadaPor === miId.value)
@@ -69,12 +69,17 @@ async function compartir() {
     {{ medal ? 'Medal: golpes sobre el par, con el handicap ya descontado. Con una raya no hay resultado.' : 'Puntos Stableford, con el handicap ya aplicado.' }}
   </p>
 
+  <p v-if="dudas" class="g-error" role="alert">
+    {{ partida.estado === 'cerrada'
+      ? 'Otro móvil cerró la partida y aquí hay hoyos que no coinciden. Reábrela para aclararlos en Apuntar.'
+      : 'Dos móviles apuntaron distinto. Aclara en Apuntar los hoyos marcados en naranja y ya podrás cerrar.' }}
+  </p>
+
   <div class="acciones">
     <button class="g-boton claro ancho" @click="compartir">{{ copiado ? 'Resultado copiado' : 'Compartir resultado' }}</button>
     <template v-if="puedeCambiar">
       <template v-if="partida.estado === 'en_juego'">
         <button class="g-boton ancho" :disabled="dudas > 0" @click="cerrar">Cerrar partida</button>
-        <p v-if="dudas" class="g-ayuda">Antes hay que aclarar los hoyos marcados en naranja: dos móviles apuntaron distinto.</p>
       </template>
       <button v-else class="g-boton claro ancho" @click="store.editarPartida(partida.id, { estado: 'en_juego' })">Reabrir para corregir</button>
     </template>

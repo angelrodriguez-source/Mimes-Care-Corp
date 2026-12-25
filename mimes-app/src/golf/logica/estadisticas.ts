@@ -14,7 +14,7 @@ export interface Estadisticas {
   /** Media de golpes sobre el par segun el par del hoyo */
   porPar: { par: number; media: number; hoyos: number }[]
   reparto: { tipo: string; cuantos: number }[]
-  /** Los siguientes solo cuentan hoyos donde se apunto el dato */
+  /** Los siguientes, salvo la penalidad, solo cuentan hoyos donde se apunto el dato */
   puttsPorHoyo: number | null
   calles: number | null
   greenes: number | null
@@ -28,7 +28,8 @@ export function estadisticasDe(jugadorId: string, partidas: Partida[]): Estadist
   const putts: number[] = []
   const calles: number[] = []
   const greenes: number[] = []
-  const penalidades: number[] = []
+  let penalidad = 0
+  let hoyosConPenalidad = 0
   const vueltas: { puntos: number; golpes: number | null }[] = []
   let puntos = 0
   let hoyos = 0
@@ -42,12 +43,18 @@ export function estadisticasDe(jugadorId: string, partidas: Partida[]): Estadist
     hoyos += r.jugados
     if (r.jugados === 18) vueltas.push({ puntos: r.puntos, golpes: r.rayas ? null : r.golpes })
 
+    // Se suele apuntar solo cuando la hay: el resto de esa partida cuenta como 0
+    const penalidades = p.hoyos.flatMap(h => p.golpes[claveGolpe(jugadorId, h.n)]?.penalidad ?? [])
+    if (penalidades.length) {
+      penalidad += penalidades.reduce((a, b) => a + b, 0)
+      hoyosConPenalidad += r.jugados
+    }
+
     for (const h of p.hoyos) {
       const g = p.golpes[claveGolpe(jugadorId, h.n)]
       if (!g) continue
       // Salida solo tiene sentido con calle: los pares 3 van directos a green
       if (g.salida && h.par > 3) calles.push(g.salida === 'recta' ? 1 : 0)
-      if (g.penalidad !== null) penalidades.push(g.penalidad)
       if (!g.golpes) continue
       const sobre = g.golpes - h.par
       reparto[Math.max(0, Math.min(4, sobre + 2))]!.cuantos++
@@ -60,7 +67,6 @@ export function estadisticasDe(jugadorId: string, partidas: Partida[]): Estadist
   }
 
   const golpes = vueltas.flatMap(v => v.golpes ?? [])
-  const penalidad = media(penalidades)
   return {
     partidas: jugadas,
     mediaPuntos: hoyos ? (puntos / hoyos) * 18 : null,
@@ -71,7 +77,7 @@ export function estadisticasDe(jugadorId: string, partidas: Partida[]): Estadist
     puttsPorHoyo: media(putts),
     calles: media(calles),
     greenes: media(greenes),
-    penalidadPorVuelta: penalidad === null ? null : penalidad * 18,
+    penalidadPorVuelta: hoyosConPenalidad ? (penalidad / hoyosConPenalidad) * 18 : null,
   }
 }
 

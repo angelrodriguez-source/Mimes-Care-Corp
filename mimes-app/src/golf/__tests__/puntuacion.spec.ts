@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clasificar, clasificarLiga, golpesDeJuego, hoyosDe, puntosStableford, repartirGolpes, resultadoDe } from '../logica/puntuacion'
 import { estadisticasDe } from '../logica/estadisticas'
-import { conSigno, leerNumero } from '../logica/texto'
+import { conSigno, escribirIndice, leerIndice, leerNumero } from '../logica/texto'
 import { claveGolpe, SIN_APUNTAR, type Hoyo, type Partida } from '../logica/tipos'
 
 const HCP = [7, 15, 3, 11, 17, 1, 9, 13, 5, 8, 16, 4, 12, 18, 2, 10, 14, 6]
@@ -131,6 +131,11 @@ describe('estadisticas', () => {
     expect(e.puttsPorHoyo).toBeCloseTo(5 / 3)
     expect(e.reparto.map(r => r.cuantos)).toEqual([0, 1, 2, 0, 1])
   })
+  it('la penalidad se reparte entre todos los hoyos de la partida', () => {
+    const p = partida({}, { a: alPar() })
+    p.golpes['a:5']!.penalidad = 1
+    expect(estadisticasDe('a', [p, partida({}, { a: alPar() })]).penalidadPorVuelta).toBe(1)
+  })
   it('sin partidas no inventa cifras', () => {
     expect(estadisticasDe('a', [])).toMatchObject({ partidas: 0, mediaPuntos: null, mejorGolpes: null })
   })
@@ -138,5 +143,6 @@ describe('estadisticas', () => {
 
 it('textos', () => {
   expect([leerNumero('18,4'), leerNumero(' '), leerNumero('1a'), leerNumero('-2')]).toEqual([18.4, null, undefined, -2])
+  expect([leerIndice('+2,1'), leerIndice('18,4'), leerIndice(''), escribirIndice(-2.1), escribirIndice(0)]).toEqual([-2.1, 18.4, null, '+2,1', '0'])
   expect([conSigno(3), conSigno(0), conSigno(-2)]).toEqual(['+3', 'Par', '−2'])
 })

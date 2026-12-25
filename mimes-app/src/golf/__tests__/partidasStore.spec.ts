@@ -122,7 +122,8 @@ describe('varios moviles', () => {
     s.subirGolpes.mockResolvedValueOnce({
       datos: [{ jugador: 'j1', hoyo: 1, version: 3, conflicto: { golpes: 7, raya: false, putts: null, salida: null, penalidad: null, bunker: false, por: 'Luis' } }], fallo: null,
     })
-    s.descargar.mockResolvedValue({ datos: { ...NADA, partidas: [comoServidor(store, id, { golpes: [{ jugador: 'j1', hoyo: 1, golpes: 7, raya: false, version: 3 }] })] }, fallo: null })
+    const jugadores = [{ id: 'j2', apodo: 'Luis', activo: true, indice: null }]
+    s.descargar.mockResolvedValue({ datos: { ...NADA, jugadores, partidas: [comoServidor(store, id, { golpes: [{ jugador: 'j1', hoyo: 1, golpes: 7, raya: false, version: 3, por: 'j2' }] })] }, fallo: null })
     await store.sincronizar()
     return { store, id }
   }
@@ -143,6 +144,52 @@ describe('varios moviles', () => {
     await store.sincronizar()
     expect(s.subirGolpes).toHaveBeenCalledTimes(1)
     expect(store.datos.partidas[id]!.golpes['j1:1']).toMatchObject({ golpes: 7, version: 3 })
+  })
+
+  it('si el otro corrige mientras dudo, "lo suyo" es lo ultimo', async () => {
+    const { store, id } = await conConflicto()
+    s.descargar.mockResolvedValue({ datos: { ...NADA, partidas: [comoServidor(store, id, { golpes: [{ jugador: 'j1', hoyo: 1, golpes: 4, raya: false, version: 4, por: 'j2' }] })] }, fallo: null })
+    await store.sincronizar()
+    store.resolver(id, 'j1:1', false)
+    expect(store.datos.partidas[id]!.golpes['j1:1']).toMatchObject({ golpes: 4, version: 4 })
+  })
+  it('no cierra una partida con hoyos en duda', async () => {
+    const { store, id } = conPartida()
+    store.apuntar(id, 'j1', 1, { golpes: 5 })
+    store.editarPartida(id, { estado: 'cerrada' })
+    s.subirGolpes.mockResolvedValueOnce({ datos: [{ jugador: 'j1', hoyo: 1, version: 3, conflicto: { golpes: 7, por: 'Luis' } }], fallo: null })
+    s.descargar.mockResolvedValue(SIN_RED)
+    await store.sincronizar()
+    expect(s.subirCambios).toHaveBeenCalledWith(id, {})
+    expect(store.datos.partidas[id]!.estado).toBe('en_juego')
+    expect(store.dudasDe(store.datos.partidas[id]!)).toBe(1)
+  })
+  it('una duda sin aclarar no se borra al cerrarse la sesion', async () => {
+    const { store, id } = await conConflicto()
+    golf.identidad = null
+    golf.identidad = { userId: 'u1', id: 'j1' }
+    expect(store.datos.partidas[id]!.golpes['j1:1']!.conflicto).toBeDefined()
+  })
+  it('descartar durante una descarga no vacia el historial', async () => {
+    const { store, id } = conPartida()
+    const completa = { datos: { ...NADA, partidas: [comoServidor(store, id)] }, fallo: null }
+    s.descargar.mockResolvedValue(completa)
+    await store.sincronizar()
+    s.descargar.mockImplementationOnce(async () => {
+      store.descartar('otra')
+      return { datos: NADA, fallo: null } // parcial: nada nuevo
+    })
+    await store.sincronizar()
+    expect(s.descargar.mock.lastCall![0]).toBeNull()
+    expect(store.datos.partidas[id]).toBeDefined()
+  })
+  it('cada correccion lleva una marca mayor, aunque el reloj se atrase', () => {
+    const { store, id } = conPartida()
+    store.apuntar(id, 'j1', 1, { golpes: 5 })
+    const antes = store.datos.partidas[id]!.golpes['j1:1']!.marca!
+    vi.setSystemTime(Date.now() - 60000)
+    store.apuntar(id, 'j1', 1, { golpes: 6 })
+    expect(store.datos.partidas[id]!.golpes['j1:1']!.marca).toBe(antes + 1)
   })
 
   it('la descarga trae lo de los demas sin tocar lo mio pendiente', async () => {

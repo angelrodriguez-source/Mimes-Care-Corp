@@ -25,6 +25,14 @@ export function leerNumero(texto: string): number | null | undefined {
   return /^[+-]?\d+(\.\d+)?$/.test(limpio) ? Number(limpio) : undefined
 }
 
+/** Indice de handicap. En golf "+2,1" es mejor que 0: se guarda como -2,1 */
+export function leerIndice(texto: string): number | null | undefined {
+  const n = leerNumero(texto)
+  return n && texto.trim().startsWith('+') ? -n : n
+}
+export const escribirIndice = (indice: number | null | undefined) =>
+  indice == null ? '' : `${indice < 0 ? '+' : ''}${String(Math.abs(indice)).replace('.', ',')}`
+
 export function resumenParaCompartir(partida: Partida, apodo: (id: string) => string): string {
   const medal = partida.modalidad === 'medal'
   const lineas = clasificar(partida).map(r => {

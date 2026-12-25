@@ -63,6 +63,8 @@ barras distintas por sexo, foto de la tarjeta, premios de liga, evolucion del in
   en orden. Los ids los pone el movil, asi que repetir una subida no duplica nada.
 - Cada hoyo lleva `version`. `golf_apuntar` no pisa una version que el movil no ha visto:
   la devuelve como conflicto y la app pregunta cual vale.
+- Cada edicion lleva ademas una `marca` creciente: una subida que llega tarde no deshace una
+  correccion posterior. Una partida con hoyos en duda no se puede cerrar.
 - La descarga (`golf_sincronizar`) trae solo lo cambiado y no toca lo pendiente de subir.
 - Un rechazo del servidor (codigos GF, 22 y 23) para esa partida y no las demas; en pantalla
   se puede reintentar o descartar. Cualquier otro fallo se reintenta solo.

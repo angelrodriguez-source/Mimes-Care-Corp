@@ -17,6 +17,8 @@ const POR_PAGINA = 15
 const mostrar = ref(POR_PAGINA)
 const cerradas = computed(() => store.partidas.filter(p => p.estado === 'cerrada'))
 
+const conDudas = computed(() => store.partidas.filter(p => store.dudasDe(p)))
+
 const estado = computed(() => {
   if (store.sincronizando) return 'Actualizando…'
   if (store.pendientes) return 'Hay cambios guardados en el móvil que aún no han subido.'
@@ -46,6 +48,11 @@ async function salir() {
   <h1 class="g-titulo">Hola, {{ golf.identidad?.apodo }}</h1>
   <p class="g-ayuda" role="status">{{ estado }}</p>
   <AvisoRechazo v-for="(_, grupo) in store.datos.rechazos" :key="grupo" :grupo="String(grupo)" />
+
+  <p v-for="p in conDudas" :key="p.id" class="g-error" role="alert">
+    En {{ p.campo }} hay hoyos en los que dos móviles no coinciden.
+    <RouterLink :to="{ name: 'golf-partida', params: { id: p.id } }" class="g-enlace">Aclararlos</RouterLink>
+  </p>
 
   <RouterLink v-for="p in store.enJuego" :key="p.id" :to="{ name: 'golf-partida', params: { id: p.id } }" class="en-juego">
     <small>En juego, {{ fechaCorta(p.fecha) }}</small>

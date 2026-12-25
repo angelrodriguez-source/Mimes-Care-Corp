@@ -51,6 +51,8 @@ export interface Apunte {
 export interface Golpe extends Apunte {
   /** Ultima version conocida del servidor; 0 = aun no ha subido */
   version: number
+  /** Orden de la edicion: siempre crece, para descartar subidas atrasadas */
+  marca?: number
   /** Cambiado aqui y pendiente de subir */
   sucio?: boolean
   /** Otro movil apunto algo distinto: hay que elegir */

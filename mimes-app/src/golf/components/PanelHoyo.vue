@@ -119,7 +119,7 @@ const describir = (a: Apunte) => (a.raya ? 'raya' : a.golpes === null ? 'sin apu
         <div v-if="f.g.golpes" class="linea">
           <span>Putts</span>
           <ContadorGolpes
-            :nombre="`putts de ${f.apodo}`" :inicial="Math.min(2, f.g.golpes)" :max="f.g.golpes"
+            :nombre="`putts de ${f.apodo}`" :inicial="Math.min(2, f.g.golpes)" :max="Math.min(15, f.g.golpes)"
             :model-value="f.g.putts" @update:model-value="apuntar(f.id, { putts: $event })"
           />
         </div>

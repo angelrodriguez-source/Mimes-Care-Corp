@@ -55,9 +55,9 @@ CREATE TEMP TABLE partida AS SELECT jsonb_build_object(
   'jugadores', '[{"id":"00000000-0000-0000-0000-00000000000a","indice":18.4,"barra":"Amarillas","hcp":10},
                  {"id":"00000000-0000-0000-0000-00000000000c","indice":null,"barra":null,"hcp":15}]'::jsonb) AS p FROM datos;
 GRANT SELECT ON datos, partida TO authenticated, anon;
-CREATE FUNCTION pg_temp.apuntar(movil TEXT, hoyo INT, golpes INT, version INT) RETURNS JSONB LANGUAGE sql AS $$
+CREATE FUNCTION pg_temp.apuntar(movil TEXT, hoyo INT, golpes INT, version INT, marca BIGINT DEFAULT 0) RETURNS JSONB LANGUAGE sql AS $$
   SELECT public.golf_apuntar('00000000-0000-0000-0000-0000000000f1', movil, jsonb_build_array(jsonb_build_object(
-    'jugador', '00000000-0000-0000-0000-00000000000a', 'hoyo', hoyo, 'golpes', golpes, 'version', version))) -> 0 $$;
+    'jugador', '00000000-0000-0000-0000-00000000000a', 'hoyo', hoyo, 'golpes', golpes, 'version', version, 'marca', marca))) -> 0 $$;
 
 -- --- Quien no es jugador ---
 SET LOCAL ROLE anon;
@@ -96,6 +96,10 @@ SELECT pg_temp.comprobar(public.golf_sincronizar()::text NOT LIKE '%@prueba.test
 SELECT pg_temp.comprobar(pg_temp.apuntar('movil-1', 1, 5, 0)->>'version' = '1', 'apunta un 5');
 SELECT pg_temp.comprobar(pg_temp.apuntar('movil-1', 1, 5, 0)->>'version' = '1', 'repetir la subida no cambia nada');
 SELECT pg_temp.comprobar(pg_temp.apuntar('movil-1', 1, 6, 0)->>'version' = '2', 'si se perdio la respuesta, el mismo movil puede corregir');
+SELECT pg_temp.apuntar('movil-1', 3, 5, 0, 10), pg_temp.apuntar('movil-1', 3, 6, 0, 11), pg_temp.apuntar('movil-1', 3, 5, 0, 10);
+SELECT pg_temp.comprobar((SELECT g->>'golpes' = '6' FROM json_array_elements(public.golf_sincronizar()->'partidas'->0->'golpes') g WHERE g->>'hoyo' = '3'), 'una subida atrasada no deshace la correccion');
+SELECT pg_temp.apuntar('movil-1', 3, 6, 0, 13), pg_temp.apuntar('movil-1', 3, 7, 0, 12);
+SELECT pg_temp.comprobar((SELECT g->>'golpes' = '6' FROM json_array_elements(public.golf_sincronizar()->'partidas'->0->'golpes') g WHERE g->>'hoyo' = '3'), 'ni aunque se vuelva al valor que ya habia');
 SELECT pg_temp.falla($$SELECT pg_temp.apuntar('movil-1', 12, 5, 0)$$, 'GF006', 'hoyo que no se juega');
 SELECT pg_temp.falla($$SELECT pg_temp.apuntar('movil-1', 2, 99, 0)$$, '23514', '99 golpes: rechazado');
 RESET ROLE;
@@ -107,7 +111,7 @@ SELECT pg_temp.comprobar(pg_temp.apuntar('movil-2', 1, 4, 0)->'conflicto'->>'gol
 SELECT pg_temp.comprobar(pg_temp.apuntar('movil-2', 1, 4, 0)->'conflicto'->>'por' = 'Luis', 'el conflicto dice quien lo puso');
 SELECT pg_temp.comprobar(pg_temp.apuntar('movil-2', 1, 4, 2)->>'version' = '3', 'habiendo visto la ultima version, puede corregir');
 RESET ROLE;
-SELECT pg_temp.comprobar((SELECT count(*) = 2 AND max(antes->>'golpes') = '6' FROM public.golf_historial), 'las correcciones dejan rastro');
+SELECT pg_temp.comprobar((SELECT count(*) = 2 AND max(antes->>'golpes') = '6' FROM public.golf_historial WHERE antes->>'hoyo' = '1'), 'las correcciones dejan rastro');
 
 -- --- Eva es del grupo pero no juega esta ---
 SELECT pg_temp.entrar('eva@prueba.test');

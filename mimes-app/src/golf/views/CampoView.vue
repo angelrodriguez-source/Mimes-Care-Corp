@@ -33,6 +33,7 @@ const SIGUIENTE: Record<number, number> = { 4: 5, 5: 3, 3: 6, 6: 4 }
 
 const error = ref('')
 function guardar() {
+  if (!nombre.value.trim()) return void (error.value = 'Ponle nombre al campo.')
   const h = visibles.value.map(x => ({ n: x.n, par: x.par, hcp: Number(x.hcp) }))
   if (h.some(x => !Number.isInteger(x.hcp) || x.hcp < 1 || x.hcp > 18)) {
     return void (error.value = 'Falta algún handicap de hoyo. Son números del 1 al 18.')
