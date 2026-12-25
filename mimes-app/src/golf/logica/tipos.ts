@@ -38,6 +38,25 @@ export interface Liga {
 
 export type Salida = 'recta' | 'izquierda' | 'derecha'
 
+/**
+ * Lo que algun juego necesita saber de un hoyo ademas de los golpes.
+ * Va en la fila del jugador al que afecta y se sincroniza como un golpe mas.
+ */
+export interface Extra {
+  /** En la fila del lobo: id de la pareja elegida, 'solo' o 'ciego' */
+  lobo?: string
+  /** Bingo Bango Bongo: primero en green, mas cerca, primero en embocar */
+  bingo?: boolean
+  bango?: boolean
+  bongo?: boolean
+  /** Borron: este hoyo no le cuenta */
+  borron?: boolean
+  /** Concursos ganados en este hoyo: 'cerca', 'largo', 'recto', 'putt', 'bunker' */
+  premios?: string[]
+  /** Scramble: de quien es la salida elegida (en la fila del equipo) */
+  salidaDe?: string
+}
+
 /** Lo que se apunta de un hoyo. Sin golpes y sin raya = pendiente. */
 export interface Apunte {
   golpes: number | null
@@ -46,6 +65,7 @@ export interface Apunte {
   salida: Salida | null
   penalidad: number | null
   bunker: boolean
+  extra?: Extra | null
 }
 
 export interface Golpe extends Apunte {
@@ -63,11 +83,44 @@ export interface Participante {
   id: string
   indice: number | null
   barra: string | null
-  /** Golpes que recibe en la partida */
+  /** Golpes que recibe en el juego principal */
   hcp: number
+  /** Handicap de campo para los hoyos de la partida, sin redondear */
+  hcpCampo?: number | null
 }
 
 export type Modalidad = 'stableford' | 'medal'
+
+/** Uno de los juegos que se disputan sobre la tarjeta de la partida */
+export interface Juego {
+  /** Unico dentro de la partida */
+  id: string
+  /** Id del formato en el catalogo del motor */
+  formato: string
+  /** Quien lo juega; sin lista, todos los de la partida */
+  quien?: string[]
+  /** Parejas o equipos, por id de jugador */
+  bandos?: string[][]
+  /** Porcentaje de handicap; sin el, el recomendado para el formato */
+  pct?: number
+  /** Golpes puestos a mano para un jugador o bando: mandan sobre el calculo */
+  hcp?: Record<string, number>
+  /** Variantes y reglas de la casa */
+  opciones?: Record<string, string | number | boolean>
+  /** Lo que vale cada unidad en el reparto; 0 o nada = solo por el honor */
+  valor?: number
+}
+
+export interface Ajustes {
+  /** 'practica' y 'simulador' no cuentan para estadisticas ni ligas */
+  tipo?: 'normal' | 'practica' | 'simulador'
+  /** Final a ciegas: numero de hoyos finales cuyo resultado se oculta hasta cerrar */
+  ciegos?: number
+  /** Como se llama la unidad del reparto: 'puntos', '€', 'cañas'... */
+  unidad?: string
+  /** Concursos por hoyo: { 3: ['cerca'], 12: ['largo'] } */
+  concursos?: Record<string, string[]>
+}
 
 export interface Partida {
   id: string
@@ -83,9 +136,24 @@ export interface Partida {
   creadaPor: string
   creadaEn: string
   jugadores: Participante[]
+  /** Sin juegos = partida antigua: vale `modalidad` */
+  juegos?: Juego[]
+  ajustes?: Ajustes
   /** Por clave `${jugador}:${hoyo}` */
   golpes: Record<string, Golpe>
 }
 
 export const claveGolpe = (jugador: string, hoyo: number) => `${jugador}:${hoyo}`
-export const SIN_APUNTAR: Apunte = { golpes: null, raya: false, putts: null, salida: null, penalidad: null, bunker: false }
+export const SIN_APUNTAR: Apunte = { golpes: null, raya: false, putts: null, salida: null, penalidad: null, bunker: false, extra: null }
+
+/** Extra sin claves vacias y siempre en el mismo orden, para poder compararlo */
+export function limpiarExtra(extra: Extra | null | undefined): Extra | null {
+  const claves = Object.keys(extra ?? {}).sort() as (keyof Extra)[]
+  const limpio: Record<string, unknown> = {}
+  for (const k of claves) {
+    const v = extra![k]
+    if (v === undefined || v === null || v === false || v === '' || (Array.isArray(v) && !v.length)) continue
+    limpio[k] = Array.isArray(v) ? [...v].sort() : v
+  }
+  return Object.keys(limpio).length ? (limpio as Extra) : null
+}
