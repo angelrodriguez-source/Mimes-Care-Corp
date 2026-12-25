@@ -121,7 +121,28 @@ Tablas cerradas (sin GRANT ni policies); se usan solo por las funciones de abajo
 | `golf_estrenar(codigo, apodo)` | Primer administrador |
 
 Errores propios: `GF001` cerrada, `GF002` no existe, `GF003` sin permiso, `GF004` codigo no
-valido, `GF005` numero de jugadores, `GF006` hoyo que no se juega.
+valido, `GF005` numero de jugadores, `GF006` hoyo que no se juega, `GF007` apodo ya usado.
+
+### Varios juegos, perfil y ubicacion (v20)
+
+Solo anade: los moviles con la version anterior abierta siguen funcionando.
+
+| Donde | Que anade |
+|-------|-----------|
+| `golf_partidas` | `juegos` JSONB (lista de juegos: formato, bandos, quien juega, porcentaje, golpes a mano, valor, variantes) y `ajustes` JSONB (tipo, final a ciegas, unidad, concursos por hoyo). Sin `juegos` vale la modalidad de la v18 |
+| `golf_golpes` | `extra` JSONB: lo que piden algunos juegos en un hoyo (eleccion del lobo, premios, concursos) |
+| `golf_jugadores` | `perfil` JSONB (color, barras, nivel de detalle, lema, plantillas; maximo 6000 bytes) y `perfil_en` (cuando lo guardo por primera vez) |
+| `golf_campos` | `lat`, `lon` (las dos o ninguna) y `greens` JSONB con el centro de cada green marcado por el grupo |
+
+| Funcion | Que hace |
+|---------|----------|
+| `golf_guardar_perfil(cambios)` | Cada uno cambia su apodo, indice y perfil. Nunca correo ni rol |
+| `golf_marcar_green(campo, hoyo, lat, lon)` | Guarda o borra el centro de un green |
+| `golf_editar_partida` | Ademas: `juegos`, `ajustes` y `anadir` (jugadores a media partida; exige partida en juego y jugadores de alta) |
+| `golf_juegos_ok`, `golf_hoyos_partida_ok` | Validan forma y tamano de lo que llega en JSON |
+
+`golf_yo()` devuelve tambien `nuevo` (aun no ha guardado su perfil) y el perfil. Los
+validadores usan jsonpath en modo `strict`: en modo laxo los filtros desenvuelven las listas.
 
 La v15 (`_heartbeat`, `keepalive_ping()`) es el latido del keepalive. La v17 cierra
 `log_pm` y `create_starter_mime` y guarda solo el nombre de pila de Google.

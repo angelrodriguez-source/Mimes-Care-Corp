@@ -78,6 +78,9 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 - ⏭ Torneo de varias rondas, Ryder, eliminatoria, pagina publica, modo television
 
 ### GPS y caddie
+- ✅ Catalogo de campos con su ubicacion (OpenStreetMap, ES/PT/AD): al empezar una partida
+  propone el campo donde estais y «Nuevo campo» lo busca por nombre o cercania. Solo trae
+  nombre, sitio y numero de hoyos: pares y handicaps se siguen copiando de la tarjeta
 - ⏭ Distancia al green con greens marcados por el grupo (sin datos de pago)
 - ✖ Mapas, obstaculos, caddie con desnivel y viento (necesitan datos de campos de pago)
 
@@ -102,7 +105,7 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 
 | Ronda | Contenido | Estado |
 |-------|-----------|--------|
-| R1 | Motor de reglas (34 formatos), migracion v20 | 🔨 |
-| R2 | Rediseño, pantalla de juego, nueva partida | |
-| R3 | Admin, perfiles, reparto, concursos, final a ciegas | |
+| R1 | Motor de reglas (34 formatos), migracion v20 | ✅ publicado |
+| R2 | Rediseño, pantalla de juego, nueva partida | ✅ publicado |
+| R3 | Admin, perfiles, peña, reparto, concursos, final a ciegas | ✅ publicado; falta handicap amistoso y niveles de estadisticas |
 | R4+ | Revisar → corregir → publicar; despues los ⏭ por valor | |

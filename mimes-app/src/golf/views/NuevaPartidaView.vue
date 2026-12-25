@@ -3,15 +3,17 @@
  * NuevaPartidaView.vue — Campo, jugadores, juegos y a jugar. Sale ya rellena
  * con lo de la ultima vez (o con una plantilla): lo normal es solo repasar.
  */
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
+import { cargarCatalogo, pedirUbicacion, ubicacionPermitida } from '../services/catalogoCampos'
+import { escribirDistancia, masCercanos, sinAcentos, type CampoCatalogo } from '../logica/cercania'
 import { juegosDe } from '../logica/motor/catalogo'
 import { ajustarJuegos, borradorDe, comprobarJuegos, montarPartida, type Alta } from '../logica/partida'
 import { handicapDeCampo, recorridoDe } from '../logica/puntuacion'
 import { decimal, escribirIndice, hoy, leerIndice, leerNumero } from '../logica/texto'
-import type { Ajustes, Juego, Plantilla } from '../logica/tipos'
+import type { Ajustes, Campo, Juego, Plantilla, Punto } from '../logica/tipos'
 import EditorAjustes from '../components/EditorAjustes.vue'
 import EditorJuegos from '../components/EditorJuegos.vue'
 import FichaJugador from '../components/FichaJugador.vue'
@@ -52,6 +54,54 @@ function ponerRecorrido(d: number, c: number) {
   desde.value = d
   cuantos.value = c
 }
+// ---------- El campo de al lado ----------
+
+const CERCA_M = 4000
+type Cerca = { nuestro: Campo; metros: number } | { publico: CampoCatalogo; metros: number }
+const cerca = ref<Cerca | null>(null)
+const mirando = ref(false)
+const avisoCerca = ref('')
+// Si se llego pidiendo un campo o una plantilla, la ubicacion informa pero no cambia lo elegido
+const campoPedido = Boolean(route.query.campo || plantilla)
+
+async function mirarCerca(preguntando: boolean) {
+  if (!preguntando && !(await ubicacionPermitida())) return
+  mirando.value = true
+  avisoCerca.value = ''
+  const aqui = await pedirUbicacion()
+  mirando.value = false
+  if (!aqui) {
+    if (preguntando) avisoCerca.value = 'No se ha podido saber dónde estás. Mira que el navegador tenga permiso de ubicación.'
+    return
+  }
+  const nuestro = campoAMano(aqui) ?? await campoPublico(aqui, preguntando)
+  if (!nuestro) return
+  cerca.value = nuestro
+  if (!campoPedido || preguntando) campoId.value = nuestro.nuestro.id
+}
+/** El campo del grupo que esta al lado, si lo hay */
+function campoAMano(aqui: Punto) {
+  const [c] = masCercanos(store.datos.campos, aqui, c => (c.lat != null && c.lon != null ? [c.lat, c.lon] : null))
+  return c && c.metros <= CERCA_M ? { nuestro: c.x, metros: c.metros } : null
+}
+/** El del catalogo que esta al lado: si el grupo ya lo tenia sin situar, lo situa y lo devuelve */
+async function campoPublico(aqui: Punto, preguntando: boolean) {
+  const [c] = masCercanos(await cargarCatalogo(), aqui, c => [c.lat, c.lon])
+  if (!c || c.metros > CERCA_M) {
+    if (preguntando) avisoCerca.value = 'No hay ningún campo conocido a menos de 4 km.'
+    return null
+  }
+  const mismo = store.datos.campos.find(x => x.lat == null && sinAcentos(x.nombre) === sinAcentos(c.x.n))
+  if (!mismo) {
+    cerca.value = { publico: c.x, metros: c.metros }
+    return null
+  }
+  const situado = { ...mismo, lat: c.x.lat, lon: c.x.lon }
+  store.guardarCampo(situado)
+  return { nuestro: situado, metros: c.metros }
+}
+onMounted(() => mirarCerca(false))
+
 // Al cambiar de campo, lo elegido puede no existir en el nuevo
 watch(campo, (c) => {
   if (!c) return
@@ -218,7 +268,25 @@ function empezar() {
         </div>
         <p class="g-ayuda recorrido">{{ hoyos.length }} hoyos: del {{ hoyos[0]?.n }} al {{ hoyos.at(-1)?.n }}.</p>
       </template>
-      <RouterLink :to="{ name: 'golf-campo' }" class="g-enlace">Añadir otro campo</RouterLink>
+      <p v-if="cerca && 'nuestro' in cerca" class="cerca">
+        <IconoLinea nombre="ubicacion" :lado="18" />
+        <span v-if="cerca.nuestro.id === campoId">Estás aquí.</span>
+        <span v-else>Estás en {{ cerca.nuestro.nombre }}. <button type="button" class="g-enlace" @click="campoId = cerca.nuestro.id">Jugar ahí</button></span>
+      </p>
+      <p v-else-if="cerca" class="cerca">
+        <IconoLinea nombre="ubicacion" :lado="18" />
+        <span>
+          Estás a {{ escribirDistancia(cerca.metros) }} de {{ cerca.publico.n }}, que aún no tenéis.
+          <RouterLink :to="{ name: 'golf-campo', query: { sitio: `${cerca.publico.lat},${cerca.publico.lon}` } }" class="g-enlace">Añadirlo</RouterLink>
+        </span>
+      </p>
+      <p v-if="avisoCerca" class="g-ayuda" role="status">{{ avisoCerca }}</p>
+      <div class="enlaces">
+        <button v-if="!cerca" type="button" class="g-enlace" :disabled="mirando" @click="mirarCerca(true)">
+          <IconoLinea nombre="ubicacion" :lado="18" /> {{ mirando ? 'Buscando…' : 'El más cercano' }}
+        </button>
+        <RouterLink :to="{ name: 'golf-campo' }" class="g-enlace">Añadir otro campo</RouterLink>
+      </div>
     </div>
     <div v-else class="g-tarjeta">
       <p>Primero hace falta un campo. Se copia una vez de la tarjeta y queda para todos.</p>
@@ -303,6 +371,11 @@ function empezar() {
 .recorrido { margin: 8px 0 0; }
 .justas button { flex: 1 1 auto; padding: 0 8px; white-space: nowrap; }
 .primero { margin-top: 14px; }
+.cerca { display: flex; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--g-rocio); color: var(--g-bosque); font-weight: 600; }
+.cerca svg { flex: none; margin-top: 3px; }
+.cerca .g-enlace { min-height: 0; }
+.enlaces { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 4px; }
+.enlaces .g-enlace { display: inline-flex; align-items: center; gap: 6px; }
 
 .grupo { display: flex; flex-wrap: wrap; gap: 8px; }
 .grupo .g-chip { min-height: 44px; padding: 0 14px 0 6px; border: 1.5px solid var(--g-borde); background: #fff; color: var(--g-tinta); font-size: 17px; cursor: pointer; }

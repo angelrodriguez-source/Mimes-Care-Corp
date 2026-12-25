@@ -16,11 +16,19 @@ la UI de GitHub en Settings > Branches o desde la vista de ramas del repo:
 
 ## MimesGolf
 
-Primera version hecha el 2026-12-26 (partidas, golpes, ligas y numeros); ideas para
-despues en [09-MIMESGOLF.md](09-MIMESGOLF.md).
+Primera version hecha el 2026-12-26. Version completa en marcha sobre la definicion
+funcional: alcance y rondas en [10-MIMESGOLF-ALCANCE.md](10-MIMESGOLF-ALCANCE.md).
 
-- [ ] Volcado automatico de la base de datos en un sitio privado (ahora: copia manual desde Inicio)
-- [ ] Anadir o quitar jugadores de una partida ya empezada
+Ya publicado: motor de 34 formatos con varios juegos por partida, rediseno,
+pantalla de juego con confirmar hoyo y deshacer, perfil, peña con cara a cara y
+administracion de la lista de correos.
+
+- [ ] Volcado automatico de la base de datos en un sitio privado (ahora: copia manual desde «Yo»)
+- [ ] Quitar jugadores de una partida ya empezada (anadir ya se puede, desde «Mas»)
+- [ ] La cabecera de la partida (`juegos`, `ajustes`) no lleva version: si dos moviles la
+  cambian a la vez, vale el ultimo
+- [ ] La ubicacion de un campo se puede cambiar pero no borrar
+- [ ] Ligas y Numeros siguen con el diseno anterior y solo miran Stableford
 
 ## Pendiente en Mimes (visto el 2026-12-25)
 

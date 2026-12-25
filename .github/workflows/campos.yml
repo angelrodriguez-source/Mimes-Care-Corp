@@ -1,0 +1,70 @@
+# Catalogo de campos de golf
+#
+# Saca de OpenStreetMap los campos de golf con su ubicacion (scripts/campos-golf.sh)
+# y los deja junto a la web, en gh-pages/datos/. MimesGolf los usa para proponer
+# el campo mas cercano. No toca main ni la base de datos, y si falla la web sigue
+# con el catalogo anterior.
+name: Catalogo de campos
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 3 * *' # el dia 3 de cada mes, de madrugada
+  push:
+    branches: [main]
+    paths: ['scripts/campos-golf.sh', '.github/workflows/campos.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: campos
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar de OpenStreetMap y preparar
+        run: bash scripts/campos-golf.sh salida
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campos
+          path: |
+            salida/campos.json
+            salida/ATRIBUCION.txt
+          retention-days: 7
+
+  publicar:
+    needs: generar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: campos
+          path: datos
+
+      - name: Dejarlo junto a la web
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos
+          if git diff --cached --quiet; then echo "El catalogo no ha cambiado"; exit 0; fi
+          git commit -m "datos: catalogo de campos de golf"
+          # Si justo se ha publicado la web, se vuelve a intentar encima de lo nuevo
+          for intento in 1 2 3 4 5; do
+            git push origin HEAD:gh-pages && exit 0
+            sleep 10
+            git pull --rebase origin gh-pages
+          done
+          exit 1

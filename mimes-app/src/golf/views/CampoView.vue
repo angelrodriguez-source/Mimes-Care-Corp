@@ -1,14 +1,19 @@
 <script setup lang="ts">
 /** CampoView.vue — Copiar un campo de la tarjeta: pares, handicaps y barras. */
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePartidasStore } from '../stores/partidasStore'
+import { cargarCatalogo, pedirUbicacion } from '../services/catalogoCampos'
+import { buscarCampos, escribirDistancia, type CampoCatalogo } from '../logica/cercania'
 import { sumaPar } from '../logica/puntuacion'
 import { leerNumero } from '../logica/texto'
+import type { Punto } from '../logica/tipos'
+import IconoLinea from '../components/IconoLinea.vue'
 
 const router = useRouter()
+const route = useRoute()
 const store = usePartidasStore()
-const id = useRoute().params.id as string | undefined
+const id = route.params.id as string | undefined
 const original = store.datos.campos.find(c => c.id === id)
 
 const texto = (n: number | null | undefined) => (n == null ? '' : String(n).replace('.', ','))
@@ -26,6 +31,43 @@ const barras = ref(original?.barras.map(b => ({ nombre: b.nombre, valor: texto(b
 const repetidos = computed(() => {
   const vistos = visibles.value.map(h => h.hcp.trim()).filter(Boolean)
   return new Set(vistos.filter((h, i) => vistos.indexOf(h) !== i))
+})
+
+// ---------- Donde esta: del catalogo publico o de donde esta el movil ----------
+
+const sitio = ref<Punto | null>(original?.lat != null && original.lon != null ? [original.lat, original.lon] : null)
+const catalogo = ref<CampoCatalogo[]>([])
+const buscado = ref('')
+const aqui = ref<Punto | null>(null)
+const buscando = ref(false)
+const avisoSitio = ref('')
+const hallados = computed(() => buscarCampos(catalogo.value, buscado.value, aqui.value))
+const detalleDe = (c: CampoCatalogo) => [[c.m, c.p !== c.m && c.p].filter(Boolean).join(', '), c.h && `${c.h} hoyos`, c.pp && 'pitch & putt']
+  .filter(Boolean).join(' · ')
+
+function elegir(c: CampoCatalogo) {
+  nombre.value = c.n
+  sitio.value = [c.lat, c.lon]
+  if (!original) cuantos.value = c.h === 9 ? 9 : 18
+  buscado.value = ''
+  aqui.value = null
+}
+async function ubicar() {
+  buscando.value = true
+  avisoSitio.value = ''
+  const punto = await pedirUbicacion()
+  buscando.value = false
+  if (!punto) return void (avisoSitio.value = 'No se ha podido saber dónde estás. Mira que el navegador tenga permiso de ubicación.')
+  aqui.value = punto
+  // Sin catalogo, o lejos de todo lo que trae: vale el sitio donde esta el movil
+  if (!hallados.value.length) sitio.value = punto
+}
+
+onMounted(async () => {
+  catalogo.value = await cargarCatalogo()
+  // Desde «Nueva partida» se llega con el campo de al lado ya elegido
+  const propuesto = catalogo.value.find(c => `${c.lat},${c.lon}` === route.query.sitio)
+  if (propuesto && !original) elegir(propuesto)
 })
 
 // Un toque pasa al siguiente: 4, 5, 3 (y 6, que existe)
@@ -51,10 +93,12 @@ function guardar() {
   if (new Set(b.map(x => x.nombre)).size < b.length) return void (error.value = 'Hay dos barras con el mismo nombre.')
 
   const campo = {
+    ...original, // lo que esta pantalla no toca, como los greens marcados
     id: original?.id ?? crypto.randomUUID(),
     nombre: nombre.value.trim(),
     hoyos: h,
     barras: b.map(x => ({ nombre: x.nombre, valor: x.valor!, slope: x.slope! })),
+    ...(sitio.value ? { lat: sitio.value[0], lon: sitio.value[1] } : {}),
   }
   store.guardarCampo(campo)
   void router.replace(original ? { name: 'golf-inicio' } : { name: 'golf-nueva', query: { campo: campo.id } })
@@ -62,10 +106,43 @@ function guardar() {
 </script>
 
 <template>
-  <h1 class="g-titulo">{{ original ? 'Corregir campo' : 'Nuevo campo' }}</h1>
+  <header class="g-cabecera">
+    <button type="button" class="g-icono atras" aria-label="Volver" @click="router.back()"><IconoLinea nombre="atras" /></button>
+    <h1 class="g-titulo">{{ original ? 'Corregir campo' : 'Nuevo campo' }}</h1>
+  </header>
   <p class="g-ayuda">
     {{ original ? 'Las partidas ya empezadas no cambian: guardan su propia copia.' : 'Cópialo de la tarjeta. Solo se hace una vez y lo ve todo el grupo.' }}
   </p>
+
+  <section class="g-tarjeta sitio" aria-label="Dónde está">
+    <p v-if="sitio" class="situado">
+      <IconoLinea nombre="ubicacion" :lado="20" /> <span>Situado en el mapa: la app sabrá cuándo estáis allí.</span>
+      <button type="button" class="g-enlace" @click="sitio = null">Cambiar</button>
+    </p>
+    <template v-else>
+      <h2><IconoLinea nombre="mapa" :lado="20" /> Búscalo en el mapa</h2>
+      <p class="g-ayuda">Trae el nombre y dónde está. Los pares y los handicaps se copian de la tarjeta.</p>
+      <div class="buscar">
+        <input v-if="catalogo.length" v-model="buscado" class="g-control" type="search" placeholder="Nombre o municipio" aria-label="Buscar campo" autocomplete="off" />
+        <button type="button" class="g-boton claro bajo" :disabled="buscando" @click="ubicar">
+          <IconoLinea nombre="ubicacion" :lado="18" /> {{ buscando ? 'Buscando…' : 'Cerca de mí' }}
+        </button>
+      </div>
+      <p v-if="avisoSitio" class="g-error" role="alert">{{ avisoSitio }}</p>
+      <ul v-if="hallados.length" class="hallados">
+        <li v-for="c in hallados" :key="`${c.x.lat},${c.x.lon}`">
+          <button type="button" @click="elegir(c.x)">
+            <span><strong>{{ c.x.n }}</strong><small>{{ detalleDe(c.x) }}</small></span>
+            <b v-if="c.metros !== null">{{ escribirDistancia(c.metros) }}</b>
+          </button>
+        </li>
+      </ul>
+      <p v-else-if="buscado.trim() || aqui" class="g-ayuda">{{ catalogo.length ? 'No aparece. Escribe el nombre abajo y listo.' : 'Guardado el sitio donde estás.' }}</p>
+      <p v-if="catalogo.length" class="g-ayuda fuente">
+        Campos: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Tu ubicación no sale del móvil.
+      </p>
+    </template>
+  </section>
 
   <form @submit.prevent="guardar">
     <label class="g-dato">Nombre<input v-model="nombre" class="g-control" required maxlength="60" autocomplete="off" /></label>
@@ -102,6 +179,7 @@ function guardar() {
 </template>
 
 <style scoped>
+.g-cabecera { justify-content: flex-start; margin-left: -10px; }
 .hoyos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px 18px; margin: 12px 0; }
 .hoyo { display: flex; align-items: center; gap: 6px; }
 .n { width: 24px; font-family: var(--g-titular); font-size: 22px; text-align: right; }
@@ -111,4 +189,24 @@ function guardar() {
 .barra { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 12px; font-size: 15px; }
 .barra .g-control { padding: 0 10px; font-size: 17px; }
 .guardar { margin-top: 24px; }
+
+.sitio { margin-top: 14px; padding: 14px; }
+.sitio h2 { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 600; }
+.sitio .g-ayuda { margin-top: 4px; }
+.situado { display: flex; align-items: center; gap: 8px; color: var(--g-bosque); font-weight: 600; }
+.situado span { flex: 1; }
+.situado svg { flex: none; }
+.buscar { display: flex; gap: 8px; margin-top: 10px; }
+.buscar .g-control { flex: 1; min-width: 0; margin: 0; }
+.buscar .g-boton { flex: none; min-height: 50px; white-space: nowrap; }
+.buscar .g-boton:only-child { flex: 1; }
+.hallados { margin-top: 8px; list-style: none; }
+.hallados li + li { border-top: 1px solid var(--g-linea); }
+.hallados button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.hallados span { flex: 1; min-width: 0; }
+.hallados strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.hallados small { display: block; color: var(--g-tinta-suave); font-size: 15px; }
+.hallados b { flex: none; color: var(--g-bosque); font-family: var(--g-titular); font-size: 20px; font-weight: 400; }
+.fuente { font-size: 13px; }
+.fuente a { color: inherit; }
 </style>

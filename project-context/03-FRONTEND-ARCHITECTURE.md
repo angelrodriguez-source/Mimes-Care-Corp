@@ -26,7 +26,9 @@ Hash mode (`createWebHashHistory`) para compatibilidad con GitHub Pages.
 | `/golf/campo/:id?` | golf-campo | golf/CampoView | Lista de jugadores | Crear o corregir un campo |
 | `/golf/ligas` | golf-ligas | golf/LigasView | Lista de jugadores | Clasificaciones |
 | `/golf/numeros` | golf-numeros | golf/NumerosView | Lista de jugadores | Estadisticas |
-| `/golf/jugadores` | golf-jugadores | golf/JugadoresView | Lista de jugadores | El grupo; el admin lo gestiona |
+| `/golf/jugadores` | golf-jugadores | golf/JugadoresView | Lista de jugadores | La peña y el cara a cara |
+| `/golf/yo` | golf-yo | golf/PerfilView | Lista de jugadores | Perfil propio, copia de datos y cerrar sesion |
+| `/golf/admin` | golf-admin | golf/AdminView | Solo el administrador | Lista de correos permitidos |
 | `/mimes` | login | LoginView | No* | Login/registro. Redirige a /dashboard si ya logueado |
 | `/mimes/dashboard` | dashboard | DashboardView | Si | Hub principal: mis mimes, mimes a cargo, adoptar |
 | `/mimes/care/:id` | care | CareScreen | Si | Cuidar un Mime especifico (por UUID) |

@@ -54,6 +54,16 @@ faltaba y crear sobre esa base despues. Incluye lo que iba a ser F1 a F4 en su f
 - Ligas: suma de puntos Stableford, de todas las partidas o de las N mejores.
 - Numeros por jugador y copia de todo en un archivo.
 
+**F2 Version completa (en marcha).** Sobre la definicion funcional
+que paso el usuario; el mapa de funciones y las rondas estan en
+[10-MIMESGOLF-ALCANCE.md](10-MIMESGOLF-ALCANCE.md). Lo que cambia de base:
+- Una partida lleva varios juegos sobre la misma tarjeta (`logica/motor/`): cada
+  formato calcula su resultado y explica cada hoyo. Lo que apuntas vale para todos.
+- La pantalla de juego apunta a todo el grupo con el par puesto: se toca solo lo que
+  se sale del par y se confirma el hoyo. Todo se puede deshacer.
+- Cada jugador ajusta su perfil; el administrador solo lleva la lista de correos
+  (`/golf/admin`, cerrado tambien en la base de datos).
+
 **Ideas para despues** (elige el usuario): match play y parejas, apuestas del grupo,
 barras distintas por sexo, foto de la tarjeta, premios de liga, evolucion del indice.
 
@@ -73,6 +83,19 @@ barras distintas por sexo, foto de la tarjeta, premios de liga, evolucion del in
   guardan: se calculan siempre desde los golpes (`logica/puntuacion.ts`).
 - Las tablas estan cerradas: solo se llega a ellas por las funciones `golf_*`. Las
   correcciones dejan rastro en `golf_historial`.
+
+## Catalogo de campos por ubicacion
+
+`.github/workflows/campos.yml` ejecuta `scripts/campos-golf.sh` (a mano, el dia 3 de cada
+mes y cuando cambia el guion): consulta Overpass, limpia duplicados y minigolf, y deja
+`datos/campos.json` y `datos/ATRIBUCION.txt` en `gh-pages`. El despliegue de la web usa
+`keep_files`, asi que no los borra. La app lo lee con `services/catalogoCampos.ts`
+(copia de una semana en el movil) y calcula cercanias en `logica/cercania.ts`.
+
+- Los datos llevan licencia ODbL: la atribucion a OpenStreetMap se ve en «Nuevo campo».
+- La ubicacion del jugador no sale del movil. Lo que se guarda es donde esta el campo.
+- Sin catalogo (aun no generado, o sin red) todo sigue funcionando: se puede guardar como
+  sitio del campo el punto donde esta el movil.
 
 ## Trampas de Supabase
 
