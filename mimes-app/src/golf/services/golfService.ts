@@ -21,6 +21,10 @@ export type RespuestaYo =
   | { estado: 'miembro'; id: string; apodo: string; rol: Rol }
   | { estado: 'no_invitado' | 'sin_google' | 'error' }
 
+/** Texto para un fallo: solo se culpa a la conexion si el servidor no ha contestado */
+export const explicarFallo = (codigo: string | undefined) =>
+  codigo && codigo !== 'LIMITE' ? `El servidor ha dado un error (código ${codigo}).` : 'Sin conexión con el servidor.'
+
 /** Quien soy para MimesGolf. 'error' = no se ha podido saber (red, servidor). */
 export async function quienSoy(): Promise<RespuestaYo> {
   const { data, error } = await supabase.rpc('golf_yo')
@@ -133,9 +137,9 @@ export const subirGolpes = (id: string, dispositivo: string, golpes: HoyoSubido[
   llamar<RespuestaHoyo[]>('golf_apuntar', { p_partida: id, p_dispositivo: dispositivo, p_golpes: golpes })
 
 /** Primer administrador, con el codigo de un solo uso */
-export async function estrenar(codigo: string, apodo: string): Promise<'ok' | 'sin_google' | 'no_vale' | 'error'> {
-  const { fallo } = await llamar<null>('golf_estrenar', { p_codigo: codigo, p_apodo: apodo })
-  if (!fallo) return 'ok'
-  if (fallo.codigo === '42501') return 'sin_google'
-  return fallo.codigo === 'GF004' ? 'no_vale' : 'error'
+export async function estrenar(clave: string, apodo: string): Promise<{ res: 'ok' | 'sin_google' | 'no_vale' | 'error'; codigo?: string }> {
+  const { fallo } = await llamar<null>('golf_estrenar', { p_codigo: clave, p_apodo: apodo })
+  if (!fallo) return { res: 'ok' }
+  if (fallo.codigo === '42501') return { res: 'sin_google' }
+  return { res: fallo.codigo === 'GF004' ? 'no_vale' : 'error', codigo: fallo.codigo }
 }

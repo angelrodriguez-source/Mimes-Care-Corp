@@ -74,6 +74,11 @@ barras distintas por sexo, foto de la tarjeta, premios de liga, evolucion del in
 - Las tablas estan cerradas: solo se llega a ellas por las funciones `golf_*`. Las
   correcciones dejan rastro en `golf_historial`.
 
+## Trampas de Supabase
+
+- La API carga `safeupdate`: un DELETE o UPDATE sin WHERE falla, tambien dentro de una funcion.
+  Un Postgres normal lo acepta, asi que lo vigila `supabase/tests/golf_safeupdate.sql`.
+
 ## Copias de seguridad
 
 El free tier no tiene. Cada movil lleva una copia completa y en Inicio se puede guardar en

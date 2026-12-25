@@ -4,7 +4,7 @@ import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
-import { estrenar } from '../services/golfService'
+import { estrenar, explicarFallo } from '../services/golfService'
 import { guardarDestino } from '../utils/destino'
 import '../golf.css'
 
@@ -41,14 +41,14 @@ async function irAGoogle() {
 async function empezar() {
   ocupado.value = true
   error.value = ''
-  const res = await estrenar(localStorage.getItem(CLAVE) ?? '', apodo.value)
+  const { res, codigo } = await estrenar(localStorage.getItem(CLAVE) ?? '', apodo.value)
   if (res === 'sin_google') return irAGoogle()
   if (res === 'ok') {
     localStorage.removeItem(CLAVE)
     await golf.comprobar()
     return router.replace({ name: golf.identidad ? 'golf-inicio' : 'portada' })
   }
-  error.value = res === 'no_vale' ? 'Este enlace ya se ha usado o no está completo.' : 'No se ha podido comprobar. Mira la conexión y vuelve a intentarlo.'
+  error.value = res === 'no_vale' ? 'Este enlace ya se ha usado o no está completo.' : `${explicarFallo(codigo)} Vuelve a intentarlo.`
   ocupado.value = false
 }
 </script>

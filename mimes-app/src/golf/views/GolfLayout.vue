@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
+import { explicarFallo } from '../services/golfService'
 import { guardarDestino } from '../utils/destino'
 import '../golf.css'
 
@@ -52,7 +53,7 @@ function volverAEntrar() {
       <button @click="reintentar">Subir ya</button>
     </p>
     <p v-else-if="golf.estado === 'error' || (golf.estado === 'miembro' && partidas.fallo)" class="franja">
-      Sin conexión con el servidor. Lo que apuntes se guarda en el móvil.
+      {{ explicarFallo(partidas.fallo?.codigo) }} Lo que apuntes se guarda en el móvil.
       <button @click="reintentar">Reintentar</button>
     </p>
     <p v-else-if="golf.estado === 'sin_sesion'" class="franja">
