@@ -1,108 +1,190 @@
 <script setup lang="ts">
-/** InicioView.vue — Partidas en juego, historial y lo que se usa de vez en cuando. */
+/** InicioView.vue — Lo que hay en juego, repetir la ultima de un toque y el historial. */
 import { computed, ref } from 'vue'
-import { useUserStore } from '../../stores/userStore'
+import { useRouter } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
-import AvisoRechazo from '../components/AvisoRechazo.vue'
-import { clasificar } from '../logica/puntuacion'
+import { calcularJuego, filasDe, formatoDe, juegoPrincipal, juegosDe } from '../logica/motor/catalogo'
+import { repetir } from '../logica/partida'
 import { fechaCorta, hoy } from '../logica/texto'
-import type { Partida } from '../logica/tipos'
+import { claveGolpe, type Partida } from '../logica/tipos'
+import AvisoRechazo from '../components/AvisoRechazo.vue'
+import FichaJugador from '../components/FichaJugador.vue'
+import IconoLinea from '../components/IconoLinea.vue'
 
-const userStore = useUserStore()
+const router = useRouter()
 const golf = useGolfStore()
 const store = usePartidasStore()
 
-const POR_PAGINA = 15
+const POR_PAGINA = 12
 const mostrar = ref(POR_PAGINA)
-const cerradas = computed(() => store.partidas.filter(p => p.estado === 'cerrada'))
-
-const conDudas = computed(() => store.partidas.filter(p => store.dudasDe(p)))
+const miId = computed(() => golf.identidad?.id)
 
 const estado = computed(() => {
   if (store.sincronizando) return 'Actualizando…'
-  if (store.pendientes) return 'Hay cambios guardados en el móvil que aún no han subido.'
-  return store.datos.desde ? 'Todo subido.' : ''
+  if (store.pendientes) return 'Hay cambios en el móvil que aún no han subido'
+  return store.datos.desde ? 'Todo subido' : ''
 })
 
-function resumen(p: Partida) {
-  const primeros = clasificar(p).filter(r => r.puesto === 1).map(r => store.apodo(r.id))
-  const jugadores = p.jugadores.length === 1 ? '' : `${primeros.length > 1 ? 'Empatan' : 'Gana'} ${primeros.join(' y ')}`
-  return [fechaCorta(p.fecha), primeros.length ? jugadores : ''].filter(Boolean).join('. ')
+/** Lo que se ensena de una partida en las listas */
+function fichaDe(p: Partida) {
+  const filas = filasDe(p)
+  const hechos = p.hoyos.filter(h => filas.every((f) => {
+    const g = p.golpes[claveGolpe(f.id, h.n)]
+    return g?.raya || (g?.golpes ?? null) !== null
+  })).length
+  return {
+    p, hechos,
+    juegos: juegosDe(p).map(j => formatoDe(j.formato).nombre),
+    marcha: calcularJuego(p, juegoPrincipal(p), store.apodo).estado,
+    ids: p.jugadores.map(j => j.id),
+  }
 }
-const quienes = (p: Partida) => p.jugadores.map(j => store.apodo(j.id)).join(', ')
+const enJuego = computed(() => store.enJuego.map(fichaDe))
+const cerradas = computed(() => store.partidas.filter(p => p.estado === 'cerrada'))
+const recientes = computed(() => cerradas.value.slice(0, mostrar.value).map(fichaDe))
+const conDudas = computed(() => store.partidas.filter(p => store.dudasDe(p)))
 
-function guardarCopia() {
-  const url = URL.createObjectURL(new Blob([store.exportar()], { type: 'application/json' }))
-  Object.assign(document.createElement('a'), { href: url, download: `mimesgolf-${hoy()}.json` }).click()
-  setTimeout(() => URL.revokeObjectURL(url), 10000)
+// ---------- Repetir la ultima ----------
+
+const ultima = computed(() => store.partidas.find(p => p.jugadores.some(j => j.id === miId.value)) ?? store.partidas[0])
+const otraVez = computed(() => {
+  const p = ultima.value
+  return p ? repetir(p, store.datos.campos.find(c => c.id === p.campoId), store.datos.jugadores, hoy()) : null
+})
+const resumenUltima = computed(() => {
+  const p = otraVez.value
+  if (!p) return ''
+  const juegos = p.juegos!.map(j => formatoDe(j.formato).nombre).join(' + ')
+  return `${p.campo} · ${p.jugadores.map(j => store.apodo(j.id)).join(', ')} · ${juegos}`
+})
+function repetirUltima() {
+  if (!otraVez.value) return
+  void router.push({ name: 'golf-partida', params: { id: store.crearPartida(otraVez.value) } })
 }
 
-async function salir() {
-  if (store.pendientes && !confirm('Hay cambios sin subir. Se quedan en este móvil hasta que vuelvas a entrar. ¿Cerrar sesión?')) return
-  await userStore.signOut()
-}
+const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
 </script>
 
 <template>
-  <h1 class="g-titulo">Hola, {{ golf.identidad?.apodo }}</h1>
-  <p class="g-ayuda" role="status">{{ estado }}</p>
-  <AvisoRechazo v-for="(_, grupo) in store.datos.rechazos" :key="grupo" :grupo="String(grupo)" />
+  <header class="saludo">
+    <RouterLink :to="{ name: 'golf-yo' }" aria-label="Tu perfil"><FichaJugador v-if="miId" :ids="miId" :lado="52" /></RouterLink>
+    <div>
+      <h1 class="g-titulo">Hola, {{ golf.identidad?.apodo }}</h1>
+      <p v-if="estado" class="g-ayuda" role="status"><IconoLinea nombre="nube" :lado="16" /> {{ estado }}</p>
+    </div>
+  </header>
 
+  <AvisoRechazo v-for="(_, grupo) in store.datos.rechazos" :key="grupo" :grupo="String(grupo)" />
   <p v-for="p in conDudas" :key="p.id" class="g-error" role="alert">
     En {{ p.campo }} hay hoyos en los que dos móviles no coinciden.
     <RouterLink :to="{ name: 'golf-partida', params: { id: p.id } }" class="g-enlace">Aclararlos</RouterLink>
   </p>
 
-  <RouterLink v-for="p in store.enJuego" :key="p.id" :to="{ name: 'golf-partida', params: { id: p.id } }" class="en-juego">
-    <small>En juego, {{ fechaCorta(p.fecha) }}</small>
-    <strong>{{ p.campo }}</strong>
-    <span>{{ quienes(p) }}</span>
+  <RouterLink v-for="f in enJuego" :key="f.p.id" :to="{ name: 'golf-partida', params: { id: f.p.id } }" class="g-panel en-juego">
+    <span class="g-rotulo">En juego <span>{{ f.hechos }} de {{ f.p.hoyos.length }} hoyos</span></span>
+    <strong>{{ f.p.campo }}</strong>
+    <span class="marcha">{{ f.marcha }}</span>
+    <span class="abajo">
+      <FichaJugador :ids="f.ids.slice(0, 4)" :lado="32" />
+      <span v-if="f.ids.length > 4" class="mas">+{{ f.ids.length - 4 }}</span>
+      <span class="juegos">{{ f.juegos.join(' + ') }}</span>
+      <span class="seguir">Seguir <IconoLinea nombre="adelante" :lado="18" /></span>
+    </span>
   </RouterLink>
 
-  <RouterLink :to="{ name: 'golf-nueva' }" class="g-boton ancho nueva" :class="{ claro: store.enJuego.length }">Nueva partida</RouterLink>
+  <div class="empezar">
+    <button v-if="otraVez && !enJuego.length" class="g-boton fuerte repetir" @click="repetirUltima">
+      <IconoLinea nombre="rayo" />
+      <span><strong>Repetir la última</strong><small>{{ resumenUltima }}</small></span>
+    </button>
+    <RouterLink :to="{ name: 'golf-nueva' }" class="g-boton ancho" :class="{ claro: enJuego.length || otraVez }"><IconoLinea nombre="mas" /> Nueva partida</RouterLink>
+  </div>
 
-  <h2 class="g-subtitulo">Partidas</h2>
-  <ul v-if="cerradas.length" class="g-lista">
-    <li v-for="p in cerradas.slice(0, mostrar)" :key="p.id">
-      <RouterLink :to="{ name: 'golf-partida', params: { id: p.id } }" class="g-fila">
-        <span><strong>{{ p.campo }}</strong><small>{{ resumen(p) }}</small></span>
+  <template v-if="plantillas.length">
+    <h2 class="g-rotulo">Tus plantillas</h2>
+    <div class="plantillas">
+      <RouterLink v-for="pl in plantillas" :key="pl.id" :to="{ name: 'golf-nueva', query: { plantilla: pl.id } }" class="g-chip">
+        <IconoLinea nombre="estrella" :lado="16" /> {{ pl.nombre }}
+      </RouterLink>
+    </div>
+  </template>
+
+  <h2 class="g-rotulo">Últimas partidas</h2>
+  <ul v-if="recientes.length" class="partidas">
+    <li v-for="f in recientes" :key="f.p.id">
+      <RouterLink :to="{ name: 'golf-partida', params: { id: f.p.id } }" class="g-tarjeta">
+        <span class="fila">
+          <strong>{{ f.p.campo }}</strong>
+          <small>{{ fechaCorta(f.p.fecha) }}</small>
+        </span>
+        <span class="marcha">{{ f.marcha }}</span>
+        <span class="abajo">
+          <FichaJugador :ids="f.ids.slice(0, 4)" :lado="28" />
+          <span v-if="f.ids.length > 4" class="mas">+{{ f.ids.length - 4 }}</span>
+          <span class="juegos">{{ f.juegos.join(' + ') }}</span>
+        </span>
       </RouterLink>
     </li>
   </ul>
   <p v-else class="g-ayuda">Aquí quedarán las partidas que cerréis.</p>
   <button v-if="cerradas.length > mostrar" class="g-enlace" @click="mostrar += POR_PAGINA">Ver más</button>
 
-  <template v-if="store.datos.campos.length">
-    <h2 class="g-subtitulo">Campos</h2>
-    <ul class="g-lista">
-      <li v-for="c in store.datos.campos" :key="c.id">
-        <RouterLink :to="{ name: 'golf-campo', params: { id: c.id } }" class="g-fila">
-          <span>{{ c.nombre }}</span><span class="g-ayuda">{{ c.hoyos.length }} hoyos</span>
-        </RouterLink>
-      </li>
-    </ul>
-  </template>
-
-  <div class="pie">
-    <button class="g-enlace" @click="guardarCopia">Guardar una copia de todo</button>
-    <button class="g-enlace" @click="salir">Cerrar sesión</button>
-  </div>
+  <h2 class="g-rotulo">Campos <RouterLink :to="{ name: 'golf-campo' }" class="g-enlace anadir">Añadir</RouterLink></h2>
+  <ul v-if="store.datos.campos.length" class="g-tarjeta campos">
+    <li v-for="c in store.datos.campos" :key="c.id">
+      <RouterLink :to="{ name: 'golf-campo', params: { id: c.id } }">
+        <IconoLinea nombre="bandera" :lado="20" />
+        <span>{{ c.nombre }}</span>
+        <small>{{ c.hoyos.length }} hoyos</small>
+      </RouterLink>
+    </li>
+  </ul>
+  <p v-else class="g-ayuda">Aún no hay campos. El primero se copia de la tarjeta y queda para todos.</p>
 </template>
 
 <style scoped>
-.en-juego {
-  display: block;
-  margin-top: 14px;
-  padding: 18px;
-  border-radius: 14px;
-  background: var(--g-bosque);
-  color: #fff;
-  text-decoration: none;
-}
-.en-juego > * { display: block; overflow-wrap: anywhere; }
-.en-juego small { color: var(--g-green); font-size: 15px; font-weight: 600; }
-.en-juego strong { margin: 2px 0 4px; font-family: var(--g-titular); font-size: 32px; line-height: 1.05; }
-.nueva { margin-top: 14px; }
-.pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; margin-top: 32px; }
+.saludo { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.saludo a { flex: none; border-radius: 50%; text-decoration: none; }
+.saludo .g-ayuda { display: flex; align-items: center; gap: 6px; }
+
+.en-juego { display: block; margin-top: 12px; color: #fff; text-decoration: none; }
+.en-juego > * { display: block; }
+.en-juego .g-rotulo { display: flex; }
+.en-juego .g-rotulo span { color: #c5dccd; letter-spacing: 0.04em; }
+.en-juego strong { margin: 10px 0 2px; font-family: var(--g-titular); font-size: 36px; line-height: 1.02; overflow-wrap: anywhere; }
+.marcha { display: block; font-weight: 600; }
+.en-juego .marcha { color: var(--g-green); }
+.abajo { display: flex !important; align-items: center; gap: 8px; margin-top: 12px; }
+.mas { font-size: 14px; font-weight: 600; }
+.juegos { flex: 1; min-width: 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.en-juego .juegos { color: #c5dccd; }
+.seguir { display: inline-flex; align-items: center; gap: 2px; padding: 8px 8px 8px 14px; border-radius: 999px; background: var(--g-bandera); color: var(--g-bandera-tinta); font-weight: 600; }
+
+.empezar { display: grid; gap: 10px; margin-top: 14px; }
+.repetir { justify-content: flex-start; gap: 14px; height: auto; min-height: 72px; padding: 12px 18px; text-align: left; }
+.repetir > span { min-width: 0; }
+.repetir strong { display: block; font-size: 20px; }
+.repetir small { display: block; font-size: 14px; font-weight: 400; line-height: 1.25; opacity: 0.9; }
+
+.plantillas { display: flex; flex-wrap: wrap; gap: 8px; }
+.plantillas .g-chip { min-height: 44px; padding: 0 16px; font-size: 16px; text-decoration: none; }
+
+.partidas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; list-style: none; }
+.partidas a { display: block; padding: 14px 16px; color: inherit; text-decoration: none; }
+.partidas a:active { background: var(--g-rocio); }
+.fila { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.fila strong { font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
+.fila small { flex: none; color: var(--g-tinta-suave); font-size: 14px; }
+.partidas .marcha { margin-top: 2px; color: var(--g-bosque); }
+.partidas .abajo { margin-top: 10px; }
+.partidas .juegos { color: var(--g-tinta-suave); }
+
+.anadir { min-height: 0; font-family: 'Barlow', sans-serif; font-size: 16px; letter-spacing: 0; text-transform: none; }
+.campos { padding: 4px 16px; list-style: none; }
+.campos li + li { border-top: 1px solid var(--g-linea); }
+.campos a { display: flex; align-items: center; gap: 10px; min-height: 54px; color: inherit; text-decoration: none; }
+.campos span { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.campos small { color: var(--g-tinta-suave); font-size: 15px; }
+.campos svg { flex: none; color: var(--g-calle); }
 </style>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** NumerosView.vue — Estadisticas de un jugador. */
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
 import { estadisticasDe } from '../logica/estadisticas'
@@ -9,7 +10,9 @@ import { decimal } from '../logica/texto'
 const golf = useGolfStore()
 const store = usePartidasStore()
 
-const jugador = ref(golf.identidad?.id ?? '')
+// Desde la peña se llega con el jugador elegido
+const pedido = useRoute().query.jugador
+const jugador = ref(store.datos.jugadores.some(j => j.id === pedido) ? String(pedido) : golf.identidad?.id ?? '')
 const e = computed(() => estadisticasDe(jugador.value, store.partidas))
 const mayor = computed(() => Math.max(1, ...e.value.reparto.map(r => r.cuantos)))
 const hoyos = computed(() => e.value.reparto.reduce((n, r) => n + r.cuantos, 0))

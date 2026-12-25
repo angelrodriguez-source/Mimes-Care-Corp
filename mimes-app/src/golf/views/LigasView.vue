@@ -2,6 +2,7 @@
 /** LigasView.vue — Clasificacion de cada liga y alta de nuevas. */
 import { computed, ref } from 'vue'
 import { usePartidasStore } from '../stores/partidasStore'
+import { cuentaParaNumeros } from '../logica/motor/catalogo'
 import { clasificarLiga } from '../logica/puntuacion'
 import { fechaCorta } from '../logica/texto'
 import type { Liga } from '../logica/tipos'
@@ -11,7 +12,7 @@ const elegida = ref('')
 
 const ligas = computed(() => [...store.datos.ligas].sort((a, b) => Number(b.activa) - Number(a.activa)))
 const liga = computed(() => ligas.value.find(l => l.id === elegida.value) ?? ligas.value[0])
-const puestos = computed(() => (liga.value ? clasificarLiga(liga.value, store.partidas) : []))
+const puestos = computed(() => (liga.value ? clasificarLiga(liga.value, store.partidas.filter(cuentaParaNumeros)) : []))
 const suyas = computed(() => store.partidas.filter(p => p.ligaId === liga.value?.id))
 
 const ficha = ref<{ nombre: string; mejores: number | null } | null>(null)

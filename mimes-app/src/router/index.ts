@@ -31,12 +31,15 @@ const router = createRouter({
       meta: { golf: true, soloJugadores: true },
       children: [
         { path: '', name: 'golf-inicio', component: () => import('../golf/views/InicioView.vue') },
-        { path: 'nueva', name: 'golf-nueva', component: () => import('../golf/views/NuevaPartidaView.vue') },
-        { path: 'partida/:id', name: 'golf-partida', component: () => import('../golf/views/PartidaView.vue') },
-        { path: 'campo/:id?', name: 'golf-campo', component: () => import('../golf/views/CampoView.vue') },
+        // `sinBarra`: pantallas de trabajo, a toda la altura y con su propia flecha de volver
+        { path: 'nueva', name: 'golf-nueva', component: () => import('../golf/views/NuevaPartidaView.vue'), meta: { sinBarra: true } },
+        { path: 'partida/:id', name: 'golf-partida', component: () => import('../golf/views/PartidaView.vue'), meta: { sinBarra: true } },
+        { path: 'campo/:id?', name: 'golf-campo', component: () => import('../golf/views/CampoView.vue'), meta: { sinBarra: true } },
         { path: 'ligas', name: 'golf-ligas', component: () => import('../golf/views/LigasView.vue') },
         { path: 'numeros', name: 'golf-numeros', component: () => import('../golf/views/NumerosView.vue') },
         { path: 'jugadores', name: 'golf-jugadores', component: () => import('../golf/views/JugadoresView.vue') },
+        { path: 'yo', name: 'golf-yo', component: () => import('../golf/views/PerfilView.vue') },
+        { path: 'admin', name: 'golf-admin', component: () => import('../golf/views/AdminView.vue'), meta: { soloAdmin: true } },
       ],
     },
 
@@ -87,13 +90,15 @@ router.beforeEach(async (to) => {
 
   if (to.meta.soloJugadores) {
     const golf = useGolfStore()
+    // La base de datos es quien de verdad cierra la administracion; esto evita ensenar la pantalla
+    const paso = () => (to.meta.soloAdmin && golf.identidad?.rol !== 'admin' ? { name: 'golf-inicio' } : true)
     if (golf.identidad) {
       // Ya conocido en este movil: entra ya y se confirma por detras
       if (golf.estado !== 'miembro') void golf.comprobar()
-      return true
+      return paso()
     }
     await golf.comprobar()
-    return golf.identidad ? true : { name: 'portada' }
+    return golf.identidad ? paso() : { name: 'portada' }
   }
 
   // Esperar a que la sesion inicial este comprobada. Sin esto, un usuario

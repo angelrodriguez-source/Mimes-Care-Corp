@@ -1,45 +1,74 @@
 <script setup lang="ts">
-/** NuevaPartidaView.vue — Campo, jugadores y a jugar. Propone lo de la ultima vez. */
+/**
+ * NuevaPartidaView.vue — Campo, jugadores, juegos y a jugar. Sale ya rellena
+ * con lo de la ultima vez (o con una plantilla): lo normal es solo repasar.
+ */
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
-import { golpesDeJuego, hoyosDe, type Recorrido } from '../logica/puntuacion'
-import { escribirIndice, hoy, leerIndice } from '../logica/texto'
-import type { Modalidad } from '../logica/tipos'
-import ContadorGolpes from '../components/ContadorGolpes.vue'
+import { juegosDe } from '../logica/motor/catalogo'
+import { ajustarJuegos, borradorDe, comprobarJuegos, montarPartida, type Alta } from '../logica/partida'
+import { handicapDeCampo, recorridoDe } from '../logica/puntuacion'
+import { decimal, escribirIndice, hoy, leerIndice, leerNumero } from '../logica/texto'
+import type { Ajustes, Juego, Plantilla } from '../logica/tipos'
+import EditorAjustes from '../components/EditorAjustes.vue'
+import EditorJuegos from '../components/EditorJuegos.vue'
+import FichaJugador from '../components/FichaJugador.vue'
+import IconoLinea from '../components/IconoLinea.vue'
 
 const MAX_JUGADORES = 12
+const MAX_PLANTILLAS = 6
 
+const route = useRoute()
 const router = useRouter()
 const golf = useGolfStore()
 const store = usePartidasStore()
 void store.sincronizar() // por si acaban de anadir un jugador o un campo
 
 const miId = golf.identidad?.id
+const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
+const plantilla = plantillas.value.find(p => p.id === route.query.plantilla)
 const anterior = store.partidas.find(p => p.jugadores.some(j => j.id === miId)) ?? store.partidas[0]
 const existe = (id: unknown) => store.datos.campos.some(c => c.id === id)
 
-const campoId = ref([useRoute().query.campo, anterior?.campoId, store.datos.campos[0]?.id].find(existe) as string | undefined ?? '')
-const recorrido = ref<Recorrido>('completo')
-const modalidad = ref<Modalidad>(anterior?.modalidad ?? 'stableford')
-const porcentaje = ref(anterior?.porcentaje ?? 100)
-const fecha = ref(hoy())
-const ligas = computed(() => store.datos.ligas.filter(l => l.activa))
-const ligaId = ref(ligas.value.find(l => l.id === anterior?.ligaId)?.id ?? '')
+// ---------- Campo y recorrido ----------
 
+const campoId = ref([route.query.campo, plantilla?.campoId, anterior?.campoId, store.datos.campos[0]?.id].find(existe) as string | undefined ?? '')
 const campo = computed(() => store.datos.campos.find(c => c.id === campoId.value))
-const recorridos = computed<{ valor: Recorrido; texto: string }[]>(() => campo.value?.hoyos.length === 9
-  ? [{ valor: 'completo', texto: '9 hoyos' }, { valor: 'dosVueltas', texto: '18, dos vueltas' }]
-  : [{ valor: 'completo', texto: '18 hoyos' }, { valor: 'primeros9', texto: 'Del 1 al 9' }, { valor: 'segundos9', texto: 'Del 10 al 18' }])
-watch(campoId, () => { recorrido.value = 'completo' })
-const hoyos = computed(() => (campo.value ? hoyosDe(campo.value, recorrido.value) : []))
+const deNueve = computed(() => campo.value?.hoyos.length === 9)
+
+const [desdeInicial, cuantosInicial] = (plantilla?.recorrido ?? '').split(':').map(Number)
+const desde = ref(desdeInicial || 1)
+const cuantos = ref(cuantosInicial || 18)
+const aMedida = ref(false)
+
+const atajos = computed(() => (deNueve.value
+  ? [{ texto: '9 hoyos', desde: 1, cuantos: 9 }, { texto: '18, dos vueltas', desde: 1, cuantos: 18 }]
+  : [{ texto: '18 hoyos', desde: 1, cuantos: 18 }, { texto: 'Ida', desde: 1, cuantos: 9 }, { texto: 'Vuelta', desde: 10, cuantos: 9 }]))
+const atajo = computed(() => (aMedida.value ? undefined : atajos.value.find(a => a.desde === desde.value && a.cuantos === cuantos.value)))
+function ponerRecorrido(d: number, c: number) {
+  aMedida.value = false
+  desde.value = d
+  cuantos.value = c
+}
+// Al cambiar de campo, lo elegido puede no existir en el nuevo
+watch(campo, (c) => {
+  if (!c) return
+  const tope = c.hoyos.length === 9 ? 18 : c.hoyos.length
+  if (cuantos.value > tope || (!atajo.value && !aMedida.value)) ponerRecorrido(1, c.hoyos.length === 9 ? 9 : tope)
+}, { immediate: true })
+
+const LARGOS = computed(() => [6, 9, 12, 18].filter(n => n <= (deNueve.value ? 18 : campo.value?.hoyos.length ?? 18)))
+const salidas = computed(() => (deNueve.value && cuantos.value > 9 ? [1] : campo.value?.hoyos.map(h => h.n) ?? []))
+const hoyos = computed(() => (campo.value ? recorridoDe(campo.value, salidas.value.includes(desde.value) ? desde.value : 1, cuantos.value) : []))
 
 // ---------- Jugadores ----------
 
-interface Ficha { indice: string; barra: string; ajuste: number }
-const fichas = reactive<Record<string, Ficha>>({})
+interface FichaAlta { indice: string; barra: string; aMano: number | null }
+const fichas = reactive<Record<string, FichaAlta>>({})
 const elegidos = ref<string[]>([])
+const editando = ref<string | null>(null)
 const activos = computed(() => store.datos.jugadores.filter(j => j.activo))
 
 function alternar(id: string) {
@@ -47,18 +76,20 @@ function alternar(id: string) {
     elegidos.value = elegidos.value.filter(x => x !== id)
     return
   }
+  if (elegidos.value.length >= MAX_JUGADORES) return
+  const jugador = store.datos.jugadores.find(j => j.id === id)
   fichas[id] ??= {
-    indice: escribirIndice(store.datos.jugadores.find(j => j.id === id)?.indice),
-    barra: anterior?.jugadores.find(j => j.id === id)?.barra ?? '',
-    ajuste: 0,
+    indice: escribirIndice(jugador?.indice),
+    barra: anterior?.jugadores.find(j => j.id === id)?.barra ?? jugador?.perfil?.barra ?? '',
+    aMano: null,
   }
-  elegidos.value.push(id)
+  elegidos.value = [...elegidos.value, id]
 }
 // La primera vez el movil aun esta descargando la lista de jugadores
 watch(activos, () => {
   if (elegidos.value.length) return
-  const propuestos = anterior?.jugadores.map(j => j.id) ?? [miId]
-  activos.value.filter(j => propuestos.includes(j.id)).forEach(j => alternar(j.id))
+  const propuestos = plantilla?.jugadores ?? anterior?.jugadores.map(j => j.id) ?? [miId]
+  propuestos.filter(id => activos.value.some(j => j.id === id)).forEach(id => alternar(id!))
 }, { immediate: true })
 
 const barraDe = (id: string) => {
@@ -72,9 +103,27 @@ const indiceDe = (id: string) => {
 // Sin indice no hay cuenta que hacer: empieza en 0 y se pone a mano
 const calculado = (id: string) => {
   const indice = indiceDe(id)
-  return indice == null ? 0 : golpesDeJuego(indice, barraDe(id), campo.value?.hoyos ?? [], hoyos.value.length, porcentaje.value)
+  return indice == null ? 0 : handicapDeCampo(indice, barraDe(id), campo.value?.hoyos ?? [], hoyos.value.length)
 }
-const recibe = (id: string) => calculado(id) + (fichas[id]?.ajuste ?? 0)
+const altas = computed<Alta[]>(() => elegidos.value.map(id => ({
+  id, indice: indiceDe(id) ?? null, barra: barraDe(id)?.nombre ?? null, hcpCampo: fichas[id]?.aMano ?? calculado(id),
+})))
+const resumenDe = (a: Alta) => [
+  a.indice === null ? 'Sin índice' : `Índice ${escribirIndice(a.indice)}`, a.barra,
+  a.hcpCampo ? `hándicap de campo ${decimal(a.hcpCampo)}` : 'sin golpes de ventaja',
+].filter(Boolean).join(' · ')
+
+function ponerAMano(id: string, texto: string) {
+  const n = leerNumero(texto)
+  fichas[id]!.aMano = n == null || Math.abs(n - calculado(id)) < 0.05 ? null : Math.min(72, Math.max(-20, n))
+}
+function adelantar(id: string) {
+  const i = elegidos.value.indexOf(id)
+  if (i < 1) return
+  const orden = [...elegidos.value]
+  ;[orden[i - 1], orden[i]] = [orden[i]!, orden[i - 1]!]
+  elegidos.value = orden
+}
 
 const invitado = ref('')
 function anadirInvitado() {
@@ -83,118 +132,199 @@ function anadirInvitado() {
   invitado.value = ''
 }
 
-// ---------- Empezar ----------
+// ---------- Juegos y ajustes ----------
+
+const POR_DEFECTO: Juego[] = [{ id: 'j1', formato: 'stableford' }]
+const juegos = ref<Juego[]>(JSON.parse(JSON.stringify(plantilla?.juegos ?? (anterior ? juegosDe(anterior) : POR_DEFECTO))))
+const ajustes = ref<Ajustes>(JSON.parse(JSON.stringify(plantilla?.ajustes ?? anterior?.ajustes ?? {})))
+const conHcp = () => altas.value.map(a => ({ id: a.id, hcp: a.hcpCampo }))
+// Cambia quien juega: los juegos se adaptan (y los equipos se rehacen si hace falta)
+watch(elegidos, (_ahora, antes) => { juegos.value = ajustarJuegos(juegos.value, antes ?? [], conHcp()) }, { immediate: true })
+
+const fecha = ref(hoy())
+const ligas = computed(() => store.datos.ligas.filter(l => l.activa))
+const ligaId = ref(ligas.value.find(l => l.id === anterior?.ligaId)?.id ?? '')
+
+const nueva = computed(() => (campo.value && juegos.value.length ? montarPartida({
+  campo: campo.value, hoyos: hoyos.value, fecha: fecha.value || hoy(), ligaId: ligaId.value || null,
+  altas: altas.value, juegos: juegos.value, ajustes: ajustes.value,
+}) : null))
+// Sin juegos aun, el editor trabaja sobre un Stableford de mentira para saber quien juega
+const borrador = computed(() => (campo.value ? borradorDe(nueva.value ?? montarPartida({
+  campo: campo.value, hoyos: hoyos.value, fecha: fecha.value, ligaId: null, altas: altas.value, juegos: POR_DEFECTO, ajustes: ajustes.value,
+})) : null))
+
+// ---------- Plantilla y empezar ----------
+
+const guardarComo = ref('')
+function guardarPlantilla() {
+  const nombre = guardarComo.value.trim()
+  if (!nombre) return
+  const suya: Plantilla = {
+    id: crypto.randomUUID(), nombre, campoId: campoId.value || null, recorrido: `${desde.value}:${cuantos.value}`,
+    jugadores: elegidos.value, juegos: juegos.value, ajustes: ajustes.value,
+  }
+  const resto = plantillas.value.filter(p => p.nombre.toLowerCase() !== nombre.toLowerCase())
+  store.guardarPerfil({ perfil: { ...golf.identidad?.perfil, plantillas: [suya, ...resto].slice(0, MAX_PLANTILLAS) } })
+}
 
 const error = ref('')
 function empezar() {
   if (!campo.value) return void (error.value = 'Elige un campo.')
   if (!elegidos.value.length) return void (error.value = 'Elige al menos un jugador.')
-  if (elegidos.value.length > MAX_JUGADORES) return void (error.value = `Como mucho ${MAX_JUGADORES} jugadores por partida.`)
   const malo = elegidos.value.find(id => indiceDe(id) === undefined)
   if (malo) return void (error.value = `Revisa el índice de ${store.apodo(malo)}: un número hasta 54, o con + delante si es mejor que 0.`)
+  const fallo = comprobarJuegos(juegos.value, elegidos.value)
+  if (fallo || !nueva.value) return void (error.value = fallo ?? 'Elige al menos un juego.')
 
-  const id = store.crearPartida({
-    campoId: campo.value.id,
-    campo: campo.value.nombre,
-    fecha: fecha.value || hoy(),
-    hoyos: hoyos.value,
-    modalidad: modalidad.value,
-    porcentaje: porcentaje.value,
-    ligaId: ligaId.value || null,
-    jugadores: elegidos.value.map(j => ({
-      id: j, indice: indiceDe(j)!, barra: barraDe(j)?.nombre ?? null, hcp: Math.min(72, Math.max(-20, recibe(j))),
-    })),
-  })
+  guardarPlantilla()
+  const id = store.crearPartida(nueva.value)
   void router.replace({ name: 'golf-partida', params: { id } })
 }
 </script>
 
 <template>
-  <h1 class="g-titulo">Nueva partida</h1>
+  <header class="g-cabecera">
+    <RouterLink :to="{ name: 'golf-inicio' }" class="g-icono atras" aria-label="Volver al inicio"><IconoLinea nombre="atras" /></RouterLink>
+    <h1 class="g-titulo">Nueva partida</h1>
+  </header>
+  <p v-if="plantilla" class="g-ayuda">Con la plantilla «{{ plantilla.nombre }}».</p>
+  <p v-else-if="anterior" class="g-ayuda">Sale como la última vez. Cambia solo lo que haga falta.</p>
 
   <form @submit.prevent="empezar">
-    <template v-if="store.datos.campos.length">
-      <label class="g-dato">
-        Campo
-        <select v-model="campoId" class="g-control">
-          <option v-for="c in store.datos.campos" :key="c.id" :value="c.id">{{ c.nombre }}</option>
-        </select>
-      </label>
-      <RouterLink :to="{ name: 'golf-campo' }" class="g-enlace enlace-campo">Añadir otro campo</RouterLink>
-      <div v-if="campo" class="g-opciones" role="group" aria-label="Recorrido">
-        <button v-for="r in recorridos" :key="r.valor" type="button" :aria-pressed="recorrido === r.valor" @click="recorrido = r.valor">{{ r.texto }}</button>
-      </div>
-    </template>
-    <div v-else class="g-tarjeta primero">
+    <h2 class="g-rotulo">Dónde</h2>
+    <div v-if="store.datos.campos.length" class="g-tarjeta">
+      <select v-model="campoId" class="g-control campo" aria-label="Campo">
+        <option v-for="c in store.datos.campos" :key="c.id" :value="c.id">{{ c.nombre }}</option>
+      </select>
+      <template v-if="campo">
+        <div class="g-opciones justas" role="group" aria-label="Recorrido">
+          <button v-for="a in atajos" :key="a.texto" type="button" :aria-pressed="atajo === a" @click="ponerRecorrido(a.desde, a.cuantos)">{{ a.texto }}</button>
+          <button type="button" :aria-pressed="!atajo" @click="aMedida = true">A medida</button>
+        </div>
+        <div v-if="!atajo" class="medida">
+          <div role="group" aria-label="Cuántos hoyos">
+            <span>Hoyos</span>
+            <div class="g-opciones">
+              <button v-for="n in LARGOS" :key="n" type="button" :aria-pressed="cuantos === n" @click="cuantos = n">{{ n }}</button>
+            </div>
+          </div>
+          <label v-if="salidas.length > 1">
+            Se sale por el
+            <select v-model.number="desde" class="g-control">
+              <option v-for="n in salidas" :key="n" :value="n">Hoyo {{ n }}</option>
+            </select>
+          </label>
+        </div>
+        <p class="g-ayuda recorrido">{{ hoyos.length }} hoyos: del {{ hoyos[0]?.n }} al {{ hoyos.at(-1)?.n }}.</p>
+      </template>
+      <RouterLink :to="{ name: 'golf-campo' }" class="g-enlace">Añadir otro campo</RouterLink>
+    </div>
+    <div v-else class="g-tarjeta">
       <p>Primero hace falta un campo. Se copia una vez de la tarjeta y queda para todos.</p>
-      <RouterLink :to="{ name: 'golf-campo' }" class="g-boton">Añadir campo</RouterLink>
+      <RouterLink :to="{ name: 'golf-campo' }" class="g-boton primero">Añadir campo</RouterLink>
     </div>
 
-    <h2 class="g-subtitulo">Quién juega</h2>
-    <ul class="g-lista">
-      <li v-for="j in activos" :key="j.id">
-        <label class="g-fila jugador">
-          <strong>{{ j.apodo }}</strong>
-          <input type="checkbox" :checked="elegidos.includes(j.id)" @change="alternar(j.id)" />
-        </label>
-        <div v-if="elegidos.includes(j.id) && fichas[j.id]" class="ficha">
-          <label>Índice<input v-model="fichas[j.id]!.indice" class="g-control" inputmode="decimal" placeholder="Sin índice" autocomplete="off" /></label>
+    <h2 class="g-rotulo">Quién juega <span>{{ elegidos.length }}</span></h2>
+    <div class="grupo" role="group" aria-label="Jugadores">
+      <button v-for="j in activos" :key="j.id" type="button" class="g-chip" :aria-pressed="elegidos.includes(j.id)" @click="alternar(j.id)">
+        <FichaJugador :ids="j.id" :lado="28" /> {{ j.apodo }}
+      </button>
+    </div>
+    <div class="invitado">
+      <input v-model="invitado" class="g-control" maxlength="30" placeholder="Viene alguien más: su nombre" autocomplete="off" aria-label="Nombre del invitado" @keydown.enter.prevent="anadirInvitado" />
+      <button type="button" class="g-boton claro bajo" @click="anadirInvitado">Añadir</button>
+    </div>
+    <ol v-if="altas.length" class="g-tarjeta altas">
+      <li v-for="(a, i) in altas" :key="a.id">
+        <button type="button" class="alta" :aria-expanded="editando === a.id" @click="editando = editando === a.id ? null : a.id">
+          <FichaJugador :ids="a.id" />
+          <span class="g-crece"><strong>{{ store.apodo(a.id) }}</strong><small>{{ resumenDe(a) }}</small></span>
+          <IconoLinea :nombre="editando === a.id ? 'abajo' : 'lapiz'" :lado="20" />
+        </button>
+        <div v-if="editando === a.id && fichas[a.id]" class="detalle">
+          <label>Índice<input v-model="fichas[a.id]!.indice" class="g-control" inputmode="decimal" placeholder="Sin índice" autocomplete="off" /></label>
           <label v-if="campo?.barras.length">
-            Barra
-            <select class="g-control" :value="barraDe(j.id)?.nombre" @change="fichas[j.id]!.barra = ($event.target as HTMLSelectElement).value">
+            Barras
+            <select class="g-control" :value="barraDe(a.id)?.nombre" @change="fichas[a.id]!.barra = ($event.target as HTMLSelectElement).value">
               <option v-for="b in campo.barras" :key="b.nombre">{{ b.nombre }}</option>
             </select>
           </label>
-          <div class="recibe">
-            <span>Golpes que recibe</span>
-            <ContadorGolpes
-              :nombre="`golpes que recibe ${j.apodo}`" :min="-20" :max="72"
-              :model-value="recibe(j.id)" @update:model-value="fichas[j.id]!.ajuste = $event! - calculado(j.id)"
-            />
-          </div>
+          <label>
+            Hándicap de campo
+            <input class="g-control" inputmode="decimal" autocomplete="off" :value="decimal(a.hcpCampo)" @change="ponerAMano(a.id, ($event.target as HTMLInputElement).value)" />
+          </label>
+          <p class="g-ayuda">
+            {{ fichas[a.id]!.aMano === null ? 'Calculado con el índice y las barras.' : 'Puesto a mano.' }}
+            <button v-if="fichas[a.id]!.aMano !== null" type="button" class="g-enlace" @click="fichas[a.id]!.aMano = null">Volver al cálculo</button>
+            <button v-if="i > 0" type="button" class="g-enlace" @click="adelantar(a.id)">Que salga antes</button>
+          </p>
         </div>
       </li>
-    </ul>
-    <div class="invitado">
-      <label class="g-dato">
-        Viene alguien más
-        <input v-model="invitado" class="g-control" maxlength="30" placeholder="Apodo del invitado" autocomplete="off" @keydown.enter.prevent="anadirInvitado" />
-      </label>
-      <button type="button" class="g-boton claro" @click="anadirInvitado">Añadir</button>
-    </div>
+    </ol>
 
-    <h2 class="g-subtitulo">Cómo se juega</h2>
-    <div class="g-opciones" role="group" aria-label="Modalidad">
-      <button type="button" :aria-pressed="modalidad === 'stableford'" @click="modalidad = 'stableford'">Stableford</button>
-      <button type="button" :aria-pressed="modalidad === 'medal'" @click="modalidad = 'medal'">Medal</button>
-    </div>
-    <div class="g-opciones" role="group" aria-label="Porcentaje de handicap">
-      <button v-for="p in [100, 95]" :key="p" type="button" :aria-pressed="porcentaje === p" @click="porcentaje = p">Handicap al {{ p }} %</button>
-    </div>
-    <label v-if="ligas.length" class="g-dato">
-      Cuenta para la liga
-      <select v-model="ligaId" class="g-control">
-        <option value="">Ninguna</option>
-        <option v-for="l in ligas" :key="l.id" :value="l.id">{{ l.nombre }}</option>
-      </select>
-    </label>
-    <label class="g-dato">Fecha<input v-model="fecha" class="g-control" type="date" /></label>
+    <template v-if="borrador">
+      <h2 class="g-rotulo">A qué jugamos</h2>
+      <EditorJuegos v-model="juegos" :partida="borrador" />
+
+      <details class="mas">
+        <summary><IconoLinea nombre="ajustes" :lado="20" /> Más opciones</summary>
+        <label v-if="ligas.length" class="g-dato">
+          Cuenta para la liga
+          <select v-model="ligaId" class="g-control">
+            <option value="">Ninguna</option>
+            <option v-for="l in ligas" :key="l.id" :value="l.id">{{ l.nombre }}</option>
+          </select>
+        </label>
+        <label class="g-dato">Fecha<input v-model="fecha" class="g-control" type="date" /></label>
+        <EditorAjustes v-model="ajustes" :hoyos="hoyos" />
+        <label class="g-dato">
+          Guardar como plantilla
+          <input v-model="guardarComo" class="g-control" maxlength="30" placeholder="Por ejemplo: Los sábados" autocomplete="off" />
+        </label>
+        <p class="g-ayuda">Con un nombre, esta combinación queda en tu inicio para la próxima vez.</p>
+      </details>
+    </template>
 
     <p v-if="error" class="g-error" role="alert">{{ error }}</p>
-    <button class="g-boton ancho empezar" :disabled="!campo">Empezar</button>
+    <div class="empezar">
+      <button class="g-boton fuerte ancho" :disabled="!campo"><IconoLinea nombre="bandera" /> Empezar</button>
+    </div>
   </form>
 </template>
 
 <style scoped>
-.enlace-campo { display: inline-flex; align-items: center; }
-.primero { margin-top: 18px; }
-.primero .g-boton { margin-top: 14px; }
-.jugador { cursor: pointer; }
-.jugador input { width: 28px; height: 28px; accent-color: var(--g-bosque); }
-.ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 16px; font-size: 15px; }
-.ficha .g-control { font-size: 17px; }
-.recibe { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
-.invitado { display: flex; align-items: flex-end; gap: 10px; }
-.invitado label { flex: 1; }
-.empezar { margin-top: 26px; }
+.g-cabecera { justify-content: flex-start; margin-left: -10px; }
+.g-rotulo span { color: var(--g-bosque); }
+.g-tarjeta { padding: 14px; }
+.campo { margin: 0 0 8px; font-size: 19px; font-weight: 600; }
+.medida { display: grid; gap: 10px; margin-top: 12px; }
+.medida span, .medida label { font-weight: 600; }
+.recorrido { margin: 8px 0 0; }
+.justas button { flex: 1 1 auto; padding: 0 8px; white-space: nowrap; }
+.primero { margin-top: 14px; }
+
+.grupo { display: flex; flex-wrap: wrap; gap: 8px; }
+.grupo .g-chip { min-height: 44px; padding: 0 14px 0 6px; border: 1.5px solid var(--g-borde); background: #fff; color: var(--g-tinta); font-size: 17px; cursor: pointer; }
+.grupo .g-chip[aria-pressed='true'] { border-color: var(--g-bosque); background: var(--g-bosque); color: #fff; }
+.invitado { display: flex; gap: 8px; margin-top: 10px; }
+.invitado .g-control { margin: 0; }
+.invitado .g-boton { min-height: 50px; }
+
+.altas { margin-top: 12px; padding: 4px 14px; list-style: none; }
+.altas li + li { border-top: 1px solid var(--g-linea); }
+.alta { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.alta strong { display: block; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
+.alta small { display: block; color: var(--g-tinta-suave); font-size: 15px; }
+.alta > svg { flex: none; color: var(--g-tinta-suave); }
+.detalle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 0 0 14px; font-size: 15px; font-weight: 600; }
+.detalle .g-control { font-size: 17px; }
+.detalle p { grid-column: 1 / -1; font-weight: 400; }
+.detalle .g-enlace { min-height: 36px; margin-left: 10px; }
+
+.mas { margin-top: 18px; padding: 0 14px 14px; border: 1px solid var(--g-linea); border-radius: var(--g-radio); background: var(--g-tarjeta); }
+.mas summary { display: flex; align-items: center; gap: 8px; min-height: 54px; font-weight: 600; cursor: pointer; }
+.mas:not([open]) { padding-bottom: 0; }
+
+.empezar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 2; margin-top: 22px; }
 </style>

@@ -1,126 +1,98 @@
 <script setup lang="ts">
-/**
- * JugadoresView.vue — El grupo. Todos ven los apodos; el admin ademas ve
- * los correos, anade gente, corrige y da de baja.
- */
-import { onMounted, ref } from 'vue'
+/** JugadoresView.vue — La peña: quien es quien y como vas contra cada uno. */
+import { computed } from 'vue'
 import { useGolfStore } from '../stores/golfStore'
-import { cambiarActivo, guardarJugador, listarJugadores, type Jugador } from '../services/golfService'
+import { usePartidasStore } from '../stores/partidasStore'
+import { caraACara } from '../logica/estadisticas'
+import { calcularJuego, cuentaParaNumeros, juegoPrincipal } from '../logica/motor/catalogo'
+import { escribirIndice } from '../logica/texto'
+import FichaJugador from '../components/FichaJugador.vue'
+import IconoLinea from '../components/IconoLinea.vue'
 
 const golf = useGolfStore()
+const store = usePartidasStore()
+const miId = computed(() => golf.identidad?.id ?? '')
 
-const jugadores = ref<Jugador[]>([])
-const cargando = ref(true)
-const error = ref('')
+const jugadas = computed(() => store.partidas.filter(cuentaParaNumeros))
+const principales = computed(() => jugadas.value.map(p => calcularJuego(p, juegoPrincipal(p), store.apodo)))
 
-// Formulario del admin: null = cerrado; sin id = jugador nuevo
-const ficha = ref<{ id?: string; apodo: string; email: string } | null>(null)
-const guardando = ref(false)
-const errorFicha = ref('')
-
-async function cargar() {
-  const res = await listarJugadores(golf.esAdmin)
-  jugadores.value = res.jugadores
-  error.value = res.error ?? ''
-  cargando.value = false
-}
-onMounted(cargar)
-
-function abrirFicha(j?: Jugador) {
-  errorFicha.value = ''
-  ficha.value = { id: j?.id, apodo: j?.apodo ?? '', email: j?.email ?? '' }
-}
-
-async function guardar() {
-  if (!ficha.value) return
-  guardando.value = true
-  errorFicha.value = (await guardarJugador(ficha.value)) ?? ''
-  guardando.value = false
-  if (errorFicha.value) return
-  ficha.value = null
-  await cargar()
-}
-
-async function alternarActivo(j: Jugador) {
-  const fallo = await cambiarActivo(j.id, !j.activo)
-  await cargar()
-  if (fallo) error.value = fallo
-}
-
-function detalle(j: Jugador) {
-  if (!j.activo) return 'De baja'
-  if (j.rol === 'admin') return 'Lleva la lista'
-  if (golf.esAdmin) return j.email ?? 'Invitado, sin acceso a la app'
-  return ''
-}
+const fichas = computed(() => store.datos.jugadores.filter(j => j.activo).map((j) => {
+  const partidas = jugadas.value.filter(p => p.jugadores.some(x => x.id === j.id)).length
+  const duelo = caraACara(miId.value, j.id, principales.value)
+  return {
+    ...j, partidas, duelo,
+    yo: j.id === miId.value,
+    // Cuanto del carril es tuyo, para la barra del cara a cara
+    mio: duelo.gano + duelo.pierdo ? duelo.gano / (duelo.gano + duelo.pierdo) : 0.5,
+  }
+}).sort((a, b) => Number(b.yo) - Number(a.yo) || b.partidas - a.partidas || a.apodo.localeCompare(b.apodo, 'es')))
+const socios = computed(() => fichas.value.filter(j => !j.invitado))
+const invitados = computed(() => fichas.value.filter(j => j.invitado))
 </script>
 
 <template>
-  <header class="cabecera">
-    <h1 class="g-titulo">Jugadores</h1>
-    <button v-if="golf.esAdmin && !ficha" class="g-boton" @click="abrirFicha()">Añadir</button>
+  <header class="g-cabecera">
+    <h1 class="g-titulo">La peña</h1>
+    <RouterLink v-if="golf.esAdmin" :to="{ name: 'golf-admin' }" class="g-boton claro bajo"><IconoLinea nombre="escudo" :lado="18" /> Lista</RouterLink>
   </header>
+  <p class="g-ayuda">{{ socios.length }} {{ socios.length === 1 ? 'jugador' : 'jugadores' }}<template v-if="invitados.length"> y {{ invitados.length }} {{ invitados.length === 1 ? 'invitado' : 'invitados' }}</template>.</p>
 
-  <form v-if="ficha" class="ficha" @submit.prevent="guardar">
-    <label for="apodo">Apodo</label>
-    <input id="apodo" v-model="ficha.apodo" required maxlength="30" autocomplete="off" />
-
-    <label for="email">Correo de Google</label>
-    <input id="email" v-model="ficha.email" type="email" autocomplete="off" aria-describedby="ayuda-email" />
-    <p id="ayuda-email" class="ayuda">Solo quien tenga aquí su correo puede entrar. Déjalo vacío para un invitado al que le apuntáis vosotros.</p>
-
-    <p v-if="errorFicha" class="error" role="alert">{{ errorFicha }}</p>
-    <div class="botones">
-      <button class="g-boton" :disabled="guardando">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>
-      <button type="button" class="g-enlace" @click="ficha = null">Cancelar</button>
-    </div>
-  </form>
-
-  <p v-if="error" class="error" role="alert">
-    {{ error }} <button class="g-enlace" @click="cargar">Reintentar</button>
-  </p>
-  <p v-else-if="cargando" class="ayuda">Cargando…</p>
-
-  <ul v-if="jugadores.length" class="lista">
-    <li v-for="j in jugadores" :key="j.id" :class="{ baja: !j.activo }">
-      <div class="quien">
-        <strong>{{ j.apodo }}</strong>
-        <span v-if="detalle(j)">{{ detalle(j) }}</span>
-      </div>
-      <template v-if="golf.esAdmin && j.id !== golf.identidad?.id">
-        <button class="g-enlace" :aria-label="`Editar a ${j.apodo}`" @click="abrirFicha(j)">Editar</button>
-        <button class="g-enlace" :aria-label="`${j.activo ? 'Dar de baja' : 'Dar de alta'} a ${j.apodo}`" @click="alternarActivo(j)">
-          {{ j.activo ? 'Baja' : 'Alta' }}
-        </button>
-      </template>
+  <ul class="socios">
+    <li v-for="j in socios" :key="j.id">
+      <RouterLink :to="{ name: 'golf-numeros', query: { jugador: j.id } }" class="g-tarjeta">
+        <span class="cabeza">
+          <FichaJugador :ids="j.id" :lado="48" />
+          <span class="nombre">
+            <strong>{{ j.apodo }} <small v-if="j.yo" class="g-chip">Tú</small></strong>
+            <small v-if="j.perfil?.lema">«{{ j.perfil.lema }}»</small>
+          </span>
+          <span class="indice"><b>{{ j.indice === null ? '–' : escribirIndice(j.indice) }}</b><small>índice</small></span>
+        </span>
+        <span v-if="!j.yo && j.duelo.juntos" class="duelo" :aria-label="`Tú ${j.duelo.gano}, ${j.apodo} ${j.duelo.pierdo}, en ${j.duelo.juntos} partidas juntos`">
+          <b>Tú {{ j.duelo.gano }}</b>
+          <span class="carril"><i :style="{ width: `${j.mio * 100}%` }" /></span>
+          <b>{{ j.duelo.pierdo }} {{ j.apodo }}</b>
+        </span>
+        <span class="pie">
+          {{ j.partidas === 1 ? '1 partida' : `${j.partidas} partidas` }}<template v-if="!j.yo && j.duelo.juntos"> · {{ j.duelo.juntos }} contigo</template>
+          <span>Sus números <IconoLinea nombre="adelante" :lado="16" /></span>
+        </span>
+      </RouterLink>
     </li>
   </ul>
+
+  <template v-if="invitados.length">
+    <h2 class="g-rotulo">Invitados</h2>
+    <ul class="g-tarjeta invitados">
+      <li v-for="j in invitados" :key="j.id"><FichaJugador :ids="j.id" :lado="32" /> <span>{{ j.apodo }}</span> <small>{{ j.partidas === 1 ? '1 partida' : `${j.partidas} partidas` }}</small></li>
+    </ul>
+    <p class="g-ayuda nota">No tienen cuenta: les apuntáis vosotros.</p>
+  </template>
 </template>
 
 <style scoped>
-.cabecera { display: flex; justify-content: space-between; align-items: center; min-height: 52px; }
+.socios { display: grid; gap: 10px; margin-top: 14px; list-style: none; }
+.socios a { display: block; padding: 14px 16px; color: inherit; text-decoration: none; }
+.socios a:active { background: var(--g-rocio); }
+.cabeza { display: flex; align-items: center; gap: 12px; }
+.nombre { flex: 1; min-width: 0; }
+.nombre strong { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 600; overflow-wrap: anywhere; }
+.nombre > small { display: block; color: var(--g-tinta-suave); font-size: 15px; font-style: italic; }
+.indice { flex: none; text-align: right; }
+.indice b { display: block; font-family: var(--g-titular); font-size: 30px; line-height: 1; }
+.indice small { color: var(--g-tinta-suave); font-size: 13px; }
 
-.ficha { margin-top: 20px; padding: 20px; border: 1px solid var(--g-linea); border-radius: 14px; background: var(--g-tarjeta); }
-.ficha label { display: block; margin-bottom: 4px; font-weight: 600; }
-.ficha input {
-  width: 100%;
-  min-height: 50px;
-  margin-bottom: 14px;
-  padding: 0 14px;
-  border: 1.5px solid #8ba193;
-  border-radius: 10px;
-  background: #fff;
-  user-select: text;
-}
-.ayuda { color: var(--g-tinta-suave); font-size: 15px; }
-.ficha .ayuda { margin-top: -6px; }
-.botones { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
-.error { margin-top: 14px; color: var(--g-error); }
+.duelo { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 15px; }
+.duelo b { flex: none; font-weight: 600; }
+.carril { flex: 1; height: 8px; border-radius: 4px; background: var(--g-bandera); overflow: hidden; }
+.carril i { display: block; height: 100%; border-right: 2px solid var(--g-tarjeta); background: var(--g-bosque); }
+.pie { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--g-tinta-suave); font-size: 14px; }
+.pie span { display: inline-flex; align-items: center; color: var(--g-bosque); font-weight: 600; }
 
-.lista { margin-top: 20px; list-style: none; border-top: 1px solid var(--g-linea); }
-.lista li { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 8px 0; border-bottom: 1px solid var(--g-linea); }
-.quien { flex: 1; min-width: 0; }
-.quien strong { display: block; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
-.quien span { display: block; color: var(--g-tinta-suave); font-size: 15px; overflow-wrap: anywhere; }
-.baja strong { color: var(--g-tinta-suave); text-decoration: line-through; }
+.invitados { padding: 4px 16px; list-style: none; }
+.invitados li { display: flex; align-items: center; gap: 10px; min-height: 50px; }
+.invitados li + li { border-top: 1px solid var(--g-linea); }
+.invitados span { flex: 1; font-weight: 600; }
+.invitados small { color: var(--g-tinta-suave); }
+.nota { margin-top: 8px; }
 </style>

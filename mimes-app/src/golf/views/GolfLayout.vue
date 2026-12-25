@@ -1,21 +1,34 @@
 <script setup lang="ts">
 /** GolfLayout.vue — Marco de la app privada: aviso de conexion y navegacion. */
 import { onMounted, onUnmounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
 import { explicarFallo } from '../services/golfService'
 import { guardarDestino } from '../utils/destino'
+import IconoLinea, { type NombreIcono } from '../components/IconoLinea.vue'
 import '../golf.css'
 
 const router = useRouter()
+const route = useRoute()
+
+const SECCIONES: { ruta: string; texto: string; icono: NombreIcono }[] = [
+  { ruta: 'golf-inicio', texto: 'Inicio', icono: 'bandera' },
+  { ruta: 'golf-ligas', texto: 'Ligas', icono: 'copa' },
+  { ruta: 'golf-numeros', texto: 'Números', icono: 'barras' },
+  { ruta: 'golf-jugadores', texto: 'Peña', icono: 'grupo' },
+  { ruta: 'golf-yo', texto: 'Yo', icono: 'persona' },
+]
+const AVISOS: Record<string, string> = { GF007: 'Ese apodo ya lo usa otro jugador: se queda el que tenías.' }
 const golf = useGolfStore()
 const userStore = useUserStore()
 const partidas = usePartidasStore()
 
 // Se ha cerrado la sesion o han dado de baja al jugador mientras miraba
 watch(() => golf.identidad, id => { if (!id) router.replace({ name: 'portada' }) })
+// La primera vez, a completar el perfil
+watch(() => golf.esNuevo, (nuevo) => { if (nuevo && route.name === 'golf-inicio') router.replace({ name: 'golf-yo' }) }, { immediate: true })
 
 function reintentar() {
   void golf.comprobar()
@@ -61,13 +74,17 @@ function volverAEntrar() {
       <button @click="volverAEntrar">Volver a entrar</button>
     </p>
 
-    <main class="contenido"><RouterView /></main>
+    <p v-if="partidas.avisoSuelto" class="franja" role="alert">
+      {{ AVISOS[partidas.avisoSuelto] ?? `Un cambio no se ha podido guardar (código ${partidas.avisoSuelto}).` }}
+      <button @click="partidas.avisoSuelto = null">Vale</button>
+    </p>
 
-    <nav class="barra" aria-label="MimesGolf">
-      <RouterLink :to="{ name: 'golf-inicio' }" exact-active-class="activo">Inicio</RouterLink>
-      <RouterLink :to="{ name: 'golf-ligas' }" exact-active-class="activo">Ligas</RouterLink>
-      <RouterLink :to="{ name: 'golf-numeros' }" exact-active-class="activo">Números</RouterLink>
-      <RouterLink :to="{ name: 'golf-jugadores' }" exact-active-class="activo">Jugadores</RouterLink>
+    <main class="contenido" :class="{ entera: route.meta.sinBarra }"><RouterView /></main>
+
+    <nav v-if="!route.meta.sinBarra" class="barra" aria-label="MimesGolf">
+      <RouterLink v-for="s in SECCIONES" :key="s.ruta" :to="{ name: s.ruta }" exact-active-class="activo">
+        <IconoLinea :nombre="s.icono" /> {{ s.texto }}
+      </RouterLink>
     </nav>
   </div>
 </template>
@@ -78,8 +95,9 @@ function volverAEntrar() {
 .contenido {
   max-width: 640px;
   margin: 0 auto;
-  padding: calc(28px + env(safe-area-inset-top)) 20px calc(100px + env(safe-area-inset-bottom));
+  padding: calc(22px + env(safe-area-inset-top)) 20px calc(104px + env(safe-area-inset-bottom));
 }
+.contenido.entera { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 
 .franja {
   display: flex;
@@ -95,19 +113,27 @@ function volverAEntrar() {
 .barra {
   position: fixed;
   inset: auto 0 0;
+  z-index: 3;
   display: flex;
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--g-bosque);
+  justify-content: center;
+  padding: 0 6px env(safe-area-inset-bottom);
+  background: var(--g-bosque-hondo);
+  box-shadow: 0 -6px 18px rgb(8 48 31 / 22%);
 }
 .barra a {
   flex: 1;
-  display: grid;
-  place-items: center;
-  min-height: 60px;
-  border-top: 4px solid transparent;
-  color: #d5e6db;
-  font-size: 16px;
+  max-width: 128px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 64px;
+  border-top: 3px solid transparent;
+  color: #a9c8b6;
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: 0.02em;
   text-decoration: none;
 }
 .barra a.activo { border-top-color: var(--g-bandera); color: #fff; }

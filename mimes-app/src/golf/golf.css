@@ -6,16 +6,29 @@
 
 body.es-golf {
   --g-bosque: #0d4a33;
+  --g-bosque-hondo: #08301f;
   --g-calle: #2f8a4e;
   --g-green: #9bd67f;
+  --g-rocio: #e3efe0;
   --g-tinta: #10261c;
   --g-tinta-suave: #4c6157;
   --g-papel: #f2f6ef;
   --g-tarjeta: #ffffff;
   --g-linea: #cfdacb;
+  --g-borde: #8ba193;
   --g-bandera: #ff5a36;
+  --g-bandera-tinta: #2b0d04;
+  --g-arena: #ecd9a0;
+  --g-aviso: #ffd23f;
   --g-error: #b3261e;
+  /* Resultados respecto al par, como en una tarjeta de verdad */
+  --g-eagle: #a87400;
+  --g-birdie: #c8371a;
+  --g-bogey: #2c5f8a;
+  --g-doble: #1d3557;
   --g-titular: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --g-sombra: 0 1px 0 rgb(16 38 28 / 4%), 0 10px 24px -14px rgb(16 38 28 / 28%);
+  --g-radio: 18px;
 
   background: var(--g-papel);
   color: var(--g-tinta);
@@ -25,28 +38,75 @@ body.es-golf {
 }
 
 /* :where() para que cualquier clase pueda cambiarlo */
-:where(.es-golf) :where(button, input, select) { font: inherit; color: inherit; }
+:where(.es-golf) :where(button, input, select, textarea) { font: inherit; color: inherit; }
+:where(.es-golf) :where(button) { touch-action: manipulation; }
 .es-golf :focus-visible { outline: 3px solid var(--g-bandera); outline-offset: 2px; }
+
+/* ---------- Texto ---------- */
+
+.g-titulo {
+  font-family: var(--g-titular);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  text-wrap: balance;
+}
+.g-titulo + .g-ayuda { margin-top: 6px; }
+.g-subtitulo { margin: 32px 0 10px; font-size: 20px; font-weight: 600; }
+.g-ayuda { color: var(--g-tinta-suave); font-size: 15px; }
+.g-error { margin-top: 14px; color: var(--g-error); }
+
+/* Rotulo de seccion: pequeno, en mayusculas, con la marca de la bandera */
+.g-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 30px 0 10px;
+  color: var(--g-tinta-suave);
+  font-family: var(--g-titular);
+  font-size: 17px;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.g-rotulo::before { content: ''; width: 14px; height: 4px; border-radius: 2px; background: var(--g-bandera); }
+.g-rotulo > :last-child:not(:first-child) { margin-left: auto; }
+
+.g-cifra { font-family: var(--g-titular); font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* ---------- Botones ---------- */
 
 .g-boton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 52px;
+  min-height: 54px;
   padding: 0 22px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--g-bosque);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 6px 14px -8px rgb(8 48 31 / 70%);
   color: #fff;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition: transform 0.08s ease-out;
 }
-.g-boton:active { background: #093524; }
-.g-boton:disabled { opacity: 0.6; cursor: default; }
+.g-boton:active { background: var(--g-bosque-hondo); transform: translateY(1px); }
+.g-boton:disabled { opacity: 0.55; box-shadow: none; cursor: default; }
+.g-boton.claro { border: 1.5px solid var(--g-bosque); background: transparent; box-shadow: none; color: var(--g-bosque); }
+.g-boton.claro:active { background: var(--g-rocio); }
+/* La accion del momento: solo una por pantalla */
+.g-boton.fuerte { background: var(--g-bandera); color: var(--g-bandera-tinta); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 8px 18px -8px rgb(255 90 54 / 80%); }
+.g-boton.fuerte:active { background: #f04a26; }
+.g-boton.ancho { width: 100%; }
+.g-boton.bajo { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 16px; }
 
 .g-enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 44px;
   padding: 0 4px;
   border: 0;
@@ -58,28 +118,67 @@ body.es-golf {
   cursor: pointer;
 }
 
-.g-titulo + .g-ayuda { margin-top: 6px; }
-
-.g-titulo {
-  font-family: var(--g-titular);
-  font-weight: 700;
-  font-size: 40px;
-  line-height: 1;
-  text-wrap: balance;
+/* Boton redondo de un icono */
+.g-icono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--g-bosque);
+  cursor: pointer;
 }
+.g-icono:active { background: var(--g-rocio); }
 
-.g-boton.claro { border: 1.5px solid var(--g-bosque); background: transparent; color: var(--g-bosque); }
-.g-boton.claro:active { background: #e0ebe0; }
-.g-boton.ancho { width: 100%; }
+/* ---------- Cajas ---------- */
 
 .g-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; }
-.g-subtitulo { margin: 32px 0 10px; font-size: 20px; font-weight: 600; }
-.g-ayuda { color: var(--g-tinta-suave); font-size: 15px; }
-.g-error { margin-top: 14px; color: var(--g-error); }
 
-.g-tarjeta { padding: 18px; border: 1px solid var(--g-linea); border-radius: 14px; background: var(--g-tarjeta); }
+.g-tarjeta {
+  padding: 18px;
+  border: 1px solid var(--g-linea);
+  border-radius: var(--g-radio);
+  background: var(--g-tarjeta);
+  box-shadow: var(--g-sombra);
+}
 
-/* Formularios: etiqueta encima del control */
+/* Panel oscuro: marcadores y lo que esta pasando ahora */
+.g-panel {
+  padding: 18px;
+  border-radius: var(--g-radio);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(155 214 127 / 16%) 0, transparent 60%),
+    linear-gradient(160deg, var(--g-bosque) 0%, var(--g-bosque-hondo) 100%);
+  box-shadow: var(--g-sombra);
+  color: #fff;
+}
+.g-panel .g-ayuda { color: #c5dccd; }
+.g-panel .g-rotulo { margin-top: 0; color: var(--g-green); }
+
+/* Etiqueta corta */
+.g-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--g-rocio);
+  color: var(--g-bosque);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.g-chip.oscuro { background: rgb(255 255 255 / 14%); color: #fff; }
+.g-chip.aviso { background: var(--g-aviso); color: var(--g-tinta); }
+.g-chip.bandera { background: var(--g-bandera); color: var(--g-bandera-tinta); }
+
+/* ---------- Formularios: etiqueta encima del control ---------- */
+
 .g-dato { display: block; margin-top: 18px; font-weight: 600; }
 .g-control {
   display: block;
@@ -87,28 +186,65 @@ body.es-golf {
   min-height: 50px;
   margin-top: 4px;
   padding: 0 14px;
-  border: 1.5px solid #8ba193;
-  border-radius: 10px;
+  border: 1.5px solid var(--g-borde);
+  border-radius: 12px;
   background-color: #fff;
   color: inherit;
   font: inherit;
   font-weight: 400;
   user-select: text;
 }
+textarea.g-control { padding: 12px 14px; min-height: 96px; resize: vertical; }
 
 /* Elegir una opcion entre pocas */
 .g-opciones { display: flex; gap: 6px; margin-top: 6px; border: 0; padding: 0; }
+.g-opciones.envuelve { flex-wrap: wrap; }
 .g-opciones button {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 48px;
-  padding: 0 6px;
-  border: 1.5px solid #8ba193;
-  border-radius: 10px;
+  padding: 0 10px;
+  border: 1.5px solid var(--g-borde);
+  border-radius: 12px;
   background: #fff;
   line-height: 1.15;
   cursor: pointer;
 }
+.g-opciones.envuelve button { flex: 0 1 auto; }
 .g-opciones button[aria-pressed='true'] { border-color: var(--g-bosque); background: var(--g-bosque); color: #fff; font-weight: 600; }
+
+/* Pestanas de una pantalla: una pista con la elegida en relieve */
+.g-pestanas {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #dfe8db;
+}
+.g-pestanas button {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--g-tinta-suave);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* En un movil estrecho solo lleva icono la elegida: caben cuatro sin cortar ninguna */
+@media (max-width: 440px) { .g-pestanas button:not([aria-pressed='true']) svg { display: none; } }
+.g-pestanas button[aria-pressed='true'] { background: #fff; box-shadow: 0 1px 3px rgb(16 38 28 / 22%); color: var(--g-bosque); }
+
+/* ---------- Listas ---------- */
 
 .g-lista { list-style: none; border-top: 1px solid var(--g-linea); }
 .g-lista > li { border-bottom: 1px solid var(--g-linea); }
@@ -121,8 +257,36 @@ body.es-golf {
   color: inherit;
   text-decoration: none;
 }
-.g-fila > :first-child:not(.g-puesto), .g-crece { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.g-fila > :first-child:not(.g-puesto, .fichas), .g-crece { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .g-fila strong { font-size: 19px; font-weight: 600; }
 .g-fila small { display: block; color: var(--g-tinta-suave); font-size: 15px; }
-.g-cifra { font-family: var(--g-titular); font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
-.g-puesto { width: 28px; font-family: var(--g-titular); font-size: 26px; text-align: center; }
+.g-puesto { flex: none; width: 28px; font-family: var(--g-titular); font-size: 26px; text-align: center; }
+
+/* Lista dentro de una tarjeta: sin lineas arriba ni abajo */
+.g-tarjeta > .g-lista, .g-panel > .g-lista { border-top: 0; }
+.g-tarjeta > .g-lista > li:last-child, .g-panel > .g-lista > li:last-child { border-bottom: 0; }
+.g-panel > .g-lista > li { border-color: rgb(255 255 255 / 16%); }
+.g-panel .g-fila small { color: #c5dccd; }
+
+/* ---------- Resultado de un hoyo, con la notacion de las tarjetas ---------- */
+
+.g-golpe {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid transparent;
+  font-family: var(--g-titular);
+  font-size: 22px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.g-golpe.eagle { border-color: var(--g-eagle); border-radius: 50%; outline: 2px solid var(--g-eagle); outline-offset: 2px; color: var(--g-eagle); }
+.g-golpe.birdie { border-color: var(--g-birdie); border-radius: 50%; color: var(--g-birdie); }
+.g-golpe.bogey { border-color: var(--g-bogey); color: var(--g-bogey); }
+.g-golpe.doble { border-color: var(--g-doble); outline: 2px solid var(--g-doble); outline-offset: 2px; color: var(--g-doble); }
+.g-golpe.raya { color: var(--g-tinta-suave); }
+
+@media (prefers-reduced-motion: reduce) {
+  .es-golf *, .es-golf *::before, .es-golf *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

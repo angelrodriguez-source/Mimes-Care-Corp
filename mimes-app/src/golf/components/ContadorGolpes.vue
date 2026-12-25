@@ -6,20 +6,21 @@ const props = withDefaults(defineProps<{
   min?: number
   max?: number
   grande?: boolean
+  /** Vacio se ve `inicial` en gris y los botones ya cuentan desde ahi */
+  propuesto?: boolean
 }>(), { inicial: 0, min: 0, max: 20 })
 const valor = defineModel<number | null>({ required: true })
 
 function sumar(paso: number) {
-  valor.value = valor.value === null
-    ? props.inicial
-    : Math.min(props.max, Math.max(props.min, valor.value + paso))
+  const desde = valor.value ?? (props.propuesto ? props.inicial : null)
+  valor.value = desde === null ? props.inicial : Math.min(props.max, Math.max(props.min, desde + paso))
 }
 </script>
 
 <template>
   <div class="contador" :class="{ grande }" role="group" :aria-label="nombre">
     <button type="button" :aria-label="`Uno menos: ${nombre}`" @click="sumar(-1)">−</button>
-    <output :class="{ vacio: valor === null }" @click="valor === null && sumar(0)">{{ valor ?? '–' }}</output>
+    <output :class="{ vacio: valor === null }" @click="valor === null && sumar(0)">{{ valor ?? (propuesto ? inicial : '–') }}</output>
     <button type="button" :aria-label="`Uno más: ${nombre}`" @click="sumar(1)">+</button>
   </div>
 </template>
