@@ -28,7 +28,8 @@ administracion de la lista de correos.
 - [ ] La cabecera de la partida (`juegos`, `ajustes`) no lleva version: si dos moviles la
   cambian a la vez, vale el ultimo
 - [ ] La ubicacion de un campo se puede cambiar pero no borrar
-- [ ] Ligas y Numeros siguen con el diseno anterior y solo miran Stableford
+- [ ] Las ligas solo suman puntos Stableford (aunque la partida tenga otro juego principal)
+- [ ] El nivel de detalle «completo» del perfil aun no ensena salida y penalidad en la fila: hay que abrir el detalle
 
 ## Pendiente en Mimes (visto el 2026-12-25)
 

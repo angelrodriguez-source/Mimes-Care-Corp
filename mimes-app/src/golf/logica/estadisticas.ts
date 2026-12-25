@@ -105,3 +105,17 @@ export function caraACara(yo: string, otro: string, principales: ResultadoJuego[
   return cuenta
 }
 
+export interface Actuacion { partidaId: string; fecha: string; campo: string; puesto: number; de: number; marcador: string }
+
+/**
+ * Como le fue al jugador en el juego principal de cada partida, en el mismo
+ * orden en que llegan `partidas` y `principales` (que van a la par).
+ */
+export function actuacionesDe(jugadorId: string, partidas: Partida[], principales: ResultadoJuego[]): Actuacion[] {
+  return partidas.flatMap((p, i) => {
+    const r = principales[i]
+    const fila = r?.filas.find(f => f.miembros.includes(jugadorId))
+    return r && fila?.puesto ? [{ partidaId: p.id, fecha: p.fecha, campo: p.campo, puesto: fila.puesto, de: r.filas.length, marcador: fila.marcador }] : []
+  })
+}
+

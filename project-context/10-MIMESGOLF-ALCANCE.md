@@ -69,9 +69,11 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 - 🔨 Reparto entre amigos (quien debe que a quien, minimo de pagos)
 
 ### Handicap
-- 🔨 Porcentajes WHS por formato, visibles y editables
+- ✅ Porcentajes WHS por formato, visibles y editables
 - ✖ Oficial RFEG (sin acuerdo ni acceso; se mete a mano)
-- 🔨 Amistoso: 8 mejores de las ultimas 20 · ⏭ de grupo
+- ✅ Amistoso (`logica/handicap.ts`): mejores de las ultimas 20 vueltas de 18 hoyos, con
+  doble bogey neto y la tabla del sistema mundial; se ve en «Numeros» y se puede usar
+  como indice · ⏭ de grupo
 
 ### Torneos y ligas
 - ✅ Liga de temporada (suma de puntos, N mejores)
@@ -108,5 +110,5 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 |-------|-----------|--------|
 | R1 | Motor de reglas (34 formatos), migracion v20 | ✅ publicado |
 | R2 | Rediseño, pantalla de juego, nueva partida | ✅ publicado |
-| R3 | Admin, perfiles, peña, reparto, concursos, final a ciegas | ✅ publicado; falta handicap amistoso y niveles de estadisticas |
+| R3 | Admin, perfiles, peña, reparto, concursos, final a ciegas, handicap amistoso, racha y palmares | ✅ publicado |
 | R4+ | Revisar → corregir → publicar; despues los ⏭ por valor | |
