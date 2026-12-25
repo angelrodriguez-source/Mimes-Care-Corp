@@ -81,7 +81,8 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 - ✅ Catalogo de campos con su ubicacion (OpenStreetMap, ES/PT/AD): al empezar una partida
   propone el campo donde estais y «Nuevo campo» lo busca por nombre o cercania. Solo trae
   nombre, sitio y numero de hoyos: pares y handicaps se siguen copiando de la tarjeta
-- ⏭ Distancia al green con greens marcados por el grupo (sin datos de pago)
+- ✅ Distancia al centro del green: los greens los marca el grupo la primera vez que pasa
+  (`DistanciaGreen.vue`) y quedan para todos. Sin mapas ni datos de pago
 - ✖ Mapas, obstaculos, caddie con desnivel y viento (necesitan datos de campos de pago)
 
 ### Estadisticas

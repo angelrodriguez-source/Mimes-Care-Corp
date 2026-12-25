@@ -1,10 +1,8 @@
 /**
- * catalogoCampos.ts — El catalogo publico de campos de golf y la ubicacion del
- * movil. El catalogo es un archivo que se publica junto a la web (sale de
- * OpenStreetMap, ver scripts/campos-golf.sh); la ubicacion no sale del movil.
+ * catalogoCampos.ts — El catalogo publico de campos de golf: un archivo que se
+ * publica junto a la web (sale de OpenStreetMap, ver scripts/campos-golf.sh).
  */
 import type { CampoCatalogo } from '../logica/cercania'
-import type { Punto } from '../logica/tipos'
 
 const DIRECCION = `${import.meta.env.BASE_URL}datos/campos.json`
 const CLAVE = 'mimesgolf-catalogo'
@@ -46,25 +44,4 @@ export function cargarCatalogo(): Promise<CampoCatalogo[]> {
     return campos
   })()
   return pedido
-}
-
-/** Si el movil ya dio permiso de ubicacion a esta web: se puede mirar sin molestar */
-export async function ubicacionPermitida(): Promise<boolean> {
-  try {
-    return (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'
-  } catch {
-    return false
-  }
-}
-
-/** Donde esta el movil, o null si no se puede o no se quiere. La primera vez pregunta el navegador */
-export function pedirUbicacion(limiteMs = 12_000): Promise<Punto | null> {
-  return new Promise((resolver) => {
-    if (!('geolocation' in navigator)) return resolver(null)
-    navigator.geolocation.getCurrentPosition(
-      p => resolver([p.coords.latitude, p.coords.longitude]),
-      () => resolver(null),
-      { enableHighAccuracy: true, timeout: limiteMs, maximumAge: 60_000 },
-    )
-  })
 }

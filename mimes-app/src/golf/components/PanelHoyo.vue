@@ -16,6 +16,7 @@ import { lista, type ResultadoJuego } from '../logica/motor/nucleo'
 import { CONCURSOS } from '../logica/motor/reparto'
 import { claveGolpe, limpiarExtra, SIN_APUNTAR, type Apunte, type Extra, type Golpe, type Partida, type Salida } from '../logica/tipos'
 import ContadorGolpes from './ContadorGolpes.vue'
+import DistanciaGreen from './DistanciaGreen.vue'
 import FichaJugador from './FichaJugador.vue'
 import HojaInferior from './HojaInferior.vue'
 import IconoLinea from './IconoLinea.vue'
@@ -260,6 +261,8 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
     <button v-if="hayPasos && !resumen.length" class="g-icono" aria-label="Deshacer el último cambio" @click="deshacer"><IconoLinea nombre="deshacer" /></button>
   </header>
 
+  <DistanciaGreen v-if="partida.estado === 'en_juego'" :campo-id="partida.campoId" :hoyo="hoyo.n" />
+
   <section v-if="titulares.length" class="g-panel juego" :aria-label="completo(hoyo.n) ? 'Qué ha pasado' : 'Qué me juego'">
     <h3 class="g-rotulo">{{ completo(hoyo.n) ? 'Qué ha pasado' : 'Qué me juego' }}</h3>
     <p v-for="t in titulares" :key="t.id"><strong>{{ t.nombre }}</strong> {{ t.texto }}</p>
@@ -454,6 +457,8 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
   margin-top: 14px;
 }
 .pasar .claro { padding: 0; background: var(--g-papel); }
+/* En el primer hoyo no hay a donde volver: el hueco se queda, sin boton a medio ver */
+.pasar .claro:disabled { visibility: hidden; }
 .nota { margin-top: 8px; text-align: center; }
 
 .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 10px; }
