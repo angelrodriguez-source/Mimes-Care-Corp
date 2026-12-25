@@ -179,6 +179,28 @@ export interface Partida {
 export const claveGolpe = (jugador: string, hoyo: number) => `${jugador}:${hoyo}`
 export const SIN_APUNTAR: Apunte = { golpes: null, raya: false, putts: null, salida: null, penalidad: null, bunker: false, extra: null }
 
+const DE_GOLPES = ['golpes', 'raya', 'putts', 'salida', 'penalidad', 'bunker'] as const
+const sinGolpes = (a: Apunte) => DE_GOLPES.every(k => !a[k])
+
+/**
+ * Dos moviles han tocado el mismo hoyo a la vez. Si uno solo puso lo extra
+ * (el lobo, un premio) y el otro los golpes, o los golpes coinciden, se
+ * juntan sin preguntar a nadie. null = no cuadran: hay que preguntar.
+ */
+export function fundir(mio: Apunte, suyo: Apunte): Apunte | null {
+  const mismos = DE_GOLPES.every(k => mio[k] === suyo[k])
+  if (!mismos && !sinGolpes(mio) && !sinGolpes(suyo)) return null
+  const a = mio.extra ?? {}
+  const b = suyo.extra ?? {}
+  // Lo que solo admite una respuesta no se puede juntar si cada uno dio la suya
+  if ((['lobo', 'salidaDe'] as const).some(k => a[k] && b[k] && a[k] !== b[k])) return null
+  const { golpes, raya, putts, salida, penalidad, bunker } = sinGolpes(mio) ? suyo : mio
+  return {
+    golpes, raya, putts, salida, penalidad, bunker,
+    extra: limpiarExtra({ ...b, ...a, premios: [...new Set([...(b.premios ?? []), ...(a.premios ?? [])])] }),
+  }
+}
+
 /** Extra sin claves vacias y siempre en el mismo orden, para poder compararlo */
 export function limpiarExtra(extra: Extra | null | undefined): Extra | null {
   const claves = Object.keys(extra ?? {}).sort() as (keyof Extra)[]

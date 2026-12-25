@@ -1,5 +1,7 @@
 /** texto.ts — Formatos que se repiten en las pantallas. */
-import { clasificar } from './puntuacion'
+import { formatoDe, juegosDe } from './motor/catalogo'
+import type { ResultadoJuego } from './motor/nucleo'
+import type { Cuentas } from './motor/reparto'
 import type { Partida } from './tipos'
 
 /** Hoy en hora local (toISOString daria el dia en UTC) */
@@ -14,6 +16,24 @@ export const fechaCorta = (fecha: string) =>
 
 export const decimal = (n: number, cifras = 1) =>
   n.toLocaleString('es-ES', { minimumFractionDigits: cifras, maximumFractionDigits: cifras })
+
+/** Colores de ficha: todos aguantan letras blancas */
+export const COLORES = ['#0d4a33', '#b4451f', '#2c5f8a', '#7a4a9e', '#96690f', '#1f7a6d', '#9c2f5a', '#4a5d23', '#3d4a8f', '#5c5247']
+
+/** El color que eligio el jugador o, si no, uno fijo que sale de su id */
+export function colorDe(id: string, elegido?: string): string {
+  if (elegido && COLORES.includes(elegido)) return elegido
+  let suma = 0
+  for (const letra of id) suma = (suma * 31 + letra.charCodeAt(0)) >>> 0
+  return COLORES[suma % COLORES.length]!
+}
+
+/** "Ana" -> "AN", "Luis Miguel" -> "LM" */
+export function inicialesDe(apodo: string): string {
+  const palabras = apodo.trim().split(/\s+/).filter(Boolean)
+  const letras = palabras.length > 1 ? palabras[0]![0]! + palabras[1]![0]! : (palabras[0] ?? '?').slice(0, 2)
+  return letras.toUpperCase()
+}
 
 /** "+3", "Par", "−2" */
 export const conSigno = (n: number) => (n === 0 ? 'Par' : n > 0 ? `+${n}` : `−${-n}`)
@@ -33,13 +53,23 @@ export function leerIndice(texto: string): number | null | undefined {
 export const escribirIndice = (indice: number | null | undefined) =>
   indice == null ? '' : `${indice < 0 ? '+' : ''}${String(Math.abs(indice)).replace('.', ',')}`
 
-export function resumenParaCompartir(partida: Partida, apodo: (id: string) => string): string {
-  const medal = partida.modalidad === 'medal'
-  const lineas = clasificar(partida).map(r => {
-    const resultado = medal
-      ? r.puesto === null ? 'sin resultado' : `${conSigno(r.sobreParNeto)} neto (${r.golpes} golpes)`
-      : `${r.puntos} puntos`
-    return `${r.puesto === null ? '–' : `${r.puesto}.`} ${apodo(r.id)}: ${resultado}`
+/** "8 €", "3 cañas", "1,5 puntos" */
+export function conUnidad(n: number, unidad = 'puntos'): string {
+  const cifra = Math.abs(n).toLocaleString('es-ES', { maximumFractionDigits: 2 })
+  return `${n < 0 ? '−' : ''}${cifra} ${unidad}`
+}
+
+/** El resultado de todos los juegos y las cuentas, en texto para mandarlo */
+export function resumenParaCompartir(
+  partida: Partida, resultados: Map<string, ResultadoJuego>, cuentas: Cuentas, apodo: (id: string) => string,
+): string {
+  const nombres = (ids: string[]) => ids.map(apodo).join(' y ')
+  const juegos = juegosDe(partida).flatMap((juego) => {
+    const r = resultados.get(juego.id)
+    if (!r?.filas.length) return []
+    const filas = r.filas.map(f => `${f.puesto === null ? '–' : `${f.puesto}.`} ${nombres(f.miembros)}: ${f.marcador}`)
+    return ['', `${formatoDe(juego.formato).nombre} · ${r.estado}`, ...filas]
   })
-  return [`⛳ ${partida.campo}, ${fechaCorta(partida.fecha)}`, ...lineas].join('\n')
+  const pagos = cuentas.pagos.map(p => `${apodo(p.de)} paga ${conUnidad(p.cuanto, partida.ajustes?.unidad)} a ${apodo(p.a)}`)
+  return [`⛳ ${partida.campo}, ${fechaCorta(partida.fecha)}`, ...juegos, ...(pagos.length ? ['', 'Cuentas', ...pagos] : [])].join('\n')
 }

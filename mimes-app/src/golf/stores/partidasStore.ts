@@ -14,7 +14,7 @@ import { defineStore } from 'pinia'
 import * as servicio from '../services/golfService'
 import type { CambiosPartida, CambiosPerfil, Fallo, HoyoSubido, Novedades } from '../services/golfService'
 import {
-  claveGolpe, limpiarExtra, SIN_APUNTAR,
+  claveGolpe, fundir, limpiarExtra, SIN_APUNTAR,
   type Apunte, type Campo, type Golpe, type JugadorBasico, type Liga, type Partida, type Punto,
 } from '../logica/tipos'
 import { useGolfStore } from './golfStore'
@@ -31,6 +31,15 @@ type Operacion = { grupo: string } & (
   | { tipo: 'perfil'; cambios: CambiosPerfil }
 )
 
+/** Un cambio de golpes hecho en este movil, para poder deshacerlo */
+export interface Paso {
+  partida: string
+  hoyo: number
+  cuando: number
+  /** Lo que habia antes, por clave `jugador:hoyo` */
+  antes: Record<string, Apunte>
+}
+
 interface Datos {
   desde: string | null
   jugadores: JugadorBasico[]
@@ -40,9 +49,20 @@ interface Datos {
   cola: Operacion[]
   /** Grupos cuya subida ha rechazado el servidor, con el codigo */
   rechazos: Record<string, string>
+  /** Ultimos cambios de golpes, del mas antiguo al mas nuevo */
+  pasos: Paso[]
+  /** Forma de lo guardado: si cambia, se vuelve a descargar todo */
+  esquema: number
 }
 
-const vacio = (): Datos => ({ desde: null, jugadores: [], campos: [], ligas: [], partidas: {}, cola: [], rechazos: {} })
+// 2: cada hoyo guarda tambien su `extra`
+const ESQUEMA = 2
+const vacio = (): Datos => ({
+  desde: null, jugadores: [], campos: [], ligas: [], partidas: {}, cola: [], rechazos: {}, pasos: [], esquema: ESQUEMA,
+})
+const MAX_PASOS = 60
+// Varios toques seguidos en el mismo hoyo de un jugador son un solo paso
+const MISMO_PASO_MS = 6000
 const claveDatos = (userId: string) => `mimesgolf-datos-${userId}`
 const CLAVE_DISPOSITIVO = 'mimesgolf-dispositivo'
 const ESPERA_MS = 1200
@@ -62,15 +82,26 @@ function dispositivo(): string {
 
 function leer(userId: string): Datos {
   try {
-    return { ...vacio(), ...JSON.parse(localStorage.getItem(claveDatos(userId)) ?? '{}') }
+    const guardado = JSON.parse(localStorage.getItem(claveDatos(userId)) ?? '{}') as Partial<Datos>
+    // Lo que guardo una version anterior de la app no trae todo: se descarga entero otra vez
+    return { ...vacio(), ...guardado, esquema: ESQUEMA, desde: guardado.esquema === ESQUEMA ? guardado.desde ?? null : null }
   } catch {
     return vacio()
   }
 }
 
+/**
+ * `extra` sin definir = este movil no lo sabe (lo guardo una version
+ * anterior de la app): se conserva asi para no borrar el del servidor.
+ */
 function apunteDe(g: Apunte): Apunte {
   const { golpes, raya, putts, salida, penalidad, bunker, extra } = g
-  return { golpes, raya, putts, salida, penalidad, bunker, extra: limpiarExtra(extra) }
+  return { golpes, raya, putts, salida, penalidad, bunker, extra: extra === undefined ? undefined : limpiarExtra(extra) }
+}
+/** Los greens de un campo con uno marcado (o borrado, sin punto) */
+function conGreen(greens: Campo['greens'], hoyo: number, punto: Punto | null): NonNullable<Campo['greens']> {
+  const { [hoyo]: _anterior, ...resto } = greens ?? {}
+  return punto ? { ...resto, [hoyo]: punto } : resto
 }
 const iguales = (a: Apunte, b: Apunte) => JSON.stringify(apunteDe(a)) === JSON.stringify(apunteDe(b))
 const marcaNueva = (g: Golpe) => Math.max(Date.now(), (g.marca ?? 0) + 1)
@@ -80,6 +111,8 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   const golf = useGolfStore()
   const datos = ref<Datos>(vacio())
   const sincronizando = ref(false)
+  /** Codigo del ultimo ajuste suelto (perfil, green) que el servidor no admitio */
+  const avisoSuelto = ref<string | null>(null)
   const fallo = ref<Fallo | null>(null)
   /** El movil no deja guardar (sin espacio, navegacion privada) */
   const sinEspacio = ref(false)
@@ -153,10 +186,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   function marcarGreen(campoId: string, hoyo: number, punto: Punto | null) {
     const campo = datos.value.campos.find(c => c.id === campoId)
     if (!campo) return
-    const greens = { ...campo.greens }
-    if (punto) greens[hoyo] = punto
-    else delete greens[hoyo]
-    campo.greens = greens
+    campo.greens = conGreen(campo.greens, hoyo, punto)
     encolar({ grupo: campoId, tipo: 'green', hoyo, punto })
   }
 
@@ -197,7 +227,10 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   function editarPartida(id: string, cambios: CambiosPartida) {
     const p = datos.value.partidas[id]
     if (!p) return
-    if (cambios.estado === 'borrada') delete datos.value.partidas[id]
+    if (cambios.estado === 'borrada') {
+      delete datos.value.partidas[id]
+      datos.value.pasos = datos.value.pasos.filter(paso => paso.partida !== id)
+    }
     else if (cambios.estado) p.estado = cambios.estado
     if (cambios.ligaId !== undefined) p.ligaId = cambios.ligaId
     if (cambios.juegos) p.juegos = copia(cambios.juegos)
@@ -212,9 +245,8 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     encolar({ grupo: id, tipo: 'cambios', cambios: copia(cambios) })
   }
 
-  function apuntar(partidaId: string, jugador: string, hoyo: number, cambios: Partial<Apunte>) {
-    const p = datos.value.partidas[partidaId]
-    if (!p || p.estado !== 'en_juego') return
+  /** Cambia el apunte de un jugador en un hoyo y devuelve lo que habia */
+  function escribir(p: Partida, jugador: string, hoyo: number, cambios: Partial<Apunte>): Apunte {
     const clave = claveGolpe(jugador, hoyo)
     const antes: Golpe = p.golpes[clave] ?? { ...SIN_APUNTAR, version: 0 }
     const ahora: Golpe = { ...antes, ...cambios, marca: marcaNueva(antes), sucio: true }
@@ -224,7 +256,45 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
       delete ahora.conflicto
     }
     p.golpes[clave] = ahora
+    return apunteDe(antes)
+  }
+
+  function recordar(partida: string, hoyo: number, antes: Record<string, Apunte>) {
+    const pasos = datos.value.pasos
+    const ultimo = pasos.at(-1)
+    const claves = Object.keys(antes)
+    const sigue = ultimo && ultimo.partida === partida && Date.now() - ultimo.cuando < MISMO_PASO_MS
+      && claves.length === 1 && Object.keys(ultimo.antes).join() === claves[0]
+    if (sigue) ultimo.cuando = Date.now()
+    else pasos.push({ partida, hoyo, cuando: Date.now(), antes })
+    if (pasos.length > MAX_PASOS) pasos.splice(0, pasos.length - MAX_PASOS)
+  }
+
+  /** Apunta un hoyo para uno o varios jugadores a la vez: es un solo paso */
+  function apuntarHoyo(partidaId: string, hoyo: number, porJugador: Record<string, Partial<Apunte>>) {
+    const p = datos.value.partidas[partidaId]
+    const jugadores = Object.keys(porJugador)
+    if (!p || p.estado !== 'en_juego' || !jugadores.length) return
+    const antes: Record<string, Apunte> = {}
+    for (const jugador of jugadores) antes[claveGolpe(jugador, hoyo)] = escribir(p, jugador, hoyo, porJugador[jugador]!)
+    recordar(partidaId, hoyo, antes)
     pedirGolpes(partidaId)
+  }
+
+  const apuntar = (partidaId: string, jugador: string, hoyo: number, cambios: Partial<Apunte>) =>
+    apuntarHoyo(partidaId, hoyo, { [jugador]: cambios })
+
+  const pasosDe = (partidaId: string) => datos.value.pasos.filter(paso => paso.partida === partidaId)
+
+  /** Deshace el ultimo cambio de golpes hecho aqui en esa partida. Devuelve el hoyo */
+  function deshacer(partidaId: string): number | null {
+    const p = datos.value.partidas[partidaId]
+    const i = datos.value.pasos.map(paso => paso.partida).lastIndexOf(partidaId)
+    if (!p || p.estado !== 'en_juego' || i < 0) return null
+    const [paso] = datos.value.pasos.splice(i, 1)
+    for (const [clave, antes] of Object.entries(paso!.antes)) escribir(p, clave.split(':')[0]!, paso!.hoyo, antes)
+    pedirGolpes(partidaId)
+    return paso!.hoyo
   }
 
   function pedirGolpes(partidaId: string) {
@@ -253,7 +323,11 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
       .filter(([, g]) => g.sucio && !g.conflicto)
       .map(([clave, g]) => {
         const [jugador, hoyo] = clave.split(':')
-        return { jugador: jugador!, hoyo: Number(hoyo), version: g.version, marca: g.marca ?? 0, ...apunteDe(g), extra: limpiarExtra(g.extra) ?? {} }
+        const { extra, ...apunte } = apunteDe(g)
+        return {
+          jugador: jugador!, hoyo: Number(hoyo), version: g.version, marca: g.marca ?? 0, ...apunte,
+          ...(extra === undefined ? {} : { extra: extra ?? {} }),
+        }
       })
   }
 
@@ -271,7 +345,11 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
         const enviado = lote.find(x => claveGolpe(x.jugador, x.hoyo) === clave)
         if (!g || !enviado) continue
         if (r.conflicto) {
-          g.conflicto = { ...r.conflicto, version: r.version }
+          // Si lo de los dos moviles se puede juntar, se junta y sube en el lote siguiente
+          const junto = fundir(apunteDe(g), apunteDe(r.conflicto))
+          if (junto) Object.assign(g, junto, { version: r.version, marca: marcaNueva(g) })
+          else g.conflicto = { ...r.conflicto, version: r.version }
+          if (junto && iguales(junto, r.conflicto)) delete g.sucio
           continue
         }
         g.version = r.version
@@ -312,7 +390,11 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
       const f = await subir(op)
       if (userId !== usuario) return null // ha cambiado la cuenta a mitad
       if (f?.tipo === 'conexion') return f
-      if (f) {
+      if (f && (op.tipo === 'green' || op.tipo === 'perfil')) {
+        // Ajustes sueltos: si el servidor no los quiere, se dejan ir y vale lo que el tenga
+        datos.value.cola.splice(datos.value.cola.indexOf(op), 1)
+        avisoSuelto.value = f.codigo
+      } else if (f) {
         datos.value.rechazos[op.grupo] = f.codigo
       } else {
         // Por contenido: otra pestana puede haber recargado la cola entera
@@ -335,6 +417,16 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     d.jugadores = conLoPendiente(n.jugadores, d.jugadores, 'invitado')
     d.campos = conLoPendiente(n.campos, d.campos, 'campo')
     d.ligas = conLoPendiente(n.ligas, d.ligas, 'liga')
+    // Greens y perfil suben como cambios sueltos: lo que sigue en cola se vuelve a poner encima
+    for (const op of d.cola) {
+      if (op.tipo === 'green') {
+        const campo = d.campos.find(c => c.id === op.grupo)
+        if (campo) campo.greens = conGreen(campo.greens, op.hoyo, op.punto)
+      } else if (op.tipo === 'perfil') {
+        const yo = d.jugadores.find(j => j.id === golf.identidad?.id)
+        if (yo) Object.assign(yo, copia(op.cambios))
+      }
+    }
 
     // Descarga completa: lo que el servidor no trae y no esta por subir, sobra
     if (completa) {
@@ -418,6 +510,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     delete datos.value.rechazos[grupo]
     delete datos.value.partidas[grupo]
     datos.value.cola = datos.value.cola.filter(op => op.grupo !== grupo)
+    datos.value.pasos = datos.value.pasos.filter(paso => paso.partida !== grupo)
     datos.value.desde = null
     guardar()
     void sincronizar()
@@ -430,8 +523,9 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   }
 
   return {
-    datos, partidas, enJuego, pendientes, dudasDe, sincronizando, fallo, sinEspacio,
-    apodo, guardarCampo, marcarGreen, guardarPerfil, guardarLiga, crearInvitado, crearPartida, editarPartida, apuntar, resolver,
+    datos, partidas, enJuego, pendientes, dudasDe, sincronizando, fallo, sinEspacio, avisoSuelto,
+    apodo, guardarCampo, marcarGreen, guardarPerfil, guardarLiga, crearInvitado, crearPartida, editarPartida,
+    apuntar, apuntarHoyo, pasosDe, deshacer, resolver,
     sincronizar, reintentar, descartar, exportar,
   }
 })

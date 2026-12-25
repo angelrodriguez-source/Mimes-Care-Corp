@@ -1,4 +1,6 @@
 /** estadisticas.ts — Numeros de un jugador sobre sus partidas cerradas. Puro. */
+import { cuentaParaNumeros } from './motor/catalogo'
+import type { ResultadoJuego } from './motor/nucleo'
 import { resultadoDe } from './puntuacion'
 import { claveGolpe, type Partida } from './tipos'
 
@@ -22,7 +24,7 @@ export interface Estadisticas {
 }
 
 export function estadisticasDe(jugadorId: string, partidas: Partida[]): Estadisticas {
-  const suyas = partidas.filter(p => p.estado === 'cerrada' && p.jugadores.some(j => j.id === jugadorId))
+  const suyas = partidas.filter(p => cuentaParaNumeros(p) && p.jugadores.some(j => j.id === jugadorId))
   const reparto = TIPOS.map(tipo => ({ tipo, cuantos: 0 }))
   const porPar = new Map<number, number[]>()
   const putts: number[] = []
@@ -83,3 +85,23 @@ export function estadisticasDe(jugadorId: string, partidas: Partida[]): Estadist
 
 const media = (valores: number[]) =>
   valores.length ? valores.reduce((a, b) => a + b, 0) / valores.length : null
+
+export interface CaraACara { juntos: number; gano: number; pierdo: number }
+
+/**
+ * Tu y el: de las partidas en que jugasteis los dos, cuantas acabo cada uno
+ * por delante en el juego principal. Si ibais en el mismo bando, no cuenta.
+ */
+export function caraACara(yo: string, otro: string, principales: ResultadoJuego[]): CaraACara {
+  const cuenta = { juntos: 0, gano: 0, pierdo: 0 }
+  for (const r of principales) {
+    const mio = r.filas.find(f => f.miembros.includes(yo))
+    const suyo = r.filas.find(f => f.miembros.includes(otro))
+    if (!mio || !suyo || mio === suyo || mio.puesto === null || suyo.puesto === null) continue
+    cuenta.juntos++
+    if (mio.puesto < suyo.puesto) cuenta.gano++
+    else if (mio.puesto > suyo.puesto) cuenta.pierdo++
+  }
+  return cuenta
+}
+

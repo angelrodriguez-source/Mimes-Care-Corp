@@ -16,23 +16,37 @@ export function hoyosDe(campo: Campo, recorrido: Recorrido): Hoyo[] {
 export const sumaPar = (hoyos: Hoyo[]) => hoyos.reduce((total, h) => total + h.par, 0)
 
 /**
- * Golpes que recibe un jugador:
- *   indice x slope/113 + (valor de campo - par), por el porcentaje
- * A 9 hoyos cuenta la mitad del indice. Sin slope o sin valor de campo se
+ * Handicap de campo para los hoyos que se juegan, sin redondear:
+ *   indice x slope/113 + (valor de campo - par)
+ * A menos hoyos, la parte proporcional. Sin slope o sin valor de campo se
  * ignora esa parte.
  */
-export function golpesDeJuego(
-  indice: number, barra: Barra | undefined, campo: Hoyo[], hoyosJugados: number, porcentaje: number,
-): number {
+export function handicapDeCampo(indice: number, barra: Barra | undefined, campo: Hoyo[], hoyosJugados: number): number {
   let ajuste = 0
   if (barra?.valor) {
     // En campos de 9 hay tarjetas que dan el valor para las dos vueltas
     const valor = campo.length === 9 && barra.valor > 50 ? barra.valor / 2 : barra.valor
     ajuste = (valor - sumaPar(campo)) * (hoyosJugados / campo.length)
   }
-  const handicap = indice * (hoyosJugados / 18) * ((barra?.slope || 113) / 113) + ajuste
+  return indice * (hoyosJugados / 18) * ((barra?.slope || 113) / 113) + ajuste
+}
+
+/** Golpes que recibe un jugador: su handicap de campo por el porcentaje, redondeado */
+export function golpesDeJuego(
+  indice: number, barra: Barra | undefined, campo: Hoyo[], hoyosJugados: number, porcentaje: number,
+): number {
   // toFixed quita el error de coma flotante: 18.45 * 100 / 100 no es 18.45
-  return Math.round(Number((handicap * porcentaje / 100).toFixed(6))) || 0
+  return Math.round(Number((handicapDeCampo(indice, barra, campo, hoyosJugados) * porcentaje / 100).toFixed(6))) || 0
+}
+
+/**
+ * Recorrido a medida: `cuantos` hoyos empezando por el `desde`, dando la
+ * vuelta al llegar al ultimo. En un campo de 9, mas de 9 son dos vueltas.
+ */
+export function recorridoDe(campo: Campo, desde: number, cuantos: number): Hoyo[] {
+  const base = campo.hoyos.length === 9 && cuantos > 9 ? hoyosDe(campo, 'dosVueltas') : campo.hoyos
+  const inicio = Math.max(0, base.findIndex(h => h.n === desde))
+  return Array.from({ length: Math.min(cuantos, base.length) }, (_, i) => base[(inicio + i) % base.length]!)
 }
 
 /** Puesto de cada hoyo por dificultad entre los que se juegan (1 = mas dificil) */

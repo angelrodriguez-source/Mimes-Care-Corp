@@ -4,10 +4,10 @@ import { reactive } from 'vue'
 
 const s = vi.hoisted(() => ({
   descargar: vi.fn(), subirCampo: vi.fn(), subirLiga: vi.fn(), subirInvitado: vi.fn(),
-  subirPartida: vi.fn(), subirCambios: vi.fn(), subirGolpes: vi.fn(),
+  subirPartida: vi.fn(), subirCambios: vi.fn(), subirGolpes: vi.fn(), subirGreen: vi.fn(), subirPerfil: vi.fn(),
 }))
 vi.mock('../services/golfService', () => s)
-const golf = reactive({ identidad: null as { userId: string; id: string } | null })
+const golf = reactive({ identidad: null as { userId: string; id: string } | null, ponerPerfil: () => {} })
 vi.mock('../stores/golfStore', () => ({ useGolfStore: () => golf }))
 
 import { usePartidasStore } from '../stores/partidasStore'
@@ -237,5 +237,121 @@ describe('varios moviles', () => {
     s.descargar.mockResolvedValue({ datos: { ...NADA, partidas: [comoServidor(store, id, { estado: 'borrada' })] }, fallo: null })
     await store.sincronizar()
     expect(store.partidas).toEqual([])
+  })
+})
+
+describe('lo extra de cada hoyo', () => {
+  const SOLO_LOBO = { golpes: null, raya: false, putts: null, salida: null, penalidad: null, bunker: false, extra: { lobo: 'solo' }, por: 'Luis' }
+
+  it('lo que guardo la version anterior de la app se descarga entero otra vez', async () => {
+    const { store, id } = conPartida()
+    s.descargar.mockResolvedValue({ datos: { ...NADA, partidas: [comoServidor(store, id)] }, fallo: null })
+    await store.sincronizar()
+    const guardado = JSON.parse(disco.get('mimesgolf-datos-u1')!)
+    expect(guardado.desde).not.toBeNull()
+    delete guardado.esquema
+    disco.set('mimesgolf-datos-u1', JSON.stringify(guardado))
+    await abrir().sincronizar()
+    expect(s.descargar).toHaveBeenLastCalledWith(null)
+  })
+
+  it('un hoyo del que este movil no conoce lo extra sube sin tocarlo', async () => {
+    const { store, id } = conPartida()
+    s.descargar.mockResolvedValue({ datos: { ...NADA, partidas: [comoServidor(store, id)] }, fallo: null })
+    await store.sincronizar()
+    // Asi lo dejo guardado la app anterior: sin `extra`
+    const guardado = JSON.parse(disco.get('mimesgolf-datos-u1')!)
+    guardado.partidas[id].golpes['j1:1'] = { golpes: 5, raya: false, putts: null, salida: null, penalidad: null, bunker: false, version: 2 }
+    disco.set('mimesgolf-datos-u1', JSON.stringify(guardado))
+    const otra = abrir()
+    otra.apuntar(id, 'j1', 1, { golpes: 6 })
+    otra.apuntar(id, 'j1', 2, { golpes: 4 })
+    s.descargar.mockResolvedValue(SIN_RED)
+    await otra.sincronizar()
+    const lote = s.subirGolpes.mock.lastCall![2] as Record<string, unknown>[]
+    expect('extra' in lote.find(g => g.hoyo === 1)!).toBe(false)
+    expect(lote.find(g => g.hoyo === 2)!.extra).toEqual({})
+  })
+
+  it('si un movil puso el lobo y otro los golpes, se juntan sin preguntar', async () => {
+    const { store, id } = conPartida()
+    store.apuntar(id, 'j1', 1, { golpes: 5 })
+    s.subirGolpes.mockResolvedValueOnce({ datos: [{ jugador: 'j1', hoyo: 1, version: 3, conflicto: SOLO_LOBO }], fallo: null })
+    s.descargar.mockResolvedValue(SIN_RED)
+    await store.sincronizar()
+    expect(s.subirGolpes.mock.lastCall![2][0]).toMatchObject({ golpes: 5, version: 3, extra: { lobo: 'solo' } })
+    expect(store.datos.partidas[id]!.golpes['j1:1']).toMatchObject({ golpes: 5, extra: { lobo: 'solo' }, version: 4 })
+    expect(store.dudasDe(store.datos.partidas[id]!)).toBe(0)
+  })
+
+  it('dos lobos distintos en el mismo hoyo si se preguntan', async () => {
+    const { store, id } = conPartida()
+    store.apuntar(id, 'j1', 1, { extra: { lobo: 'ciego' } })
+    s.subirGolpes.mockResolvedValueOnce({ datos: [{ jugador: 'j1', hoyo: 1, version: 3, conflicto: SOLO_LOBO }], fallo: null })
+    s.descargar.mockResolvedValue(SIN_RED)
+    await store.sincronizar()
+    expect(store.dudasDe(store.datos.partidas[id]!)).toBe(1)
+  })
+})
+
+describe('deshacer', () => {
+  it('confirmar un hoyo para todos es un solo paso y se deshace entero', () => {
+    const { store, id } = conPartida()
+    store.apuntar(id, 'j1', 1, { golpes: 6 })
+    store.apuntarHoyo(id, 2, { j1: { golpes: 4 }, j2: { golpes: 5 } })
+    expect(store.pasosDe(id)).toHaveLength(2)
+    expect(store.deshacer(id)).toBe(2)
+    const { golpes } = store.datos.partidas[id]!
+    expect([golpes['j1:2']!.golpes, golpes['j2:2']!.golpes, golpes['j1:1']!.golpes]).toEqual([null, null, 6])
+    expect(store.deshacer(id)).toBe(1)
+    expect(golpes['j1:1']!.golpes).toBeNull()
+    expect(store.deshacer(id)).toBeNull()
+  })
+
+  it('varios toques seguidos en el mismo hoyo se deshacen de una vez', () => {
+    const { store, id } = conPartida()
+    store.apuntar(id, 'j1', 1, { golpes: 4 })
+    store.apuntar(id, 'j1', 1, { golpes: 5 })
+    store.apuntar(id, 'j1', 1, { golpes: 6 })
+    expect(store.pasosDe(id)).toHaveLength(1)
+    store.deshacer(id)
+    expect(store.datos.partidas[id]!.golpes['j1:1']!.golpes).toBeNull()
+  })
+
+  it('lo deshecho tambien sube', async () => {
+    const { store, id } = conPartida()
+    s.descargar.mockImplementation(async () => ({ datos: { ...NADA, partidas: [comoServidor(store, id)] }, fallo: null }))
+    store.apuntar(id, 'j1', 1, { golpes: 6 })
+    await store.sincronizar()
+    store.deshacer(id)
+    await store.sincronizar()
+    expect(s.subirGolpes.mock.lastCall![2][0]).toMatchObject({ hoyo: 1, golpes: null, version: 1 })
+  })
+})
+
+describe('ajustes sueltos', () => {
+  it('un perfil que el servidor no admite no atasca los siguientes', async () => {
+    const store = abrir()
+    s.subirPerfil.mockResolvedValueOnce(rechazo('GF007'))
+    store.guardarPerfil({ apodo: 'Ana' })
+    await store.sincronizar()
+    expect([store.pendientes, store.avisoSuelto]).toEqual([0, 'GF007'])
+    store.guardarPerfil({ apodo: 'Anita' })
+    await store.sincronizar()
+    expect(s.subirPerfil).toHaveBeenLastCalledWith({ apodo: 'Anita' })
+  })
+
+  it('un green marcado mientras llega una descarga no desaparece', async () => {
+    const store = abrir()
+    const campo = { id: 'c1', nombre: 'Campo', hoyos: HOYOS, barras: [] }
+    const conCampo = { datos: { ...NADA, campos: [campo] }, fallo: null }
+    s.descargar.mockResolvedValue(conCampo)
+    await store.sincronizar()
+    s.descargar.mockImplementationOnce(async () => {
+      store.marcarGreen('c1', 3, [40.1, -3.2])
+      return conCampo
+    })
+    await store.sincronizar()
+    expect(store.datos.campos[0]!.greens).toEqual({ 3: [40.1, -3.2] })
   })
 })

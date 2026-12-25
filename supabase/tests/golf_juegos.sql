@@ -61,8 +61,12 @@ SELECT pg_temp.comprobar((SELECT count(*) = 0 FROM public.golf_jugadores WHERE v
 SELECT pg_temp.entrar('luis@prueba.test');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.comprobar((public.golf_yo()->>'nuevo')::boolean, 'la primera vez es nuevo');
-SELECT pg_temp.comprobar(NOT (public.golf_yo()->>'nuevo')::boolean, 'la segunda ya no');
+SELECT pg_temp.comprobar((public.golf_yo()->>'nuevo')::boolean, 'y lo sigue siendo hasta que revisa su perfil');
+SELECT pg_temp.falla($$SELECT public.golf_guardar_perfil('{"apodo":" ana "}')$$, 'GF007', 'no se coge el apodo de otro jugador');
 SELECT public.golf_guardar_perfil('{"apodo":" Luisito ","indice":12.3,"perfil":{"color":"#0d4a33","barra":"Amarillas"}}');
+SELECT pg_temp.comprobar(NOT (public.golf_yo()->>'nuevo')::boolean, 'con el perfil guardado ya no es nuevo');
+SELECT public.golf_guardar_perfil('{"apodo":"luisito"}');
+SELECT public.golf_guardar_perfil('{"apodo":"Luisito"}');
 SELECT pg_temp.comprobar(public.golf_yo()->>'apodo' = 'Luisito' AND public.golf_yo()->>'indice' = '12.3'
   AND public.golf_yo()->'perfil'->>'barra' = 'Amarillas', 'cada uno ajusta su apodo, su indice y su perfil');
 SELECT public.golf_guardar_perfil('{"perfil":{"color":"#ff5a36"}}');
@@ -78,7 +82,7 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.falla($$SELECT public.golf_guardar_perfil('{"apodo":"  "}')$$, '23514', 'apodo vacio: rechazado');
 SELECT pg_temp.falla($$SELECT public.golf_guardar_perfil('{"indice":99}')$$, '23514', 'indice imposible: rechazado');
 SELECT pg_temp.falla($$SELECT public.golf_guardar_perfil('{"perfil":[1,2]}')$$, '23514', 'perfil que no es un objeto: rechazado');
-SELECT pg_temp.falla($$SELECT public.golf_guardar_perfil(jsonb_build_object('perfil', jsonb_build_object('x', repeat('a', 4000))))$$, '23514', 'perfil enorme: rechazado');
+SELECT pg_temp.falla($$SELECT public.golf_guardar_perfil(jsonb_build_object('perfil', jsonb_build_object('x', repeat('a', 7000))))$$, '23514', 'perfil enorme: rechazado');
 SELECT pg_temp.falla($$UPDATE public.golf_jugadores SET perfil = '{}' WHERE apodo = 'Luisito'$$, '42501', 'el perfil no se escribe por la tabla');
 SELECT pg_temp.falla($$SELECT visto_en FROM public.golf_jugadores$$, '42501', 'el ultimo acceso no se lee por la tabla');
 SELECT pg_temp.comprobar((SELECT count(*) = 0 FROM public.golf_admin_jugadores()), 'Luis no ve la lista del admin');
@@ -102,6 +106,10 @@ SELECT public.golf_guardar_campo(jsonb_build_object('id', '00000000-0000-0000-00
   'hoyos', (SELECT jsonb_agg(jsonb_build_object('n', n, 'par', 4, 'hcp', n)) FROM generate_series(1, 9) n)));
 SELECT pg_temp.comprobar(public.golf_sincronizar()->'campos'->0->>'lat' = '40.4168' AND public.golf_sincronizar()->'campos'->0->>'nombre' = 'Con mapa 2',
   'un movil antiguo que edita el campo no borra la ubicacion');
+SELECT pg_temp.falla($$SELECT public.golf_guardar_campo(jsonb_build_object('id', '00000000-0000-0000-0000-0000000000c2', 'nombre', 'Cojo', 'lat', 40,
+  'hoyos', (SELECT jsonb_agg(jsonb_build_object('n', n, 'par', 4, 'hcp', n)) FROM generate_series(1, 9) n)))$$, '22023', 'la ubicacion no se guarda a medias');
+SELECT pg_temp.falla($$SELECT public.golf_guardar_campo(jsonb_build_object('id', gen_random_uuid(), 'nombre', 'Relleno',
+  'hoyos', (SELECT jsonb_agg(jsonb_build_object('n', n, 'par', 4, 'hcp', n, 'x', repeat('a', 300))) FROM generate_series(1, 9) n)))$$, '23514', 'la tarjeta de un campo no admite relleno');
 SELECT public.golf_marcar_green('00000000-0000-0000-0000-0000000000c2', 7, 40.123456789, -3.987654321);
 SELECT public.golf_marcar_green('00000000-0000-0000-0000-0000000000c2', 8, 40.2, -3.9);
 SELECT pg_temp.comprobar(public.golf_sincronizar()->'campos'->0->'greens'->'7'->>0 = '40.12346' AND public.golf_sincronizar()->'campos'->0->'greens'->'8'->>1 = '-3.90000',
@@ -179,10 +187,44 @@ SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2', '{"ana
 SELECT pg_temp.comprobar(public.golf_sincronizar()->'partidas'->0->'jugadores'->2->>'hcp' = '7', 'anadir dos veces al mismo no lo duplica ni lo pisa');
 SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"juegos":[]}')$$, '23514', 'no se puede dejar la lista de juegos vacia');
 SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2', jsonb_build_object('anadir',
-  (SELECT jsonb_agg(jsonb_build_object('id', gen_random_uuid(), 'hcp', 0)) FROM generate_series(1, 10))))$$, '23503', 'no se anade a quien no es jugador');
+  (SELECT jsonb_agg(jsonb_build_object('id', gen_random_uuid(), 'hcp', 0)) FROM generate_series(1, 10))))$$, 'GF002', 'no se anade a quien no es jugador');
 RESET ROLE;
+UPDATE public.golf_jugadores SET activo = FALSE WHERE apodo = 'Invitado';
+INSERT INTO public.golf_jugadores (id, apodo, activo) VALUES ('00000000-0000-0000-0000-00000000000d', 'De baja', FALSE);
+SELECT pg_temp.entrar('luis@prueba.test');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"anadir":[{"id":"00000000-0000-0000-0000-00000000000d","hcp":0}]}')$$, 'GF002', 'no se anade a quien esta de baja');
+SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2', '{"estado":"cerrada"}');
+SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"anadir":[{"id":"00000000-0000-0000-0000-0000000000aa","hcp":0}]}')$$, 'GF001', 'a una partida cerrada no se le suma gente');
+SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2', '{"estado":"en_juego","anadir":[{"id":"00000000-0000-0000-0000-0000000000aa","hcp":3}]}');
+SELECT pg_temp.comprobar(json_array_length(public.golf_sincronizar()->'partidas'->0->'jugadores') = 4, 'reabrir y anadir en el mismo cambio si vale');
+
+-- --- Los datos con forma torcida no entran ---
+SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"juegos":[{"id":"a","formato":"x"},{"id":"b"}]}')$$, '23514', 'juego sin formato');
+SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"juegos":[{"id":"a","formato":{"x":1}}]}')$$, '23514', 'formato que no es un texto');
+SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"juegos":[{"id":"a","formato":"x","quien":"todos"}]}')$$, '23514', 'quien que no es una lista');
+SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"juegos":[{"id":"a","formato":"x","quien":[1,2]}]}')$$, '23514', 'quien con algo que no es un id');
+SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"juegos":[{"id":"a","formato":"x","bandos":["a","b"]}]}')$$, '23514', 'bandos que no son listas');
+SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"juegos":[{"id":"a","formato":"x","bandos":[[1]]}]}')$$, '23514', 'bando con algo que no es un id');
+SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"juegos":[{"id":"a","formato":"x","hcp":{"a":"3"}}]}')$$, '23514', 'golpes a mano que no son numeros');
+SELECT pg_temp.falla($$SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2','{"juegos":[{"id":"a","formato":"x","pct":"95"}]}')$$, '23514', 'porcentaje que no es un numero');
+SELECT public.golf_editar_partida('00000000-0000-0000-0000-0000000000f2',
+  '{"juegos":[{"id":"a","formato":"stableford","pct":95},{"id":"b","formato":"skins","valor":1.5,"quien":["x"],"bandos":[["x"],["y","z"]],"hcp":{"x":-2},"opciones":{"a":true}}]}');
+SELECT pg_temp.comprobar(public.golf_sincronizar()->'partidas'->0->'juegos'->1->>'valor' = '1.5', 'un juego completo y bien formado si entra');
+RESET ROLE;
+SELECT pg_temp.comprobar(NOT public.golf_hoyos_partida_ok('[{"n":1,"par":4,"hcp":1},{"n":2,"hcp":2}]'), 'hoyo sin par: no vale');
+SELECT pg_temp.comprobar(NOT public.golf_hoyos_partida_ok('[{"n":"1","par":"4","hcp":"1"}]'), 'hoyo con textos por numeros: no vale');
+SELECT pg_temp.comprobar(NOT public.golf_hoyos_partida_ok(jsonb_build_array(jsonb_build_object('n', 1, 'par', 4, 'hcp', 1, 'x', repeat('a', 2000)))), 'hoyo con relleno: no vale');
+SELECT pg_temp.comprobar(public.golf_hoyos_partida_ok((SELECT jsonb_agg(jsonb_build_object('n', n, 'par', 4, 'hcp', n)) FROM generate_series(1, 18) n)), '18 hoyos corrientes si valen');
 SELECT pg_temp.comprobar((SELECT antes->'juegos'->1->>'formato' = 'skins' AND antes->'ajustes'->>'unidad' = 'cañas'
   FROM public.golf_historial WHERE despues ? 'juegos' ORDER BY id LIMIT 1), 'los juegos que se cambian quedan en el rastro');
 SELECT pg_temp.comprobar((SELECT count(*) = 1 FROM pg_constraint WHERE conrelid = 'public.golf_partidas'::regclass AND pg_get_constraintdef(oid) LIKE '%golf_hoyos%'),
   'la partida tiene una sola regla de hoyos, la nueva');
+
+-- --- Entrar funciona aunque no se pueda escribir (va lo ultimo: no hay vuelta atras) ---
+UPDATE public.golf_jugadores SET visto_en = NULL WHERE TRUE;
+SELECT pg_temp.entrar('luis@prueba.test');
+SET LOCAL ROLE authenticated;
+SET LOCAL transaction_read_only = on;
+SELECT pg_temp.comprobar(public.golf_yo()->>'estado' = 'miembro', 'en solo lectura, entrar sigue funcionando');
 ROLLBACK;

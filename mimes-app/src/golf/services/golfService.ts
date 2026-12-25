@@ -103,8 +103,8 @@ async function llamar<T>(funcion: string, parametros: object): Promise<Respuesta
 }
 
 export interface HoyoSubido extends Omit<Apunte, 'extra'> {
-  /** Siempre se manda, aunque este vacio: sin el, el servidor no lo toca */
-  extra: Extra
+  /** Vacio = borrarlo. Sin mandar = el servidor conserva el que tenga */
+  extra?: Extra
   jugador: string
   hoyo: number
   version: number

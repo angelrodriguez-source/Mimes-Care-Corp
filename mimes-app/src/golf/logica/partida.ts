@@ -1,0 +1,133 @@
+/** partida.ts — Montar una partida nueva, o repetir una que ya se jugo. Puro. */
+import { bandosIniciales, comprobarJuego, comprobarMezcla, formatoDe, juegosDe } from './motor/catalogo'
+import { redondear } from './motor/nucleo'
+import { handicapDeCampo } from './puntuacion'
+import type { Ajustes, Campo, Hoyo, Juego, JugadorBasico, Participante, Partida } from './tipos'
+
+export type PartidaNueva = Omit<Partida, 'id' | 'estado' | 'creadaPor' | 'creadaEn' | 'golpes'>
+
+/** Lo que se elige de cada jugador al empezar */
+export interface Alta {
+  id: string
+  indice: number | null
+  barra: string | null
+  /** Handicap de campo sin redondear */
+  hcpCampo: number
+}
+
+const acotar = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
+
+/** Porcentaje del juego individual por golpes: el del juego principal si lo es, o el 95 % del WHS */
+function porcentajeIndividual(principal: Juego): number {
+  return ['golpes', 'stableford'].includes(principal.formato) ? (principal.pct ?? 95) : 95
+}
+
+/**
+ * Ficha de un jugador en la partida. `hcp` son sus golpes en juego
+ * individual: es lo que usan las ligas y los numeros, juegue a lo que juegue.
+ */
+export function participante(alta: Alta, principal: Juego): Participante {
+  const hcpCampo = acotar(Math.round(alta.hcpCampo * 100) / 100, -20, 72)
+  return {
+    id: alta.id, indice: alta.indice, barra: alta.barra, hcpCampo,
+    hcp: acotar(redondear(hcpCampo * porcentajeIndividual(principal) / 100), -20, 72),
+  }
+}
+
+export function montarPartida(o: {
+  campo: Campo
+  hoyos: Hoyo[]
+  fecha: string
+  ligaId: string | null
+  altas: Alta[]
+  juegos: Juego[]
+  ajustes: Ajustes
+}): PartidaNueva {
+  const principal = o.juegos[0]!
+  return {
+    campoId: o.campo.id, campo: o.campo.nombre, fecha: o.fecha, hoyos: o.hoyos,
+    // Para los moviles con la version anterior y para las ligas
+    modalidad: principal.formato === 'golpes' ? 'medal' : 'stableford',
+    porcentaje: porcentajeIndividual(principal),
+    ligaId: o.ligaId,
+    jugadores: o.altas.map(a => participante(a, principal)),
+    juegos: o.juegos,
+    ajustes: o.ajustes,
+  }
+}
+
+/** Por que no se puede empezar con esos juegos; null si todo cuadra */
+export function comprobarJuegos(juegos: Juego[], jugadores: string[]): string | null {
+  if (!juegos.length) return 'Elige al menos un juego.'
+  for (const j of juegos) {
+    const fallo = comprobarJuego(j, jugadores)
+    if (fallo) return fallo
+  }
+  return comprobarMezcla(juegos)
+}
+
+/** Juego recien anadido: un id que no este ya en la lista */
+export function juegoNuevo(formato: string, juegos: Juego[]): Juego {
+  let n = juegos.length + 1
+  while (juegos.some(j => j.id === `j${n}`)) n++
+  return { id: `j${n}`, formato }
+}
+
+/**
+ * Deja un juego listo para otros jugadores: quita a quien ya no esta y, si
+ * los bandos se quedan cojos, los vacia para que se vuelvan a hacer.
+ */
+export function adaptarJuego(juego: Juego, jugadores: string[]): Juego {
+  const { hcp: _hcp, ...resto } = juego
+  const formato = formatoDe(juego.formato)
+  if (formato.bandos) {
+    const bandos = (juego.bandos ?? []).map(b => b.filter(id => jugadores.includes(id))).filter(b => b.length)
+    const completos = bandos.flat().length === (juego.bandos ?? []).flat().length
+    return { ...resto, bandos: completos ? bandos : [] }
+  }
+  const quien = juego.quien?.filter(id => jugadores.includes(id))
+  return { ...resto, quien: quien?.length ? quien : undefined }
+}
+
+/**
+ * Los juegos tras cambiar quien juega. Si un juego por bandos llevaba a
+ * todos, o se ha quedado cojo, los bandos se rehacen por handicap.
+ */
+export function ajustarJuegos(juegos: Juego[], antes: string[], ahora: { id: string; hcp: number }[]): Juego[] {
+  const ids = ahora.map(j => j.id)
+  return juegos.map((juego) => {
+    const formato = formatoDe(juego.formato)
+    const adaptado = adaptarJuego(juego, ids)
+    if (!formato.bandos) return adaptado
+    const eranTodos = (juego.bandos ?? []).flat().length === antes.length
+    const rehacer = !adaptado.bandos?.length || eranTodos || comprobarJuego(adaptado, ids) !== null
+    return rehacer ? { ...adaptado, bandos: bandosIniciales(formato, ahora) } : adaptado
+  })
+}
+
+/** Partida sin guardar, para ensenar los golpes de ventaja antes de empezar */
+export const borradorDe = (nueva: PartidaNueva): Partida =>
+  ({ ...nueva, id: 'borrador', estado: 'en_juego', creadaPor: '', creadaEn: '', golpes: {} })
+
+/**
+ * La misma partida, hoy: mismo campo, mismos jugadores y mismos juegos. Los
+ * handicaps se recalculan con el indice que tenga ahora cada uno.
+ */
+export function repetir(partida: Partida, campo: Campo | undefined, jugadores: JugadorBasico[], fecha: string): PartidaNueva | null {
+  const presentes = partida.jugadores.filter(p => jugadores.some(j => j.id === p.id && j.activo))
+  if (!campo || !presentes.length) return null
+  const ids = presentes.map(p => p.id)
+  // El recorrido se toma del campo de hoy, por si se ha corregido la tarjeta
+  const hoyos = partida.hoyos.map(h => campo.hoyos.find(x => x.n === h.n && campo.hoyos.length >= partida.hoyos.length) ?? h)
+  const altas: Alta[] = presentes.map((p) => {
+    const indice = jugadores.find(j => j.id === p.id)?.indice ?? p.indice
+    const barra = campo.barras.find(b => b.nombre === p.barra) ?? campo.barras[0]
+    return {
+      id: p.id, indice, barra: barra?.nombre ?? null,
+      hcpCampo: indice === null ? (p.hcpCampo ?? p.hcp) : handicapDeCampo(indice, barra, campo.hoyos, hoyos.length),
+    }
+  })
+  const juegos = juegosDe(partida).map(j => adaptarJuego(j, ids))
+  if (comprobarJuegos(juegos, ids)) return null
+  return montarPartida({ campo, hoyos, fecha, ligaId: partida.ligaId, altas, juegos, ajustes: partida.ajustes ?? {} })
+}

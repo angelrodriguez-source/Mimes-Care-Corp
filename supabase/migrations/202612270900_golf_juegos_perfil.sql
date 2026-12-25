@@ -19,10 +19,14 @@
 -- ------------------------------------------------------------
 ALTER TABLE public.golf_jugadores
   ADD COLUMN IF NOT EXISTS perfil JSONB NOT NULL DEFAULT '{}'
-    CHECK (jsonb_typeof(perfil) = 'object' AND octet_length(perfil::text) < 3000),
-  ADD COLUMN IF NOT EXISTS visto_en TIMESTAMPTZ;
+    CHECK (jsonb_typeof(perfil) = 'object' AND octet_length(perfil::text) < 6000),
+  ADD COLUMN IF NOT EXISTS visto_en TIMESTAMPTZ,
+  -- Cuando guardo su perfil por ultima vez; NULL = aun no lo ha revisado
+  ADD COLUMN IF NOT EXISTS perfil_en TIMESTAMPTZ;
 
--- Al entrar. `nuevo` = es la primera vez: la app le lleva a su perfil
+-- Al entrar. `nuevo` = aun no ha revisado su perfil: la app le lleva a el.
+-- No depende de `visto_en`: esa marca la pone tambien un movil con la app
+-- anterior, que no sabe nada del perfil
 CREATE OR REPLACE FUNCTION public.golf_yo()
 RETURNS JSON
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER
@@ -40,9 +44,14 @@ BEGIN
     RETURN json_build_object('estado', 'no_invitado');
   END IF;
 
-  -- Como mucho una escritura por hora
-  UPDATE public.golf_jugadores SET visto_en = NOW()
-  WHERE id = v_jugador.id AND (visto_en IS NULL OR visto_en < NOW() - INTERVAL '1 hour');
+  -- Como mucho una escritura por hora. Si no se puede escribir (transaccion
+  -- de solo lectura), entrar sigue funcionando
+  BEGIN
+    UPDATE public.golf_jugadores SET visto_en = NOW()
+    WHERE id = v_jugador.id AND (visto_en IS NULL OR visto_en < NOW() - INTERVAL '1 hour');
+  EXCEPTION WHEN OTHERS THEN
+    NULL;
+  END;
 
   RETURN json_build_object(
     'estado', 'miembro',
@@ -51,7 +60,7 @@ BEGIN
     'rol', v_jugador.rol,
     'indice', v_jugador.indice,
     'perfil', v_jugador.perfil,
-    'nuevo', v_jugador.visto_en IS NULL
+    'nuevo', v_jugador.perfil_en IS NULL
   );
 END;
 $$;
@@ -64,10 +73,19 @@ SET search_path = public
 AS $$
 DECLARE v_yo UUID := public.golf_exigir_jugador();
 BEGIN
+  -- Dos jugadores con el mismo apodo no se distinguen en la tarjeta
+  IF p ? 'apodo' AND EXISTS (
+    SELECT 1 FROM public.golf_jugadores
+    WHERE id <> v_yo AND activo AND lower(btrim(apodo)) = lower(btrim(p ->> 'apodo'))
+  ) THEN
+    RAISE EXCEPTION 'Ese apodo ya lo usa otro jugador' USING ERRCODE = 'GF007';
+  END IF;
+
   UPDATE public.golf_jugadores SET
     apodo = CASE WHEN p ? 'apodo' THEN btrim(p ->> 'apodo') ELSE apodo END,
     indice = CASE WHEN p ? 'indice' THEN (p ->> 'indice')::numeric ELSE indice END,
-    perfil = CASE WHEN p ? 'perfil' THEN COALESCE(NULLIF(p -> 'perfil', 'null'), '{}') ELSE perfil END
+    perfil = CASE WHEN p ? 'perfil' THEN COALESCE(NULLIF(p -> 'perfil', 'null'), '{}') ELSE perfil END,
+    perfil_en = NOW()
   WHERE id = v_yo;
 END;
 $$;
@@ -101,6 +119,10 @@ SET search_path = public
 AS $$
 DECLARE v_yo UUID := public.golf_exigir_jugador();
 BEGIN
+  IF ((p ->> 'lat') IS NULL) <> ((p ->> 'lon') IS NULL) THEN
+    RAISE EXCEPTION 'La ubicacion lleva latitud y longitud' USING ERRCODE = '22023';
+  END IF;
+
   INSERT INTO public.golf_campos (id, nombre, hoyos, barras, creado_por, lat, lon)
   VALUES ((p ->> 'id')::uuid, btrim(p ->> 'nombre'), p -> 'hoyos', COALESCE(p -> 'barras', '[]'), v_yo,
           (p ->> 'lat')::numeric, (p ->> 'lon')::numeric)
@@ -148,19 +170,24 @@ RETURNS BOOLEAN
 LANGUAGE sql IMMUTABLE
 SET search_path = public
 AS $$
-  SELECT CASE WHEN jsonb_typeof(h) = 'array' THEN COALESCE((
+  -- 18 hoyos ocupan unos 560 bytes: el tope impide guardar relleno.
+  -- Los COALESCE cuentan: bool_and se salta los NULL de un dato que falta
+  SELECT CASE WHEN jsonb_typeof(h) = 'array' AND octet_length(h::text) < 1500 THEN COALESCE((
     SELECT count(*) BETWEEN 1 AND 18
+       AND bool_and(jsonb_typeof(e) = 'object' AND jsonb_typeof(e -> 'n') = 'number'
+                    AND jsonb_typeof(e -> 'par') = 'number' AND jsonb_typeof(e -> 'hcp') = 'number')
        AND count(DISTINCT (e ->> 'hcp')::int) = count(*)
        AND count(DISTINCT (e ->> 'n')::int) = count(*)
-       AND bool_and((e ->> 'par')::int BETWEEN 3 AND 6)
-       AND bool_and((e ->> 'hcp')::int BETWEEN 1 AND 18)
-       AND bool_and((e ->> 'n')::int BETWEEN 1 AND 18)
+       AND bool_and(COALESCE((e ->> 'par')::int BETWEEN 3 AND 6, FALSE))
+       AND bool_and(COALESCE((e ->> 'hcp')::int BETWEEN 1 AND 18, FALSE))
+       AND bool_and(COALESCE((e ->> 'n')::int BETWEEN 1 AND 18, FALSE))
     FROM jsonb_array_elements(h) e
   ), FALSE) ELSE FALSE END;
 $$;
 
 -- Entre 1 y 12 juegos, cada uno con su id y su formato. Las reglas de cada
--- formato las conoce la app; aqui solo se comprueba que el dato tiene forma
+-- formato las conoce la app; aqui se comprueba que el dato tiene la forma
+-- que la app espera, para que un dato torcido no rompa el calculo de nadie
 CREATE OR REPLACE FUNCTION public.golf_juegos_ok(j JSONB)
 RETURNS BOOLEAN
 LANGUAGE sql IMMUTABLE
@@ -169,12 +196,30 @@ AS $$
   SELECT CASE WHEN jsonb_typeof(j) = 'array' AND octet_length(j::text) < 12000 THEN COALESCE((
     SELECT count(*) BETWEEN 1 AND 12
        AND count(DISTINCT e ->> 'id') = count(*)
-       AND bool_and(jsonb_typeof(e) = 'object')
-       AND bool_and(char_length(e ->> 'id') BETWEEN 1 AND 40)
-       AND bool_and(char_length(e ->> 'formato') BETWEEN 1 AND 40)
+       AND bool_and(jsonb_typeof(e) = 'object'
+                    AND jsonb_typeof(e -> 'id') = 'string' AND jsonb_typeof(e -> 'formato') = 'string'
+                    AND COALESCE(jsonb_typeof(e -> 'quien'), 'array') = 'array'
+                    AND COALESCE(jsonb_typeof(e -> 'bandos'), 'array') = 'array'
+                    AND COALESCE(jsonb_typeof(e -> 'hcp'), 'object') = 'object'
+                    AND COALESCE(jsonb_typeof(e -> 'opciones'), 'object') = 'object'
+                    AND COALESCE(jsonb_typeof(e -> 'pct'), 'number') = 'number'
+                    AND COALESCE(jsonb_typeof(e -> 'valor'), 'number') = 'number')
+       AND bool_and(COALESCE(char_length(e ->> 'id') BETWEEN 1 AND 40, FALSE))
+       AND bool_and(COALESCE(char_length(e ->> 'formato') BETWEEN 1 AND 40, FALSE))
+       -- Dentro de `quien` y de cada bando solo hay textos (ids de jugador).
+       -- En modo estricto, para que el filtro no abra las listas por su cuenta;
+       -- si la clave no esta, la ruta no da nada y la comprobacion pasa
+       AND bool_and(NOT COALESCE(jsonb_path_exists(e, 'strict $.quien[*] ? (@.type() != "string")', '{}', TRUE), FALSE))
+       AND bool_and(NOT COALESCE(jsonb_path_exists(e, 'strict $.bandos[*] ? (@.type() != "array")', '{}', TRUE), FALSE))
+       AND bool_and(NOT COALESCE(jsonb_path_exists(e, 'strict $.bandos[*][*] ? (@.type() != "string")', '{}', TRUE), FALSE))
+       AND bool_and(NOT COALESCE(jsonb_path_exists(e, 'strict $.hcp.* ? (@.type() != "number")', '{}', TRUE), FALSE))
     FROM jsonb_array_elements(j) e
   ), FALSE) ELSE FALSE END;
 $$;
+
+-- La tarjeta de un campo tampoco admite relleno
+ALTER TABLE public.golf_campos DROP CONSTRAINT IF EXISTS golf_campos_hoyos_tam;
+ALTER TABLE public.golf_campos ADD CONSTRAINT golf_campos_hoyos_tam CHECK (octet_length(hoyos::text) < 2000);
 
 ALTER TABLE public.golf_partidas
   -- NULL = partida de antes de que hubiera juegos: vale `modalidad`
@@ -293,6 +338,20 @@ DECLARE
 BEGIN
   IF p_cambios ->> 'estado' = 'borrada' AND v_partida.creada_por <> v_yo AND NOT public.golf_es_admin() THEN
     RAISE EXCEPTION 'Solo puede borrarla quien la creo' USING ERRCODE = 'GF003';
+  END IF;
+
+  -- A una partida cerrada no se le suma gente: primero se reabre
+  IF jsonb_array_length(COALESCE(NULLIF(p_cambios -> 'anadir', 'null'), '[]')) > 0 THEN
+    IF COALESCE(p_cambios ->> 'estado', v_partida.estado) <> 'en_juego' THEN
+      RAISE EXCEPTION 'La partida esta cerrada' USING ERRCODE = 'GF001';
+    END IF;
+    IF EXISTS (
+      SELECT 1 FROM jsonb_array_elements(p_cambios -> 'anadir') j
+      LEFT JOIN public.golf_jugadores g ON g.id = (j ->> 'id')::uuid
+      WHERE g.id IS NULL OR NOT g.activo
+    ) THEN
+      RAISE EXCEPTION 'Ese jugador no esta en la lista' USING ERRCODE = 'GF002';
+    END IF;
   END IF;
 
   SELECT jsonb_build_object('estado', v_partida.estado, 'ligaId', v_partida.liga_id,
@@ -431,3 +490,6 @@ GRANT EXECUTE ON FUNCTION
   public.golf_sincronizar(TIMESTAMPTZ), public.golf_crear_partida(JSONB),
   public.golf_editar_partida(UUID, JSONB), public.golf_apuntar(UUID, TEXT, JSONB)
 TO authenticated;
+
+-- Que la API vea ya las funciones cambiadas (golf_yo deja de ser de solo lectura)
+NOTIFY pgrst, 'reload schema';
