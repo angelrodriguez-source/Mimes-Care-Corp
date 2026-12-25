@@ -1,0 +1,79 @@
+/** estadisticas.ts — Numeros de un jugador sobre sus partidas cerradas. Puro. */
+import { resultadoDe } from './puntuacion'
+import { claveGolpe, type Partida } from './tipos'
+
+const TIPOS = ['Eagle o mejor', 'Birdie', 'Par', 'Bogey', 'Doble o peor'] as const
+
+export interface Estadisticas {
+  partidas: number
+  /** Puntos Stableford por cada 18 hoyos */
+  mediaPuntos: number | null
+  /** Mejor partida de 18 hoyos */
+  mejorPuntos: number | null
+  mejorGolpes: number | null
+  /** Media de golpes sobre el par segun el par del hoyo */
+  porPar: { par: number; media: number; hoyos: number }[]
+  reparto: { tipo: string; cuantos: number }[]
+  /** Los siguientes solo cuentan hoyos donde se apunto el dato */
+  puttsPorHoyo: number | null
+  calles: number | null
+  greenes: number | null
+  penalidadPorVuelta: number | null
+}
+
+export function estadisticasDe(jugadorId: string, partidas: Partida[]): Estadisticas {
+  const suyas = partidas.filter(p => p.estado === 'cerrada' && p.jugadores.some(j => j.id === jugadorId))
+  const reparto = TIPOS.map(tipo => ({ tipo, cuantos: 0 }))
+  const porPar = new Map<number, number[]>()
+  const putts: number[] = []
+  const calles: number[] = []
+  const greenes: number[] = []
+  const penalidades: number[] = []
+  const vueltas: { puntos: number; golpes: number | null }[] = []
+  let puntos = 0
+  let hoyos = 0
+  let jugadas = 0
+
+  for (const p of suyas) {
+    const r = resultadoDe(p, jugadorId)
+    if (!r.jugados) continue
+    jugadas++
+    puntos += r.puntos
+    hoyos += r.jugados
+    if (r.jugados === 18) vueltas.push({ puntos: r.puntos, golpes: r.rayas ? null : r.golpes })
+
+    for (const h of p.hoyos) {
+      const g = p.golpes[claveGolpe(jugadorId, h.n)]
+      if (!g) continue
+      // Salida solo tiene sentido con calle: los pares 3 van directos a green
+      if (g.salida && h.par > 3) calles.push(g.salida === 'recta' ? 1 : 0)
+      if (g.penalidad !== null) penalidades.push(g.penalidad)
+      if (!g.golpes) continue
+      const sobre = g.golpes - h.par
+      reparto[Math.max(0, Math.min(4, sobre + 2))]!.cuantos++
+      porPar.set(h.par, [...(porPar.get(h.par) ?? []), sobre])
+      if (g.putts !== null) {
+        putts.push(g.putts)
+        greenes.push(g.golpes - g.putts <= h.par - 2 ? 1 : 0)
+      }
+    }
+  }
+
+  const golpes = vueltas.flatMap(v => v.golpes ?? [])
+  const penalidad = media(penalidades)
+  return {
+    partidas: jugadas,
+    mediaPuntos: hoyos ? (puntos / hoyos) * 18 : null,
+    mejorPuntos: vueltas.length ? Math.max(...vueltas.map(v => v.puntos)) : null,
+    mejorGolpes: golpes.length ? Math.min(...golpes) : null,
+    porPar: [...porPar].sort((a, b) => a[0] - b[0]).map(([par, s]) => ({ par, media: media(s)!, hoyos: s.length })),
+    reparto,
+    puttsPorHoyo: media(putts),
+    calles: media(calles),
+    greenes: media(greenes),
+    penalidadPorVuelta: penalidad === null ? null : penalidad * 18,
+  }
+}
+
+const media = (valores: number[]) =>
+  valores.length ? valores.reduce((a, b) => a + b, 0) / valores.length : null

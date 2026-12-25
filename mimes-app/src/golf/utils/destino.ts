@@ -6,7 +6,9 @@
  * otra pestana), sirve una sola vez y caduca, para que un login cancelado
  * no desvie al siguiente.
  */
-export type Destino = 'golf' | 'mimes'
+export type Destino = 'golf' | 'mimes' | 'estreno'
+
+const CONOCIDOS: unknown[] = ['golf', 'mimes', 'estreno'] satisfies Destino[]
 
 const CLAVE = 'destino-login'
 const CADUCA_MS = 10 * 60 * 1000
@@ -23,7 +25,7 @@ export function consumirDestino(ahora = Date.now()): Destino | null {
   try {
     const guardado = JSON.parse(crudo)
     const vigente = ahora - guardado.ahora < CADUCA_MS
-    const conocido = guardado.destino === 'golf' || guardado.destino === 'mimes'
+    const conocido = CONOCIDOS.includes(guardado.destino)
     return vigente && conocido ? guardado.destino : null
   } catch {
     return null

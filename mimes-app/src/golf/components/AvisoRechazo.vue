@@ -1,0 +1,33 @@
+<script setup lang="ts">
+/** AvisoRechazo.vue — Algo guardado en el movil que el servidor no ha admitido. */
+import { computed } from 'vue'
+import { usePartidasStore } from '../stores/partidasStore'
+
+const props = defineProps<{ grupo: string }>()
+const store = usePartidasStore()
+
+const codigo = computed(() => store.datos.rechazos[props.grupo])
+const que = computed(() => {
+  const { partidas, campos, ligas } = store.datos
+  return partidas[props.grupo]?.campo ?? [...campos, ...ligas].find(x => x.id === props.grupo)?.nombre ?? 'un cambio'
+})
+const cerrada = computed(() => codigo.value === 'GF001')
+
+function descartar() {
+  if (confirm('Se perderá lo que apuntaste en este móvil y no llegó a subir. ¿Seguro?')) store.descartar(props.grupo)
+}
+</script>
+
+<template>
+  <div v-if="codigo" class="aviso" role="alert">
+    <p v-if="cerrada">La partida se cerró en otro móvil y aquí quedan hoyos sin subir.</p>
+    <p v-else>No se ha podido subir «{{ que }}» (código {{ codigo }}). Sigue guardado en este móvil.</p>
+    <button class="g-enlace" @click="store.reintentar(grupo, cerrada)">{{ cerrada ? 'Reabrir y subirlos' : 'Reintentar' }}</button>
+    <button class="g-enlace" @click="descartar">Descartar</button>
+  </div>
+</template>
+
+<style scoped>
+.aviso { margin: 16px 0; padding: 12px 14px 4px; border-radius: 10px; background: #fde9e4; }
+.g-enlace { margin-right: 18px; }
+</style>

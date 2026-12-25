@@ -43,30 +43,39 @@ El plan paso una revision adversarial doble (seguridad y producto) el
 **F0 Esqueleto (hecho).** Portada, acceso por lista, gestion de jugadores, arranque
 sin cobertura, CI con pruebas de permisos.
 
-**F1 Apuntar una partida.** Guardando primero en el movil desde el primer dia [R]:
-anadirlo despues obligaria a rehacer ids, guardado y errores.
-- Campo → recorrido → barra. Cada barra con slope y valor de campo, por sexo y para 18/9 hoyos. [R]
-- Al empezar se copia en la partida el par y handicap de cada hoyo y, por jugador, su
-  indice, barra, slope, valor de campo y golpes recibidos. Si luego cambian, las partidas viejas no. [R]
-- Hoyo con tres estados: pendiente, golpes o raya. [R]
-- Un anotador por grupo, que se puede traspasar. Reabrir una tarjeta deja rastro. [R]
-- Los puntos se calculan siempre a partir de los golpes; no se guardan.
-- **Copia de seguridad antes de la primera partida real** [R]: el free tier no tiene
-  backups. Exportar desde la app, y volcado periodico fuera de este repo (es publico).
+**F1 Primera version (hecha el 2026-12-26).** El usuario pidio decidir por el lo que
+faltaba y crear sobre esa base despues. Incluye lo que iba a ser F1 a F4 en su forma sencilla:
+- Campos copiados de la tarjeta (par, handicap de hoyo, barras con slope y valor), de 9 o 18.
+- Partidas de 18, de 9 o dando dos vueltas a un campo de 9. Stableford o medal, handicap al 100 o al 95 %.
+- Cualquier jugador puede anadir invitados (sin correo, asi que sin acceso).
+- Hoyo a hoyo: golpes o raya y, si se quiere, putts, salida, penalidad y bunker.
+- Apunta cualquiera de la partida, varios a la vez. Si dos moviles difieren, se pregunta.
+- Clasificacion en directo, tarjeta, compartir resultado, cerrar y reabrir.
+- Ligas: suma de puntos Stableford, de todas las partidas o de las N mejores.
+- Numeros por jugador y copia de todo en un archivo.
 
-**F2 En vivo.** Varios anotadores a la vez, con aviso si dos apuntan distinto.
+**Ideas para despues** (elige el usuario): match play y parejas, apuestas del grupo,
+barras distintas por sexo, foto de la tarjeta, premios de liga, evolucion del indice.
 
-**F3 Ligas.** Temporada, clasificacion, modalidades.
+## Como funciona el guardado sin cobertura
 
-**F4 Detalle de golpes y estadisticas.**
+- `partidasStore.ts` escribe cada cambio en localStorage y lo anota en una cola que se sube
+  en orden. Los ids los pone el movil, asi que repetir una subida no duplica nada.
+- Cada hoyo lleva `version`. `golf_apuntar` no pisa una version que el movil no ha visto:
+  la devuelve como conflicto y la app pregunta cual vale.
+- La descarga (`golf_sincronizar`) trae solo lo cambiado y no toca lo pendiente de subir.
+- Un rechazo del servidor (codigos GF, 22 y 23) para esa partida y no las demas; en pantalla
+  se puede reintentar o descartar. Cualquier otro fallo se reintenta solo.
+- Con una partida en juego se consulta cada 20 s. No usa Realtime.
+- La partida guarda copia del campo y de los golpes que recibe cada uno. Los puntos no se
+  guardan: se calculan siempre desde los golpes (`logica/puntuacion.ts`).
+- Las tablas estan cerradas: solo se llega a ellas por las funciones `golf_*`. Las
+  correcciones dejan rastro en `golf_historial`.
 
-## Preguntas abiertas (bloquean F1)
+## Copias de seguridad
 
-1. Que app usan ahora, que les gusta y que les desespera de ella.
-2. A que juegan: Stableford, medal, match, parejas. Handicap entero o al 95 %.
-3. Quien lleva la tarjeta: uno por todos, cada uno la suya o se marcan entre ellos.
-4. Cuantos salen, en cuantos grupos, y si vienen invitados.
-5. En que campos, desde que barras, y si hacen a menudo solo 9 hoyos.
+El free tier no tiene. Cada movil lleva una copia completa y en Inicio se puede guardar en
+un archivo. Un volcado automatico necesita un sitio privado: este repo es publico.
 
 ## Flujo de desarrollo
 
@@ -84,7 +93,9 @@ anadirlo despues obligaria a rehacer ids, guardado y errores.
 
 ## Puesta en marcha: primer administrador
 
-Una sola vez, en Supabase > SQL Editor, despues de publicar:
+Con un enlace de un solo uso (`#/estreno/CODIGO`) que solo tiene el usuario. En la base de
+datos esta el hash del codigo (`golf_estreno`) y se borra al usarlo. Si se pierde, en
+Supabase > SQL Editor:
 
 ```sql
 INSERT INTO public.golf_jugadores (apodo, email, rol)

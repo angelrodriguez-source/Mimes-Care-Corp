@@ -1,0 +1,376 @@
+/**
+ * partidasStore.ts — Partidas, campos y ligas, guardados primero en el movil.
+ *
+ * Todo cambio se escribe en el movil al momento y se apunta en una cola que
+ * se sube cuando hay red, en orden. Repetir una subida no duplica nada: los
+ * ids los pone el movil y el servidor reconoce lo que ya tiene.
+ *
+ * Los golpes no van dentro de la cola: cada hoyo lleva su marca `sucio` y en
+ * la cola solo hay un aviso de "sube los golpes de esta partida". Asi se
+ * puede seguir apuntando mientras una subida esta en marcha.
+ */
+import { computed, ref, watch } from 'vue'
+import { defineStore } from 'pinia'
+import * as servicio from '../services/golfService'
+import type { CambiosPartida, Fallo, HoyoSubido, Novedades } from '../services/golfService'
+import {
+  claveGolpe, SIN_APUNTAR,
+  type Apunte, type Campo, type Golpe, type JugadorBasico, type Liga, type Partida,
+} from '../logica/tipos'
+import { useGolfStore } from './golfStore'
+
+/** `grupo`: si una operacion se rechaza, las siguientes del mismo grupo esperan */
+type Operacion = { grupo: string } & (
+  | { tipo: 'campo'; campo: Campo }
+  | { tipo: 'liga'; liga: Liga }
+  | { tipo: 'invitado'; apodo: string }
+  | { tipo: 'partida'; partida: Omit<Partida, 'golpes'> }
+  | { tipo: 'cambios'; cambios: CambiosPartida }
+  | { tipo: 'golpes' }
+)
+
+interface Datos {
+  desde: string | null
+  jugadores: JugadorBasico[]
+  campos: Campo[]
+  ligas: Liga[]
+  partidas: Record<string, Partida>
+  cola: Operacion[]
+  /** Grupos cuya subida ha rechazado el servidor, con el codigo */
+  rechazos: Record<string, string>
+}
+
+const vacio = (): Datos => ({ desde: null, jugadores: [], campos: [], ligas: [], partidas: {}, cola: [], rechazos: {} })
+const claveDatos = (userId: string) => `mimesgolf-datos-${userId}`
+const CLAVE_DISPOSITIVO = 'mimesgolf-dispositivo'
+const ESPERA_MS = 1200
+// Margen por si otra subida empezo antes de la ultima descarga y acabo despues
+const SOLAPE_MS = 2 * 60 * 1000
+
+function dispositivo(): string {
+  let id = localStorage.getItem(CLAVE_DISPOSITIVO)
+  if (!id) localStorage.setItem(CLAVE_DISPOSITIVO, (id = crypto.randomUUID()))
+  return id
+}
+
+function leer(userId: string): Datos {
+  try {
+    return { ...vacio(), ...JSON.parse(localStorage.getItem(claveDatos(userId)) ?? '{}') }
+  } catch {
+    return vacio()
+  }
+}
+
+function apunteDe(g: Apunte): Apunte {
+  const { golpes, raya, putts, salida, penalidad, bunker } = g
+  return { golpes, raya, putts, salida, penalidad, bunker }
+}
+const iguales = (a: Apunte, b: Apunte) => JSON.stringify(apunteDe(a)) === JSON.stringify(apunteDe(b))
+const copia = <T>(valor: T): T => JSON.parse(JSON.stringify(valor))
+
+export const usePartidasStore = defineStore('golf-partidas', () => {
+  const golf = useGolfStore()
+  const datos = ref<Datos>(vacio())
+  const sincronizando = ref(false)
+  const fallo = ref<Fallo | null>(null)
+  /** El movil no deja guardar (sin espacio, navegacion privada) */
+  const sinEspacio = ref(false)
+
+  let userId: string | null = null
+  let reloj: ReturnType<typeof setTimeout> | undefined
+  let enCurso: Promise<void> | null = null
+
+  const partidas = computed(() => Object.values(datos.value.partidas)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.creadaEn.localeCompare(a.creadaEn)))
+  const enJuego = computed(() => partidas.value.filter(p => p.estado === 'en_juego'))
+  const pendientes = computed(() => datos.value.cola.length)
+
+  const apodo = (id: string) => datos.value.jugadores.find(j => j.id === id)?.apodo ?? 'Jugador'
+
+  // ---------- Guardado en el movil ----------
+
+  function guardar() {
+    if (!userId) return
+    try {
+      localStorage.setItem(claveDatos(userId), JSON.stringify(datos.value))
+      sinEspacio.value = false
+    } catch {
+      sinEspacio.value = true
+    }
+  }
+
+  watch(() => golf.identidad?.userId ?? null, (nuevo) => {
+    // Al salir se borra lo descargado, salvo que quede algo sin subir: la
+    // sesion puede cerrarse sola y esos golpes no estan en ningun otro sitio
+    if (userId && !nuevo && !datos.value.cola.length) localStorage.removeItem(claveDatos(userId))
+    userId = nuevo
+    datos.value = nuevo ? leer(nuevo) : vacio()
+    fallo.value = null
+  }, { immediate: true, flush: 'sync' })
+
+  // Otra pestana ha guardado: manda lo ultimo escrito
+  window.addEventListener('storage', (e) => {
+    if (userId && e.key === claveDatos(userId) && e.newValue) datos.value = leer(userId)
+  })
+
+  // ---------- Cambios hechos aqui ----------
+
+  function encolar(op: Operacion) {
+    datos.value.cola.push(op)
+    guardar()
+    pedirSubida()
+  }
+
+  function pedirSubida() {
+    clearTimeout(reloj)
+    reloj = setTimeout(sincronizar, ESPERA_MS)
+  }
+
+  function poner<T extends { id: string }>(lista: T[], valor: T) {
+    const i = lista.findIndex(x => x.id === valor.id)
+    if (i < 0) lista.push(valor)
+    else lista[i] = valor
+  }
+
+  function guardarCampo(campo: Campo) {
+    poner(datos.value.campos, campo)
+    encolar({ grupo: campo.id, tipo: 'campo', campo: copia(campo) })
+  }
+
+  function guardarLiga(liga: Liga) {
+    poner(datos.value.ligas, liga)
+    encolar({ grupo: liga.id, tipo: 'liga', liga: copia(liga) })
+  }
+
+  function crearInvitado(nombre: string): JugadorBasico {
+    const invitado = { id: crypto.randomUUID(), apodo: nombre.trim(), activo: true, indice: null }
+    datos.value.jugadores.push(invitado)
+    encolar({ grupo: invitado.id, tipo: 'invitado', apodo: invitado.apodo })
+    return invitado
+  }
+
+  function crearPartida(nueva: Omit<Partida, 'id' | 'estado' | 'creadaPor' | 'creadaEn' | 'golpes'>): string {
+    const partida = {
+      ...copia(nueva), id: crypto.randomUUID(), estado: 'en_juego' as const,
+      creadaPor: golf.identidad!.id, creadaEn: new Date().toISOString(),
+    }
+    datos.value.partidas[partida.id] = { ...copia(partida), golpes: {} }
+    for (const j of partida.jugadores) {
+      const jugador = datos.value.jugadores.find(x => x.id === j.id)
+      if (jugador && j.indice !== null) jugador.indice = j.indice
+    }
+    encolar({ grupo: partida.id, tipo: 'partida', partida })
+    return partida.id
+  }
+
+  function editarPartida(id: string, cambios: CambiosPartida) {
+    const p = datos.value.partidas[id]
+    if (!p) return
+    if (cambios.estado === 'borrada') delete datos.value.partidas[id]
+    else if (cambios.estado) p.estado = cambios.estado
+    if (cambios.ligaId !== undefined) p.ligaId = cambios.ligaId
+    for (const j of p.jugadores) j.hcp = cambios.hcp?.[j.id] ?? j.hcp
+    encolar({ grupo: id, tipo: 'cambios', cambios })
+  }
+
+  function apuntar(partidaId: string, jugador: string, hoyo: number, cambios: Partial<Apunte>) {
+    const p = datos.value.partidas[partidaId]
+    if (!p || p.estado !== 'en_juego') return
+    const clave = claveGolpe(jugador, hoyo)
+    const antes: Golpe = p.golpes[clave] ?? { ...SIN_APUNTAR, version: 0 }
+    const ahora: Golpe = { ...antes, ...cambios, sucio: true }
+    // Cambiarlo despues de ver el conflicto es elegir lo de este movil
+    if (antes.conflicto) {
+      ahora.version = antes.conflicto.version
+      delete ahora.conflicto
+    }
+    p.golpes[clave] = ahora
+    pedirGolpes(partidaId)
+  }
+
+  function pedirGolpes(partidaId: string) {
+    // El ultimo aviso de la partida sirve si aun no hay nada detras de el
+    const ultima = datos.value.cola.filter(op => op.grupo === partidaId).at(-1)
+    if (ultima?.tipo !== 'golpes') return encolar({ grupo: partidaId, tipo: 'golpes' })
+    guardar()
+    pedirSubida()
+  }
+
+  /** Dos moviles apuntaron distinto: quedarse con lo de aqui o con lo del otro */
+  function resolver(partidaId: string, clave: string, conLoMio: boolean) {
+    const g = datos.value.partidas[partidaId]?.golpes[clave]
+    if (!g?.conflicto) return
+    const { version, por: _por, ...suyo } = g.conflicto
+    datos.value.partidas[partidaId]!.golpes[clave] = conLoMio
+      ? { ...apunteDe(g), version, sucio: true }
+      : { ...apunteDe(suyo), version }
+    pedirGolpes(partidaId)
+  }
+
+  // ---------- Subida y descarga ----------
+
+  function hoyosPorSubir(p: Partida | undefined): HoyoSubido[] {
+    return Object.entries(p?.golpes ?? {})
+      .filter(([, g]) => g.sucio && !g.conflicto)
+      .map(([clave, g]) => {
+        const [jugador, hoyo] = clave.split(':')
+        return { jugador: jugador!, hoyo: Number(hoyo), version: g.version, ...apunteDe(g) }
+      })
+  }
+
+  async function subirGolpes(partidaId: string): Promise<Fallo | null> {
+    for (;;) {
+      const lote = hoyosPorSubir(datos.value.partidas[partidaId])
+      if (!lote.length) return null
+      const { datos: respuesta, fallo } = await servicio.subirGolpes(partidaId, dispositivo(), lote)
+      if (fallo) return fallo
+      const golpes = datos.value.partidas[partidaId]?.golpes
+      if (!golpes) return null
+      for (const r of respuesta) {
+        const clave = claveGolpe(r.jugador, r.hoyo)
+        const g = golpes[clave]
+        const enviado = lote.find(x => claveGolpe(x.jugador, x.hoyo) === clave)
+        if (!g || !enviado) continue
+        if (r.conflicto) {
+          g.conflicto = { ...r.conflicto, version: r.version }
+          continue
+        }
+        g.version = r.version
+        // Si se cambio mientras subia, sigue sucio y va en el lote siguiente
+        if (iguales(g, enviado)) delete g.sucio
+      }
+      guardar()
+    }
+  }
+
+  async function subir(op: Operacion): Promise<Fallo | null> {
+    switch (op.tipo) {
+      case 'campo': return (await servicio.subirCampo(op.campo)).fallo
+      case 'liga': return (await servicio.subirLiga(op.liga)).fallo
+      case 'invitado': return (await servicio.subirInvitado(op.grupo, op.apodo)).fallo
+      case 'partida': return (await servicio.subirPartida(op.partida)).fallo
+      case 'cambios': return (await servicio.subirCambios(op.grupo, op.cambios)).fallo
+      case 'golpes': return subirGolpes(op.grupo)
+    }
+  }
+
+  /** Vacia la cola en orden. Se para si no hay conexion. */
+  async function vaciarCola(): Promise<Fallo | null> {
+    const usuario = userId
+    for (;;) {
+      const op = datos.value.cola.find(o => !(o.grupo in datos.value.rechazos))
+      if (!op) return null
+      const f = await subir(op)
+      if (userId !== usuario) return null // ha cambiado la cuenta a mitad
+      if (f?.tipo === 'conexion') return f
+      if (f) {
+        datos.value.rechazos[op.grupo] = f.codigo
+      } else {
+        // Por contenido: otra pestana puede haber recargado la cola entera
+        const texto = JSON.stringify(op)
+        const i = datos.value.cola.findIndex(o => JSON.stringify(o) === texto)
+        const quedan = op.tipo === 'golpes' && hoyosPorSubir(datos.value.partidas[op.grupo]).length > 0
+        if (i >= 0 && !quedan) datos.value.cola.splice(i, 1)
+      }
+      guardar()
+    }
+  }
+
+  function mezclar(n: Novedades) {
+    const d = datos.value
+    const pendiente = (tipo: Operacion['tipo'], id: string) => d.cola.some(op => op.tipo === tipo && op.grupo === id)
+    const conLoPendiente = <T extends { id: string }>(suyos: T[], mios: T[], tipo: Operacion['tipo']) => [
+      ...suyos.map(s => (pendiente(tipo, s.id) && mios.find(m => m.id === s.id)) || s),
+      ...mios.filter(m => pendiente(tipo, m.id) && !suyos.some(s => s.id === m.id)),
+    ]
+    d.jugadores = conLoPendiente(n.jugadores, d.jugadores, 'invitado')
+    d.campos = conLoPendiente(n.campos, d.campos, 'campo')
+    d.ligas = conLoPendiente(n.ligas, d.ligas, 'liga')
+
+    // Descarga completa: lo que el servidor no trae y no esta por subir, sobra
+    if (!d.desde) {
+      const vigentes = new Set([...n.partidas.map(p => p.id), ...d.cola.map(op => op.grupo)])
+      for (const id of Object.keys(d.partidas)) if (!vigentes.has(id)) delete d.partidas[id]
+    }
+
+    for (const { golpes, ...cabecera } of n.partidas) {
+      const { id, estado } = cabecera
+      const cambiada = pendiente('cambios', id)
+      const mia = d.partidas[id]
+      if (estado === 'borrada') {
+        delete d.partidas[id]
+        d.cola = d.cola.filter(op => op.grupo !== id)
+        delete d.rechazos[id]
+        continue
+      }
+      if (!mia && cambiada) continue // borrada aqui, aun sin subir
+      const suyos: Record<string, Golpe> = {}
+      for (const { jugador, hoyo, version, ...apunte } of golpes) {
+        suyos[claveGolpe(jugador, hoyo)] = { ...apunteDe(apunte as Apunte), version }
+      }
+      for (const [clave, g] of Object.entries(mia?.golpes ?? {})) {
+        if (g.sucio && !(suyos[clave] && iguales(suyos[clave], g))) suyos[clave] = g
+      }
+      d.partidas[id] = { ...(mia && cambiada ? mia : { ...cabecera, estado }), golpes: suyos }
+    }
+    d.desde = new Date(Date.parse(n.ahora) - SOLAPE_MS).toISOString()
+  }
+
+  /** Sube lo pendiente y baja lo nuevo. Llamadas simultaneas comparten la misma. */
+  function sincronizar(): Promise<void> {
+    if (!userId) return Promise.resolve()
+    clearTimeout(reloj)
+    enCurso ??= (async () => {
+      sincronizando.value = true
+      const usuario = userId
+      fallo.value = await vaciarCola()
+      if (fallo.value || userId !== usuario) return
+      const res = await servicio.descargar(datos.value.desde)
+      if (userId !== usuario) return
+      fallo.value = res.fallo
+      if (!res.datos) return
+      mezclar(res.datos)
+      guardar()
+    })().finally(() => {
+      sincronizando.value = false
+      enCurso = null
+      // Lo cambiado durante la descarga no puede esperar al siguiente toque
+      if (!fallo.value && datos.value.cola.some(op => !(op.grupo in datos.value.rechazos))) pedirSubida()
+    })
+    return enCurso
+  }
+
+  /** Vuelve a intentar un grupo rechazado, reabriendo la partida si hace falta */
+  function reintentar(grupo: string, reabrir = false) {
+    delete datos.value.rechazos[grupo]
+    if (reabrir) {
+      const p = datos.value.partidas[grupo]
+      if (p) p.estado = 'en_juego'
+      datos.value.cola.unshift({ grupo, tipo: 'cambios', cambios: { estado: 'en_juego' } })
+    }
+    guardar()
+    void sincronizar()
+  }
+
+  /** Renuncia a lo que no se ha podido subir y se queda con lo del servidor */
+  function descartar(grupo: string) {
+    delete datos.value.rechazos[grupo]
+    delete datos.value.partidas[grupo]
+    datos.value.cola = datos.value.cola.filter(op => op.grupo !== grupo)
+    datos.value.desde = null
+    guardar()
+    void sincronizar()
+  }
+
+  /** Todo lo que hay en el movil, para la copia de seguridad */
+  function exportar(): string {
+    const { jugadores, campos, ligas, partidas } = datos.value
+    return JSON.stringify({ app: 'MimesGolf', fecha: new Date().toISOString(), jugadores, campos, ligas, partidas }, null, 1)
+  }
+
+  return {
+    datos, partidas, enJuego, pendientes, sincronizando, fallo, sinEspacio,
+    apodo, guardarCampo, guardarLiga, crearInvitado, crearPartida, editarPartida, apuntar, resolver,
+    sincronizar, reintentar, descartar, exportar,
+  }
+})

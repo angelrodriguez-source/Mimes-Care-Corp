@@ -6,17 +6,21 @@ Al borrar desde la CLI con `git push origin --delete` el servidor devuelve 403
 (restriccion del entorno de Claude Code). Hay que borrarlas manualmente desde
 la UI de GitHub en Settings > Branches o desde la vista de ramas del repo:
 
-- [ ] `claude/select-project-idea-KsKVH` — mergeada en main (feature: recompensas diarias por login, v5)
 - [ ] `claude/tutorial-interactivo` — mergeada en main (feature: tutorial interactivo con spotlight, v6)
 
 ## Accion requerida del usuario
 
-- [ ] **Crear el primer administrador de MimesGolf** con el SQL de
-  [09-MIMESGOLF.md](09-MIMESGOLF.md), despues de publicar el esqueleto
+- [ ] **Abrir el enlace de estreno de MimesGolf** despues de publicar, para quedar como
+  administrador (ver [09-MIMESGOLF.md](09-MIMESGOLF.md))
+- [ ] Borrar en GitHub la rama `claude/tutorial-interactivo`
 
 ## MimesGolf
 
-Fases y preguntas abiertas en [09-MIMESGOLF.md](09-MIMESGOLF.md).
+Primera version hecha el 2026-12-26 (partidas, golpes, ligas y numeros); ideas para
+despues en [09-MIMESGOLF.md](09-MIMESGOLF.md).
+
+- [ ] Volcado automatico de la base de datos en un sitio privado (ahora: copia manual desde Inicio)
+- [ ] Anadir o quitar jugadores de una partida ya empezada
 
 ## Pendiente en Mimes (visto el 2026-12-25)
 

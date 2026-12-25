@@ -4,18 +4,39 @@ import { onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
+import { usePartidasStore } from '../stores/partidasStore'
 import { guardarDestino } from '../utils/destino'
 import '../golf.css'
 
 const router = useRouter()
 const golf = useGolfStore()
 const userStore = useUserStore()
+const partidas = usePartidasStore()
 
 // Se ha cerrado la sesion o han dado de baja al jugador mientras miraba
 watch(() => golf.identidad, id => { if (!id) router.replace({ name: 'portada' }) })
 
-onMounted(() => window.addEventListener('online', golf.comprobar))
-onUnmounted(() => window.removeEventListener('online', golf.comprobar))
+function reintentar() {
+  void golf.comprobar()
+  void partidas.sincronizar()
+}
+
+// Con una partida en marcha se mira cada poco lo que apuntan los demas
+const CADA_MS = 20000
+let reloj: ReturnType<typeof setInterval>
+const alVolver = () => { if (!document.hidden) void partidas.sincronizar() }
+
+onMounted(() => {
+  void partidas.sincronizar()
+  reloj = setInterval(() => { if (partidas.enJuego.length || partidas.pendientes) alVolver() }, CADA_MS)
+  window.addEventListener('online', reintentar)
+  document.addEventListener('visibilitychange', alVolver)
+})
+onUnmounted(() => {
+  clearInterval(reloj)
+  window.removeEventListener('online', reintentar)
+  document.removeEventListener('visibilitychange', alVolver)
+})
 
 // No se olvida la identidad: si cancela en Google, sigue dentro
 function volverAEntrar() {
@@ -26,9 +47,13 @@ function volverAEntrar() {
 
 <template>
   <div class="marco">
-    <p v-if="golf.estado === 'error'" class="franja">
-      Sin conexión con el servidor.
-      <button @click="golf.comprobar()">Reintentar</button>
+    <p v-if="partidas.sinEspacio" class="franja" role="alert">
+      El móvil no deja guardar. No cierres la app hasta tener cobertura.
+      <button @click="reintentar">Subir ya</button>
+    </p>
+    <p v-else-if="golf.estado === 'error' || (golf.estado === 'miembro' && partidas.fallo)" class="franja">
+      Sin conexión con el servidor. Lo que apuntes se guarda en el móvil.
+      <button @click="reintentar">Reintentar</button>
     </p>
     <p v-else-if="golf.estado === 'sin_sesion'" class="franja">
       Tu sesión ha caducado.
@@ -39,6 +64,8 @@ function volverAEntrar() {
 
     <nav class="barra" aria-label="MimesGolf">
       <RouterLink :to="{ name: 'golf-inicio' }" exact-active-class="activo">Inicio</RouterLink>
+      <RouterLink :to="{ name: 'golf-ligas' }" exact-active-class="activo">Ligas</RouterLink>
+      <RouterLink :to="{ name: 'golf-numeros' }" exact-active-class="activo">Números</RouterLink>
       <RouterLink :to="{ name: 'golf-jugadores' }" exact-active-class="activo">Jugadores</RouterLink>
     </nav>
   </div>
@@ -78,6 +105,7 @@ function volverAEntrar() {
   min-height: 60px;
   border-top: 4px solid transparent;
   color: #d5e6db;
+  font-size: 16px;
   font-weight: 600;
   text-decoration: none;
 }

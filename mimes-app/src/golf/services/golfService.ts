@@ -4,6 +4,7 @@
  */
 import { supabase } from '../../services/supabase'
 import { conLimite } from '../utils/conLimite'
+import type { Apunte, Campo, JugadorBasico, Liga, Partida } from '../logica/tipos'
 
 export type Rol = 'admin' | 'jugador'
 
@@ -67,4 +68,73 @@ function mensajeDeError(error: { code?: string } | null): string | null {
   if (error.code === '23505') return 'Ese correo ya está en la lista.'
   if (error.code === '23514') return 'Revisa el apodo (máximo 30 letras) y el correo.'
   return 'No se ha podido guardar. Comprueba la conexión y vuelve a intentarlo.'
+}
+
+// ------------------------------------------------------------
+// Partidas (v18). Las usa el store de partidas, que guarda primero en el movil
+// ------------------------------------------------------------
+
+/** Por que ha fallado una subida. 'rechazo' no se arregla reintentando. */
+export interface Fallo {
+  tipo: 'conexion' | 'rechazo'
+  codigo: string
+}
+type Respuesta<T> = { datos: T; fallo: null } | { datos: null; fallo: Fallo }
+
+const LIMITE_SUBIDA_MS = 15000
+
+async function llamar<T>(funcion: string, parametros: object): Promise<Respuesta<T>> {
+  const pedir = async (): Promise<Respuesta<T>> => {
+    const { data, error } = await supabase.rpc(funcion, parametros)
+    if (!error) return { datos: data as T, fallo: null }
+    // GF: reglas nuestras. 22 y 23: dato que la base de datos no admite. El
+    // resto (sin red, sesion caducada, servidor caido) se reintenta mas tarde
+    const tipo = /^(GF|22|23)/.test(error.code ?? '') ? 'rechazo' : 'conexion'
+    return { datos: null, fallo: { tipo, codigo: error.code ?? '' } }
+  }
+  return conLimite(pedir(), LIMITE_SUBIDA_MS, { datos: null, fallo: { tipo: 'conexion', codigo: 'LIMITE' } })
+}
+
+export interface HoyoSubido extends Apunte {
+  jugador: string
+  hoyo: number
+  version: number
+}
+
+export interface RespuestaHoyo {
+  jugador: string
+  hoyo: number
+  version: number
+  conflicto?: Apunte & { por: string }
+}
+
+export interface Novedades {
+  ahora: string
+  jugadores: JugadorBasico[]
+  campos: Campo[]
+  ligas: Liga[]
+  partidas: (Omit<Partida, 'golpes' | 'estado'> & { estado: Partida['estado'] | 'borrada'; golpes: HoyoSubido[] })[]
+}
+
+export interface CambiosPartida {
+  estado?: Partida['estado'] | 'borrada'
+  ligaId?: string | null
+  hcp?: Record<string, number>
+}
+
+export const descargar = (desde: string | null) => llamar<Novedades>('golf_sincronizar', { p_desde: desde })
+export const subirCampo = (campo: Campo) => llamar<null>('golf_guardar_campo', { p: campo })
+export const subirLiga = (liga: Liga) => llamar<null>('golf_guardar_liga', { p: liga })
+export const subirInvitado = (id: string, apodo: string) => llamar<null>('golf_crear_invitado', { p_id: id, p_apodo: apodo })
+export const subirPartida = (partida: Omit<Partida, 'golpes'>) => llamar<null>('golf_crear_partida', { p: partida })
+export const subirCambios = (id: string, cambios: CambiosPartida) => llamar<null>('golf_editar_partida', { p_id: id, p_cambios: cambios })
+export const subirGolpes = (id: string, dispositivo: string, golpes: HoyoSubido[]) =>
+  llamar<RespuestaHoyo[]>('golf_apuntar', { p_partida: id, p_dispositivo: dispositivo, p_golpes: golpes })
+
+/** Primer administrador, con el codigo de un solo uso */
+export async function estrenar(codigo: string, apodo: string): Promise<'ok' | 'sin_google' | 'no_vale' | 'error'> {
+  const { fallo } = await llamar<null>('golf_estrenar', { p_codigo: codigo, p_apodo: apodo })
+  if (!fallo) return 'ok'
+  if (fallo.codigo === '42501') return 'sin_google'
+  return fallo.codigo === 'GF004' ? 'no_vale' : 'error'
 }

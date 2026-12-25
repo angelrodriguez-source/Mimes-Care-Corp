@@ -20,6 +20,12 @@ Hash mode (`createWebHashHistory`) para compatibilidad con GitHub Pages.
 |------|--------|-------|-----------|-------------|
 | `/` | portada | golf/PortadaView | No | Portada de MimesGolf, con acceso a Mimes abajo |
 | `/golf` | golf-inicio | golf/InicioView | Lista de jugadores | Inicio de MimesGolf |
+| `/estreno/:codigo?` | estreno | golf/EstrenoView | No | Alta del primer administrador |
+| `/golf/nueva` | golf-nueva | golf/NuevaPartidaView | Lista de jugadores | Empezar una partida |
+| `/golf/partida/:id` | golf-partida | golf/PartidaView | Lista de jugadores | Apuntar, resultado y tarjeta |
+| `/golf/campo/:id?` | golf-campo | golf/CampoView | Lista de jugadores | Crear o corregir un campo |
+| `/golf/ligas` | golf-ligas | golf/LigasView | Lista de jugadores | Clasificaciones |
+| `/golf/numeros` | golf-numeros | golf/NumerosView | Lista de jugadores | Estadisticas |
 | `/golf/jugadores` | golf-jugadores | golf/JugadoresView | Lista de jugadores | El grupo; el admin lo gestiona |
 | `/mimes` | login | LoginView | No* | Login/registro. Redirige a /dashboard si ya logueado |
 | `/mimes/dashboard` | dashboard | DashboardView | Si | Hub principal: mis mimes, mimes a cargo, adoptar |
@@ -29,6 +35,13 @@ Hash mode (`createWebHashHistory`) para compatibilidad con GitHub Pages.
 Las rutas anteriores (`/dashboard`, `/care/:id`, `/explore`) redirigen a las nuevas. El login con Google vuelve siempre a `/`; `golf/utils/destino.ts` recuerda a que app se queria entrar.
 
 *Guard*: `router.beforeEach` espera `userStore.waitUntilReady()` antes de decidir (la ruta `explore` es la unica que no espera). Rutas protegidas redirigen a login si no hay sesion; login redirige a dashboard si ya la hay. Ya no existe el gap durante la inicializacion de auth.
+
+## MimesGolf (`src/golf/`)
+
+- `logica/`: tipos, puntuacion, estadisticas y textos. Funciones puras, con tests.
+- `services/golfService.ts`: unico sitio que habla con Supabase. Distingue fallo de conexion y rechazo.
+- `stores/golfStore.ts`: quien ha entrado. `stores/partidasStore.ts`: partidas, campos y ligas,
+  guardados primero en el movil y subidos con una cola (ver 09-MIMESGOLF.md).
 
 ## Estado Global (`src/stores/userStore.ts`)
 

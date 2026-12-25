@@ -19,11 +19,23 @@ const router = createRouter({
       meta: { golf: true },
     },
     {
+      // Enlace de un solo uso para el primer administrador
+      path: '/estreno/:codigo?',
+      name: 'estreno',
+      component: () => import('../golf/views/EstrenoView.vue'),
+      meta: { golf: true },
+    },
+    {
       path: '/golf',
       component: () => import('../golf/views/GolfLayout.vue'),
       meta: { golf: true, soloJugadores: true },
       children: [
         { path: '', name: 'golf-inicio', component: () => import('../golf/views/InicioView.vue') },
+        { path: 'nueva', name: 'golf-nueva', component: () => import('../golf/views/NuevaPartidaView.vue') },
+        { path: 'partida/:id', name: 'golf-partida', component: () => import('../golf/views/PartidaView.vue') },
+        { path: 'campo/:id?', name: 'golf-campo', component: () => import('../golf/views/CampoView.vue') },
+        { path: 'ligas', name: 'golf-ligas', component: () => import('../golf/views/LigasView.vue') },
+        { path: 'numeros', name: 'golf-numeros', component: () => import('../golf/views/NumerosView.vue') },
         { path: 'jugadores', name: 'golf-jugadores', component: () => import('../golf/views/JugadoresView.vue') },
       ],
     },
@@ -67,6 +79,7 @@ router.beforeEach(async (to) => {
     // la portada se pinta sin esperar a nada.
     const destino = consumirDestino()
     if (!destino) return true
+    if (destino === 'estreno') return { name: 'estreno' }
     await userStore.waitUntilReady()
     if (destino === 'mimes') return { name: userStore.isLoggedIn ? 'dashboard' : 'login' }
     return userStore.isLoggedIn ? { name: 'golf-inicio' } : true

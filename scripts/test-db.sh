@@ -26,5 +26,7 @@ SUPABASE_DB_URL="$TEST_DB_URL" bash scripts/apply-migrations.sh
 SUPABASE_DB_URL="$TEST_DB_URL" bash scripts/apply-migrations.sh | tee /dev/stderr | grep -q "^Hecho: 0 aplicadas"
 
 echo "== Permisos"
-PGOPTIONS='-c client_min_messages=notice' sql -o /dev/null -f supabase/tests/golf_permisos.sql 2>&1 | sed 's/^.*NOTICE:  //'
+for f in supabase/tests/golf_*.sql; do
+  PGOPTIONS='-c client_min_messages=notice' sql -o /dev/null -f "$f" 2>&1 | sed 's/^.*NOTICE:  //'
+done
 echo "== Todo correcto"

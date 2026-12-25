@@ -92,9 +92,36 @@ Jugadores de MimesGolf. Ver [09-MIMESGOLF.md](09-MIMESGOLF.md).
 | `email` | TEXT UNIQUE | En minusculas. null = invitado sin acceso. Solo lo lee el admin |
 | `rol` | TEXT | 'admin' o 'jugador'. No se cambia desde la app |
 | `activo` | BOOLEAN | false = de baja. No se borran filas |
+| `indice` | NUMERIC(3,1) | Ultimo indice de handicap usado (v18) |
 
 Funciones: `golf_yo()` (que soy: miembro, no_invitado o sin_google), `golf_mi_id()`,
 `golf_es_miembro()`, `golf_es_admin()`, `golf_admin_jugadores()` (lista con correos).
+
+### Partidas de golf (v18)
+
+Tablas cerradas (sin GRANT ni policies); se usan solo por las funciones de abajo.
+
+| Tabla | Que guarda |
+|-------|------------|
+| `golf_campos` | Nombre, `hoyos` JSONB `[{n, par, hcp}]`, `barras` JSONB `[{nombre, slope, valor}]` |
+| `golf_ligas` | Nombre, `mejores` (cuantas partidas cuentan; null = todas), activa |
+| `golf_partidas` | Copia del campo, fecha, modalidad, porcentaje, estado (`en_juego`, `cerrada`, `borrada`), liga |
+| `golf_partida_jugadores` | Quien juega, indice, barra y golpes que recibe |
+| `golf_golpes` | Un hoyo de un jugador: golpes o raya, putts, salida, penalidad, bunker, `version` |
+| `golf_historial` | Que habia antes de cada correccion y quien la hizo |
+| `golf_estreno` | Hash del codigo de un solo uso del primer admin |
+
+| Funcion | Que hace |
+|---------|----------|
+| `golf_sincronizar(desde)` | Jugadores, campos y ligas, y las partidas cambiadas desde esa fecha |
+| `golf_guardar_campo(p)`, `golf_guardar_liga(p)`, `golf_crear_invitado(id, apodo)` | Altas y correcciones de cualquier jugador |
+| `golf_crear_partida(p)` | Alta; repetirla no cambia nada |
+| `golf_editar_partida(id, cambios)` | Estado, liga y golpes recibidos. Solo quien juega, quien la creo o el admin |
+| `golf_apuntar(partida, dispositivo, golpes)` | Lote de hoyos. Devuelve version o conflicto por cada uno |
+| `golf_estrenar(codigo, apodo)` | Primer administrador |
+
+Errores propios: `GF001` cerrada, `GF002` no existe, `GF003` sin permiso, `GF004` codigo no
+valido, `GF005` numero de jugadores, `GF006` hoyo que no se juega.
 
 La v15 (`_heartbeat`, `keepalive_ping()`) es el latido del keepalive. La v17 cierra
 `log_pm` y `create_starter_mime` y guarda solo el nombre de pila de Google.
