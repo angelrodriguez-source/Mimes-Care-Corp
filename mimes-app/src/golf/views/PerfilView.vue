@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
+import { golpesEnCsv } from '../logica/exportar'
 import { COLORES, colorDe, escribirIndice, hoy, inicialesDe, leerIndice } from '../logica/texto'
 import type { Perfil } from '../logica/tipos'
 import IconoLinea from '../components/IconoLinea.vue'
@@ -53,11 +54,13 @@ function quitarPlantilla(id: string) {
   store.guardarPerfil({ perfil: { ...yo.value.perfil, plantillas: perfil.value.plantillas } })
 }
 
-function guardarCopia() {
-  const url = URL.createObjectURL(new Blob([store.exportar()], { type: 'application/json' }))
-  Object.assign(document.createElement('a'), { href: url, download: `mimesgolf-${hoy()}.json` }).click()
+function bajar(contenido: string, tipo: string, extension: string) {
+  const url = URL.createObjectURL(new Blob([contenido], { type: tipo }))
+  Object.assign(document.createElement('a'), { href: url, download: `mimesgolf-${hoy()}.${extension}` }).click()
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
+const guardarCopia = () => bajar(store.exportar(), 'application/json', 'json')
+const guardarGolpes = () => bajar(golpesEnCsv(store.partidas, store.apodo), 'text/csv;charset=utf-8', 'csv')
 
 async function salir() {
   if (store.pendientes && !confirm('Hay cambios sin subir. Se quedan en este móvil hasta que vuelvas a entrar. ¿Cerrar sesión?')) return
@@ -133,9 +136,10 @@ async function salir() {
         <RouterLink :to="{ name: 'golf-admin' }"><span><IconoLinea nombre="escudo" :lado="20" /> Administración</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
       </li>
       <li><button @click="guardarCopia"><span><IconoLinea nombre="tarjeta" :lado="20" /> Guardar una copia de todo</span></button></li>
+      <li><button @click="guardarGolpes"><span><IconoLinea nombre="barras" :lado="20" /> Golpes para hoja de cálculo</span></button></li>
       <li><button @click="salir"><span><IconoLinea nombre="salir" :lado="20" /> Cerrar sesión</span></button></li>
     </ul>
-    <p class="g-ayuda pie">Tus datos son tuyos: la copia lleva todas las partidas, campos y ligas que hay en este móvil.</p>
+    <p class="g-ayuda pie">Tus datos son tuyos: la copia lleva todas las partidas, campos y ligas que hay en este móvil, y la hoja de cálculo, cada golpe apuntado.</p>
   </template>
 </template>
 
