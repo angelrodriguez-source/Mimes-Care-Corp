@@ -22,6 +22,8 @@ permissions:
 
 jobs:
   migrar:
+    # A mano se puede elegir rama: contra produccion, solo lo que esta en main
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

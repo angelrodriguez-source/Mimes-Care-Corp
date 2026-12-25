@@ -2,14 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
 const falso = vi.hoisted(() => ({
-  user: { isLoggedIn: true, user: { id: 'u1' } as { id: string } | null, waitUntilReady: () => Promise.resolve() },
+  getSession: vi.fn(),
   quienSoy: vi.fn(),
   avisar: (() => {}) as (evento: string, sesion: unknown) => void,
 }))
-vi.mock('../../stores/userStore', () => ({ useUserStore: () => falso.user }))
 vi.mock('../services/golfService', () => ({ quienSoy: falso.quienSoy }))
 vi.mock('../../services/supabase', () => ({
-  supabase: { auth: { onAuthStateChange: (cb: typeof falso.avisar) => { falso.avisar = cb } } },
+  supabase: { auth: { getSession: falso.getSession, onAuthStateChange: (cb: typeof falso.avisar) => { falso.avisar = cb } } },
 }))
 
 import { useGolfStore } from '../stores/golfStore'
@@ -28,8 +27,7 @@ function preparar(guardada: unknown = null) {
 }
 
 beforeEach(() => {
-  falso.user.isLoggedIn = true
-  falso.user.waitUntilReady = () => Promise.resolve()
+  falso.getSession.mockReset().mockResolvedValue({ data: { session: { user: { id: 'u1' } } }, error: null })
   falso.quienSoy.mockReset()
 })
 
@@ -53,7 +51,7 @@ describe('identidad en MimesGolf', () => {
   it('la conserva sin cobertura, aunque supabase-js no responda nunca', async () => {
     vi.useFakeTimers()
     const golf = preparar(LUIS)
-    falso.user.waitUntilReady = () => new Promise(() => {})
+    falso.getSession.mockReturnValue(new Promise(() => {}))
     const comprobacion = golf.comprobar()
     await vi.advanceTimersByTimeAsync(8000)
     await comprobacion
@@ -62,9 +60,17 @@ describe('identidad en MimesGolf', () => {
     expect(golf.identidad).toEqual(LUIS)
   })
 
+  it('sin red no dice que la sesion ha caducado', async () => {
+    const golf = preparar(LUIS)
+    falso.getSession.mockResolvedValue({ data: { session: null }, error: { name: 'AuthRetryableFetchError' } })
+    await golf.comprobar()
+    expect(golf.estado).toBe('error')
+    expect(golf.identidad).toEqual(LUIS)
+  })
+
   it('la conserva si la sesion ha caducado', async () => {
     const golf = preparar(LUIS)
-    falso.user.isLoggedIn = false
+    falso.getSession.mockResolvedValue({ data: { session: null }, error: null })
     await golf.comprobar()
     expect(golf.estado).toBe('sin_sesion')
     expect(golf.identidad).toEqual(LUIS)

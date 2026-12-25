@@ -35,11 +35,19 @@ INSERT INTO auth.users (email, email_confirmed_at, raw_user_meta_data) VALUES
   ('Admin@Prueba.test', now(), '{"full_name":"Ana Apellido Secreto"}'),
   ('luis@prueba.test',  now(), '{}'),
   ('ajeno@prueba.test', now(), '{}'),
-  ('sinconfirmar@prueba.test', NULL, '{}');
+  ('sinverificar@prueba.test', now(), '{}'),
+  -- entro con SU Google y despues cambio el correo de la cuenta al de Marta
+  ('marta@prueba.test', now(), '{}');
+INSERT INTO auth.identities (user_id, provider, identity_data)
+  SELECT id, 'google', json_build_object(
+    'email', CASE email WHEN 'marta@prueba.test' THEN 'intruso@prueba.test' ELSE email END,
+    'email_verified', email <> 'sinverificar@prueba.test')::jsonb
+  FROM auth.users;
 INSERT INTO public.golf_jugadores (apodo, email, rol) VALUES
   ('Ana', 'admin@prueba.test', 'admin'),
   ('Luis', 'luis@prueba.test', 'jugador'),
-  ('Sin', 'sinconfirmar@prueba.test', 'jugador'),
+  ('Sin', 'sinverificar@prueba.test', 'jugador'),
+  ('Marta', 'marta@prueba.test', 'jugador'),
   ('Cunado', NULL, 'jugador');
 
 SELECT pg_temp.comprobar((SELECT p.display_name = 'Ana' FROM public.profiles p JOIN auth.users u USING (id) WHERE u.email = 'Admin@Prueba.test'), 'del nombre de Google solo se guarda el de pila');
@@ -71,17 +79,23 @@ SELECT pg_temp.comprobar(public.golf_yo()->>'estado' = 'sin_google', 'con contra
 SELECT pg_temp.comprobar((SELECT count(id) = 0 FROM public.golf_jugadores), 'con contrasena no ve jugadores');
 RESET ROLE;
 
--- --- Correo de la lista sin confirmar ---
-SELECT pg_temp.entrar('sinconfirmar@prueba.test', 'oauth');
+-- --- Correo de Google sin verificar ---
+SELECT pg_temp.entrar('sinverificar@prueba.test', 'oauth');
 SET LOCAL ROLE authenticated;
-SELECT pg_temp.comprobar(public.golf_yo()->>'estado' = 'no_invitado', 'sin confirmar no entra');
+SELECT pg_temp.comprobar(public.golf_yo()->>'estado' = 'no_invitado', 'sin verificar no entra');
+RESET ROLE;
+
+-- --- Intruso que cambio el correo de su cuenta al de una jugadora ---
+SELECT pg_temp.entrar('marta@prueba.test', 'oauth');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.comprobar(public.golf_yo()->>'estado' = 'no_invitado', 'cambiar el correo de la cuenta no suplanta a nadie');
 RESET ROLE;
 
 -- --- Jugador normal ---
 SELECT pg_temp.entrar('luis@prueba.test', 'oauth');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.comprobar(public.golf_yo()->>'apodo' = 'Luis', 'Luis entra');
-SELECT pg_temp.comprobar((SELECT count(id) = 4 FROM public.golf_jugadores), 'Luis ve a los 4 jugadores');
+SELECT pg_temp.comprobar((SELECT count(id) = 5 FROM public.golf_jugadores), 'Luis ve a los 5 jugadores');
 SELECT pg_temp.denegado('SELECT email FROM public.golf_jugadores', 'Luis no lee correos');
 SELECT pg_temp.comprobar((SELECT count(*) = 0 FROM public.golf_admin_jugadores()), 'Luis no ve correos por la funcion');
 SELECT pg_temp.denegado($$INSERT INTO public.golf_jugadores (apodo) VALUES ('X')$$, 'Luis no anade jugadores');
@@ -94,7 +108,7 @@ RESET ROLE;
 SELECT pg_temp.entrar('Admin@Prueba.test', 'oauth');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.comprobar(public.golf_yo()->>'rol' = 'admin', 'el admin entra aunque su correo lleve mayusculas');
-SELECT pg_temp.comprobar((SELECT count(email) = 3 FROM public.golf_admin_jugadores()), 'el admin ve los correos');
+SELECT pg_temp.comprobar((SELECT count(email) = 4 FROM public.golf_admin_jugadores()), 'el admin ve los correos');
 INSERT INTO public.golf_jugadores (apodo, email) VALUES ('Eva', 'eva@prueba.test');
 SELECT pg_temp.denegado($$INSERT INTO public.golf_jugadores (apodo,rol) VALUES ('Otro','admin')$$, 'el admin no nombra admins desde la app');
 SELECT pg_temp.comprobar(pg_temp.filas($$UPDATE public.golf_jugadores SET activo = false WHERE apodo = 'Ana'$$) = 0, 'el admin no puede darse de baja a si mismo');

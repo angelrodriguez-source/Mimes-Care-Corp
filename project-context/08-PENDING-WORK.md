@@ -20,6 +20,10 @@ Fases y preguntas abiertas en [09-MIMESGOLF.md](09-MIMESGOLF.md).
 
 ## Pendiente en Mimes (visto el 2026-12-25)
 
+- [ ] Quien entro con Google antes de la v17 tiene su nombre completo en `profiles`,
+  visible para cualquier usuario registrado
+- [ ] Mover `SUPABASE_DB_URL` a un Environment de GitHub limitado a `main`: ahora puede
+  leerlo un workflow de cualquier rama (solo afecta a quien pueda hacer push)
 - [ ] El "modo visita" solo esta en la interfaz: por la API, un dueno aun puede cambiar
   stats y afinidad de su Mime cedido (policy `dueno_manages_mime`) y cobrar mas PM
 - [ ] Con el modo visita, los pasos `care-actions` y `care-difficulty` del tutorial se

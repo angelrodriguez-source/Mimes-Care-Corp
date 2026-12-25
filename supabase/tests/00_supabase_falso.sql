@@ -18,6 +18,11 @@ CREATE TABLE auth.users (
   email_confirmed_at TIMESTAMPTZ,
   raw_user_meta_data JSONB DEFAULT '{}'::jsonb
 );
+CREATE TABLE auth.identities (
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL,
+  identity_data JSONB NOT NULL
+);
 CREATE FUNCTION auth.jwt() RETURNS JSONB LANGUAGE sql STABLE
   AS $$ SELECT NULLIF(current_setting('request.jwt.claims', true), '')::jsonb $$;
 CREATE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql STABLE

@@ -1,15 +1,27 @@
 <script setup lang="ts">
 /** GolfLayout.vue — Marco de la app privada: aviso de conexion y navegacion. */
-import { watch } from 'vue'
+import { onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
+import { guardarDestino } from '../utils/destino'
 import '../golf.css'
 
 const router = useRouter()
 const golf = useGolfStore()
+const userStore = useUserStore()
 
 // Se ha cerrado la sesion o han dado de baja al jugador mientras miraba
 watch(() => golf.identidad, id => { if (!id) router.replace({ name: 'portada' }) })
+
+onMounted(() => window.addEventListener('online', golf.comprobar))
+onUnmounted(() => window.removeEventListener('online', golf.comprobar))
+
+// No se olvida la identidad: si cancela en Google, sigue dentro
+function volverAEntrar() {
+  guardarDestino('golf')
+  void userStore.signInWithGoogle()
+}
 </script>
 
 <template>
@@ -20,7 +32,7 @@ watch(() => golf.identidad, id => { if (!id) router.replace({ name: 'portada' })
     </p>
     <p v-else-if="golf.estado === 'sin_sesion'" class="franja">
       Tu sesión ha caducado.
-      <button @click="golf.olvidar()">Volver a entrar</button>
+      <button @click="volverAEntrar">Volver a entrar</button>
     </p>
 
     <main class="contenido"><RouterView /></main>

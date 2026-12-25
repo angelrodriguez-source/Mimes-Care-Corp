@@ -10,7 +10,6 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { supabase } from '../../services/supabase'
-import { useUserStore } from '../../stores/userStore'
 import { quienSoy, type RespuestaYo, type Rol } from '../services/golfService'
 import { conLimite } from '../utils/conLimite'
 
@@ -35,8 +34,6 @@ function leerGuardada(): Identidad | null {
 }
 
 export const useGolfStore = defineStore('golf', () => {
-  const userStore = useUserStore()
-
   const identidad = ref<Identidad | null>(leerGuardada())
   const estado = ref<Estado>('sin_comprobar')
   const esAdmin = computed(() => identidad.value?.rol === 'admin')
@@ -49,20 +46,23 @@ export const useGolfStore = defineStore('golf', () => {
     localStorage.removeItem(CLAVE)
   }
 
-  async function preguntar(): Promise<RespuestaYo | { estado: 'sin_sesion' }> {
-    await userStore.waitUntilReady()
-    return userStore.isLoggedIn ? quienSoy() : { estado: 'sin_sesion' }
+  async function preguntar(): Promise<{ yo: RespuestaYo | { estado: 'sin_sesion' }; userId?: string }> {
+    const { data, error } = await supabase.auth.getSession()
+    // Con error no es que no haya sesion: es que no se ha podido renovar (sin red)
+    if (error) return { yo: { estado: 'error' } }
+    if (!data.session) return { yo: { estado: 'sin_sesion' } }
+    return { yo: await quienSoy(), userId: data.session.user.id }
   }
 
   /** Pregunta al servidor quien soy. Llamadas simultaneas comparten la respuesta. */
   function comprobar(): Promise<void> {
-    enCurso ??= conLimite(preguntar(), LIMITE_MS, { estado: 'error' as const })
-      .then(res => {
-        estado.value = res.estado
-        if (res.estado === 'miembro') {
-          identidad.value = { userId: userStore.user!.id, id: res.id, apodo: res.apodo, rol: res.rol }
+    enCurso ??= conLimite(preguntar(), LIMITE_MS, { yo: { estado: 'error' } })
+      .then(({ yo, userId }) => {
+        estado.value = yo.estado
+        if (yo.estado === 'miembro' && userId) {
+          identidad.value = { userId, id: yo.id, apodo: yo.apodo, rol: yo.rol }
           localStorage.setItem(CLAVE, JSON.stringify(identidad.value))
-        } else if (res.estado === 'no_invitado' || res.estado === 'sin_google') {
+        } else if (yo.estado === 'no_invitado' || yo.estado === 'sin_google') {
           identidad.value = null
           localStorage.removeItem(CLAVE)
         }
@@ -76,6 +76,9 @@ export const useGolfStore = defineStore('golf', () => {
   supabase.auth.onAuthStateChange((evento, sesion) => {
     const otraCuenta = !!sesion && !!identidad.value && sesion.user.id !== identidad.value.userId
     if (evento === 'SIGNED_OUT' || otraCuenta) olvidar()
+    // Ha vuelto la cobertura y la sesion se ha renovado sola. Fuera del
+    // callback: dentro, supabase-js tiene cogido el lock de la sesion
+    else if (evento === 'TOKEN_REFRESHED' && estado.value === 'error') setTimeout(comprobar, 0)
   })
 
   return { identidad, estado, esAdmin, comprobar, olvidar }

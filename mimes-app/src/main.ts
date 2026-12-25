@@ -51,8 +51,13 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       // Cuando el SW nuevo toma el control (tras aceptar), recargar una vez
       // En la primera visita no habia ninguno: tomar el control no es una
       // version nueva y no hay que recargar
-      let recargado = !navigator.serviceWorker.controller
+      let primeraVisita = !navigator.serviceWorker.controller
+      let recargado = false
       navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (primeraVisita) {
+          primeraVisita = false
+          return
+        }
         if (recargado) return
         recargado = true
         window.location.reload()

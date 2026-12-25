@@ -6,16 +6,20 @@
  * actualizar) y MimesGolf queda entero en el movil desde la primera
  * visita, aunque alguna pantalla no se haya abierto nunca con cobertura.
  *
- *  - Navegaciones (HTML): red primero, con limite de tiempo; si no, cache
+ *  - Navegaciones (HTML): siempre el guardado en esta version. El HTML y sus
+ *    archivos van juntos: con mala cobertura podia llegar el HTML nuevo sin
+ *    ellos y dejar la app en blanco. Se cambia de version entera, al aceptar
+ *    el aviso o al cerrar la app
  *  - Assets con hash de Vite (/assets/): cache primero (son inmutables)
  *  - Resto: red con fallback a cache
  */
 const CACHE = 'mimes-__VERSION__'
 const PRECACHE = __PRECACHE__
-const LIMITE_RED_MS = 4000
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)))
+  // 'reload': sin pasar por la cache HTTP, que podria dar el HTML anterior
+  const peticiones = PRECACHE.map((ruta) => new Request(ruta, { cache: 'reload' }))
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(peticiones)))
 })
 
 // La app envia SKIP_WAITING cuando el usuario acepta actualizar
@@ -60,25 +64,11 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Navegaciones y demas: red primero, cache si estamos offline. Con mala
-  // cobertura la red no falla, se queda colgada: por eso el limite.
-  const desdeRed = fetch(request).then((res) => {
-    if (res.ok) {
-      const copy = res.clone()
-      caches.open(CACHE).then((cache) => cache.put(request, copy))
-    }
-    return res
-  })
-  const desdeCache = () =>
-    caches.match(request, { ignoreSearch: request.mode === 'navigate', ignoreVary: true }).then((hit) => hit ?? caches.match('./'))
+  if (request.mode === 'navigate') {
+    event.respondWith(caches.match('./', { ignoreVary: true }).then((hit) => hit ?? fetch(request)))
+    return
+  }
 
-  event.respondWith(
-    new Promise((resolver, rechazar) => {
-      const reloj = setTimeout(() => desdeCache().then((hit) => hit && resolver(hit)), LIMITE_RED_MS)
-      desdeRed
-        .then(resolver)
-        .catch(() => desdeCache().then((hit) => (hit ? resolver(hit) : rechazar(new Error('sin red')))))
-        .finally(() => clearTimeout(reloj))
-    }),
-  )
+  // Resto: red primero, cache si estamos offline
+  event.respondWith(fetch(request).catch(() => caches.match(request, { ignoreVary: true })))
 })

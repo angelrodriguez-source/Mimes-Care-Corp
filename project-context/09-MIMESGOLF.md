@@ -27,7 +27,8 @@ El plan paso una revision adversarial doble (seguridad y producto) el
    apuntaran al id, asi que cambiar de correo no rompe el historial. Nadie se borra: se da de baja.
 4. **Solo se entra con Google.** [R] Con contrasena, alguien podria registrarse con el
    correo de un amigo y esperar a que confirme el enlace. `golf_mi_id()` exige sesion
-   OAuth, correo confirmado y estar activo en la lista. Requiere que Google siga
+   OAuth y compara el correo que dio Google (`auth.identities`), nunca `auth.users.email`,
+   que el usuario puede cambiar. Requiere que Google siga
    siendo el unico proveedor OAuth del proyecto.
 5. **Los correos solo los ve el admin**; el resto ve apodos. El admin no puede darse de
    baja a si mismo ni nombrar otros admins desde la app: no se queda fuera por error.

@@ -7,12 +7,13 @@
 -- El repo es publico: aqui NO va ningun correo. El primer admin se crea
 -- a mano en el SQL Editor (ver project-context/09-MIMESGOLF.md).
 --
--- Para contar como miembro hacen falta las tres cosas:
+-- Para contar como miembro hacen falta las dos cosas:
 --   1. la sesion se abrio con Google. Con contrasena no basta: alguien
 --      podria registrarse con el correo de un amigo y esperar a que el
 --      amigo pulse el enlace de confirmacion.
---   2. el correo de la cuenta esta confirmado
---   3. ese correo esta en golf_jugadores y activo
+--   2. el correo que dio GOOGLE (auth.identities) esta en golf_jugadores
+--      y activo. No vale auth.users.email: el usuario puede cambiarlo, y
+--      caeria con el mismo truco del enlace.
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS public.golf_jugadores (
@@ -46,12 +47,15 @@ LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = public
 AS $$
   SELECT j.id
-  FROM auth.users u
-  JOIN public.golf_jugadores j ON j.email = lower(u.email)
-  WHERE u.id = auth.uid()
-    AND u.email_confirmed_at IS NOT NULL
+  FROM auth.identities i
+  JOIN public.golf_jugadores j ON j.email = lower(i.identity_data ->> 'email')
+  WHERE i.user_id = auth.uid()
+    AND i.provider = 'google'
+    AND (i.identity_data ->> 'email_verified') IS DISTINCT FROM 'false'
     AND j.activo
-    AND public.golf_sesion_google();
+    AND public.golf_sesion_google()
+  ORDER BY j.created_at
+  LIMIT 1;
 $$;
 
 CREATE OR REPLACE FUNCTION public.golf_es_miembro()

@@ -96,3 +96,6 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: dist
+          # Conserva los archivos de versiones anteriores: un movil que aun no
+          # ha actualizado tiene que poder seguir abriendo sus pantallas
+          keep_files: true
