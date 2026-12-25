@@ -10,7 +10,8 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { supabase } from '../../services/supabase'
-import { quienSoy, type RespuestaYo, type Rol } from '../services/golfService'
+import { quienSoy, type CambiosPerfil, type RespuestaYo, type Rol } from '../services/golfService'
+import type { Perfil } from '../logica/tipos'
 import { conLimite } from '../utils/conLimite'
 
 interface Identidad {
@@ -18,6 +19,8 @@ interface Identidad {
   id: string
   apodo: string
   rol: Rol
+  indice?: number | null
+  perfil?: Perfil
 }
 
 type Estado = 'sin_comprobar' | 'sin_sesion' | RespuestaYo['estado']
@@ -37,6 +40,8 @@ export const useGolfStore = defineStore('golf', () => {
   const identidad = ref<Identidad | null>(leerGuardada())
   const estado = ref<Estado>('sin_comprobar')
   const esAdmin = computed(() => identidad.value?.rol === 'admin')
+  /** Primera vez que entra: se le lleva a completar su perfil */
+  const esNuevo = ref(false)
 
   let enCurso: Promise<void> | null = null
 
@@ -60,7 +65,8 @@ export const useGolfStore = defineStore('golf', () => {
       .then(({ yo, userId }) => {
         estado.value = yo.estado
         if (yo.estado === 'miembro' && userId) {
-          identidad.value = { userId, id: yo.id, apodo: yo.apodo, rol: yo.rol }
+          identidad.value = { userId, id: yo.id, apodo: yo.apodo, rol: yo.rol, indice: yo.indice, perfil: yo.perfil }
+          esNuevo.value ||= !!yo.nuevo
           localStorage.setItem(CLAVE, JSON.stringify(identidad.value))
         } else if (yo.estado === 'no_invitado' || yo.estado === 'sin_google') {
           identidad.value = null
@@ -72,6 +78,14 @@ export const useGolfStore = defineStore('golf', () => {
     return enCurso
   }
 
+  /** Cambios del propio perfil, ya guardados en el movil */
+  function ponerPerfil(cambios: CambiosPerfil) {
+    if (!identidad.value) return
+    identidad.value = { ...identidad.value, ...cambios }
+    esNuevo.value = false
+    localStorage.setItem(CLAVE, JSON.stringify(identidad.value))
+  }
+
   // Cerrar sesion (en cualquiera de las dos apps) o cambiar de cuenta
   supabase.auth.onAuthStateChange((evento, sesion) => {
     const otraCuenta = !!sesion && !!identidad.value && sesion.user.id !== identidad.value.userId
@@ -81,5 +95,5 @@ export const useGolfStore = defineStore('golf', () => {
     else if (evento === 'TOKEN_REFRESHED' && estado.value === 'error') setTimeout(comprobar, 0)
   })
 
-  return { identidad, estado, esAdmin, comprobar, olvidar }
+  return { identidad, estado, esAdmin, esNuevo, comprobar, olvidar, ponerPerfil }
 })

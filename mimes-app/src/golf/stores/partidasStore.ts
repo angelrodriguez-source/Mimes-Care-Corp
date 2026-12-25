@@ -12,10 +12,10 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import * as servicio from '../services/golfService'
-import type { CambiosPartida, Fallo, HoyoSubido, Novedades } from '../services/golfService'
+import type { CambiosPartida, CambiosPerfil, Fallo, HoyoSubido, Novedades } from '../services/golfService'
 import {
-  claveGolpe, SIN_APUNTAR,
-  type Apunte, type Campo, type Golpe, type JugadorBasico, type Liga, type Partida,
+  claveGolpe, limpiarExtra, SIN_APUNTAR,
+  type Apunte, type Campo, type Golpe, type JugadorBasico, type Liga, type Partida, type Punto,
 } from '../logica/tipos'
 import { useGolfStore } from './golfStore'
 
@@ -27,6 +27,8 @@ type Operacion = { grupo: string } & (
   | { tipo: 'partida'; partida: Omit<Partida, 'golpes'> }
   | { tipo: 'cambios'; cambios: CambiosPartida }
   | { tipo: 'golpes' }
+  | { tipo: 'green'; hoyo: number; punto: Punto | null }
+  | { tipo: 'perfil'; cambios: CambiosPerfil }
 )
 
 interface Datos {
@@ -67,8 +69,8 @@ function leer(userId: string): Datos {
 }
 
 function apunteDe(g: Apunte): Apunte {
-  const { golpes, raya, putts, salida, penalidad, bunker } = g
-  return { golpes, raya, putts, salida, penalidad, bunker }
+  const { golpes, raya, putts, salida, penalidad, bunker, extra } = g
+  return { golpes, raya, putts, salida, penalidad, bunker, extra: limpiarExtra(extra) }
 }
 const iguales = (a: Apunte, b: Apunte) => JSON.stringify(apunteDe(a)) === JSON.stringify(apunteDe(b))
 const marcaNueva = (g: Golpe) => Math.max(Date.now(), (g.marca ?? 0) + 1)
@@ -147,13 +149,32 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     encolar({ grupo: campo.id, tipo: 'campo', campo: copia(campo) })
   }
 
+  /** Marca (o borra, sin punto) el centro de un green */
+  function marcarGreen(campoId: string, hoyo: number, punto: Punto | null) {
+    const campo = datos.value.campos.find(c => c.id === campoId)
+    if (!campo) return
+    const greens = { ...campo.greens }
+    if (punto) greens[hoyo] = punto
+    else delete greens[hoyo]
+    campo.greens = greens
+    encolar({ grupo: campoId, tipo: 'green', hoyo, punto })
+  }
+
+  /** Lo que cada uno cambia de si mismo */
+  function guardarPerfil(cambios: CambiosPerfil) {
+    const yo = datos.value.jugadores.find(j => j.id === golf.identidad?.id)
+    if (yo) Object.assign(yo, copia(cambios))
+    golf.ponerPerfil(cambios)
+    encolar({ grupo: 'perfil', tipo: 'perfil', cambios: copia(cambios) })
+  }
+
   function guardarLiga(liga: Liga) {
     poner(datos.value.ligas, liga)
     encolar({ grupo: liga.id, tipo: 'liga', liga: copia(liga) })
   }
 
   function crearInvitado(nombre: string): JugadorBasico {
-    const invitado = { id: crypto.randomUUID(), apodo: nombre.trim(), activo: true, indice: null }
+    const invitado = { id: crypto.randomUUID(), apodo: nombre.trim(), activo: true, indice: null, invitado: true }
     datos.value.jugadores.push(invitado)
     encolar({ grupo: invitado.id, tipo: 'invitado', apodo: invitado.apodo })
     return invitado
@@ -179,8 +200,16 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     if (cambios.estado === 'borrada') delete datos.value.partidas[id]
     else if (cambios.estado) p.estado = cambios.estado
     if (cambios.ligaId !== undefined) p.ligaId = cambios.ligaId
-    for (const j of p.jugadores) j.hcp = cambios.hcp?.[j.id] ?? j.hcp
-    encolar({ grupo: id, tipo: 'cambios', cambios })
+    if (cambios.juegos) p.juegos = copia(cambios.juegos)
+    if (cambios.ajustes) p.ajustes = copia(cambios.ajustes)
+    for (const nuevo of cambios.anadir ?? []) {
+      if (!p.jugadores.some(j => j.id === nuevo.id)) p.jugadores.push(copia(nuevo))
+    }
+    for (const j of p.jugadores) {
+      j.hcp = cambios.hcp?.[j.id] ?? j.hcp
+      j.hcpCampo = cambios.hcpCampo?.[j.id] ?? j.hcpCampo
+    }
+    encolar({ grupo: id, tipo: 'cambios', cambios: copia(cambios) })
   }
 
   function apuntar(partidaId: string, jugador: string, hoyo: number, cambios: Partial<Apunte>) {
@@ -224,7 +253,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
       .filter(([, g]) => g.sucio && !g.conflicto)
       .map(([clave, g]) => {
         const [jugador, hoyo] = clave.split(':')
-        return { jugador: jugador!, hoyo: Number(hoyo), version: g.version, marca: g.marca ?? 0, ...apunteDe(g) }
+        return { jugador: jugador!, hoyo: Number(hoyo), version: g.version, marca: g.marca ?? 0, ...apunteDe(g), extra: limpiarExtra(g.extra) ?? {} }
       })
   }
 
@@ -257,6 +286,8 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     switch (op.tipo) {
       case 'campo': return (await servicio.subirCampo(op.campo)).fallo
       case 'liga': return (await servicio.subirLiga(op.liga)).fallo
+      case 'green': return (await servicio.subirGreen(op.grupo, op.hoyo, op.punto)).fallo
+      case 'perfil': return (await servicio.subirPerfil(op.cambios)).fallo
       case 'invitado': return (await servicio.subirInvitado(op.grupo, op.apodo)).fallo
       case 'partida': return (await servicio.subirPartida(op.partida)).fallo
       case 'cambios': {
@@ -400,7 +431,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
 
   return {
     datos, partidas, enJuego, pendientes, dudasDe, sincronizando, fallo, sinEspacio,
-    apodo, guardarCampo, guardarLiga, crearInvitado, crearPartida, editarPartida, apuntar, resolver,
+    apodo, guardarCampo, marcarGreen, guardarPerfil, guardarLiga, crearInvitado, crearPartida, editarPartida, apuntar, resolver,
     sincronizar, reintentar, descartar, exportar,
   }
 })

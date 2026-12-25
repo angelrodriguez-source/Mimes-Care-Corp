@@ -4,7 +4,7 @@
  */
 import { supabase } from '../../services/supabase'
 import { conLimite } from '../utils/conLimite'
-import type { Apunte, Campo, JugadorBasico, Liga, Partida } from '../logica/tipos'
+import type { Ajustes, Apunte, Campo, Extra, Juego, JugadorBasico, Liga, Participante, Partida, Perfil } from '../logica/tipos'
 
 export type Rol = 'admin' | 'jugador'
 
@@ -15,10 +15,13 @@ export interface Jugador {
   activo: boolean
   /** Solo lo recibe el admin. null = invitado sin cuenta */
   email?: string | null
+  /** Solo para el admin: ultima vez que entro; null = todavia no ha entrado */
+  visto_en?: string | null
+  indice?: number | null
 }
 
 export type RespuestaYo =
-  | { estado: 'miembro'; id: string; apodo: string; rol: Rol }
+  | { estado: 'miembro'; id: string; apodo: string; rol: Rol; indice?: number | null; perfil?: Perfil; nuevo?: boolean }
   | { estado: 'no_invitado' | 'sin_google' | 'error' }
 
 /** Texto para un fallo: solo se culpa a la conexion si el servidor no ha contestado */
@@ -99,7 +102,9 @@ async function llamar<T>(funcion: string, parametros: object): Promise<Respuesta
   return conLimite(pedir(), LIMITE_SUBIDA_MS, { datos: null, fallo: { tipo: 'conexion', codigo: 'LIMITE' } })
 }
 
-export interface HoyoSubido extends Apunte {
+export interface HoyoSubido extends Omit<Apunte, 'extra'> {
+  /** Siempre se manda, aunque este vacio: sin el, el servidor no lo toca */
+  extra: Extra
   jugador: string
   hoyo: number
   version: number
@@ -118,17 +123,34 @@ export interface Novedades {
   jugadores: JugadorBasico[]
   campos: Campo[]
   ligas: Liga[]
-  partidas: (Omit<Partida, 'golpes' | 'estado'> & { estado: Partida['estado'] | 'borrada'; golpes: (HoyoSubido & { por: string })[] })[]
+  partidas: (Omit<Partida, 'golpes' | 'estado'> & {
+    estado: Partida['estado'] | 'borrada'
+    golpes: (Apunte & { jugador: string; hoyo: number; version: number; marca?: number; por: string })[]
+  })[]
 }
 
 export interface CambiosPartida {
   estado?: Partida['estado'] | 'borrada'
   ligaId?: string | null
   hcp?: Record<string, number>
+  hcpCampo?: Record<string, number>
+  juegos?: Juego[]
+  ajustes?: Ajustes
+  /** Quien llega tarde: entra detras de los que ya estan */
+  anadir?: Participante[]
+}
+
+export interface CambiosPerfil {
+  apodo?: string
+  indice?: number | null
+  perfil?: Perfil
 }
 
 export const descargar = (desde: string | null) => llamar<Novedades>('golf_sincronizar', { p_desde: desde })
 export const subirCampo = (campo: Campo) => llamar<null>('golf_guardar_campo', { p: campo })
+export const subirGreen = (campo: string, hoyo: number, punto: [number, number] | null) =>
+  llamar<null>('golf_marcar_green', { p_campo: campo, p_hoyo: hoyo, p_lat: punto?.[0] ?? null, p_lon: punto?.[1] ?? null })
+export const subirPerfil = (cambios: CambiosPerfil) => llamar<null>('golf_guardar_perfil', { p: cambios })
 export const subirLiga = (liga: Liga) => llamar<null>('golf_guardar_liga', { p: liga })
 export const subirInvitado = (id: string, apodo: string) => llamar<null>('golf_crear_invitado', { p_id: id, p_apodo: apodo })
 export const subirPartida = (partida: Omit<Partida, 'golpes'>) => llamar<null>('golf_crear_partida', { p: partida })

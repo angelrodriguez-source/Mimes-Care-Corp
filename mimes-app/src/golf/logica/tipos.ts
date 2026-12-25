@@ -14,11 +14,41 @@ export interface Barra {
   valor: number | null
 }
 
+/** [latitud, longitud] */
+export type Punto = [number, number]
+
 export interface Campo {
   id: string
   nombre: string
   hoyos: Hoyo[]
   barras: Barra[]
+  lat?: number | null
+  lon?: number | null
+  /** Centro de cada green, por numero de hoyo: lo marca quien pasa por alli */
+  greens?: Record<string, Punto>
+}
+
+/** Una partida guardada para repetirla con un toque */
+export interface Plantilla {
+  id: string
+  nombre: string
+  campoId: string | null
+  recorrido: string
+  jugadores: string[]
+  juegos: Juego[]
+  ajustes?: Ajustes
+}
+
+/** Lo que cada jugador ajusta de si mismo. Lo ven los demas del grupo */
+export interface Perfil {
+  /** Color de su ficha */
+  color?: string
+  /** Barras desde las que suele salir */
+  barra?: string
+  lema?: string
+  /** Cuanto detalle apunta de cada hoyo */
+  detalle?: 'rapido' | 'normal' | 'completo'
+  plantillas?: Plantilla[]
 }
 
 export interface JugadorBasico {
@@ -26,6 +56,9 @@ export interface JugadorBasico {
   apodo: string
   activo: boolean
   indice: number | null
+  perfil?: Perfil
+  /** Sin cuenta: otro le apunta los golpes */
+  invitado?: boolean
 }
 
 export interface Liga {
