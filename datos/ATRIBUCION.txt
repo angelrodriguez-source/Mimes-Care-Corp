@@ -1,0 +1,17 @@
+campos.json — base de datos derivada de OpenStreetMap
+Generada el 2026-12-25 con campos-golf.sh (consulta Overpass de leisure=golf_course).
+
+Contiene informacion de OpenStreetMap (https://www.openstreetmap.org/), que se
+ofrece aqui bajo la Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+(c) Colaboradores de OpenStreetMap — https://www.openstreetmap.org/copyright
+
+campos.json es una base de datos derivada y se distribuye bajo esa misma licencia
+ODbL 1.0. Los derechos sobre cada contenido individual se rigen por la Database
+Contents License 1.0: https://opendatacommons.org/licenses/dbcl/1-0/
+Este aviso debe conservarse junto al fichero.
+
+Texto a mostrar en la aplicacion (con enlaces):
+  Campos de golf: (c) colaboradores de OpenStreetMap, datos bajo licencia ODbL.
+  https://www.openstreetmap.org/copyright
