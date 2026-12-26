@@ -238,22 +238,23 @@ onUnmounted(() => {
 /* Ocupa la pantalla: con pocos mensajes, la caja de escribir sigue abajo */
 .conversacion { display: flex; flex-direction: column; min-height: calc(100dvh - 50px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 .cabeza { display: flex; align-items: center; gap: 12px; }
-.cabeza .g-titulo { font-size: 30px; }
+.cabeza .g-titulo { font-size: 28px; }
 .cabeza .g-ayuda { margin: 0; font-size: 14px; }
 .antes { display: block; margin: 12px auto 0; }
 .vacio { margin-top: 28px; text-align: center; }
 
 .hilo { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 12px; list-style: none; }
 .dia { margin: 10px 0 2px; text-align: center; }
-.dia span { padding: 3px 12px; border-radius: 999px; background: var(--g-rocio); color: var(--g-tinta-suave); font-size: 13px; font-weight: 600; }
+.dia span { padding: 3px 12px; border: 2px solid var(--g-trazo); border-radius: 999px; background: var(--g-sol-claro); font-size: 13px; font-weight: 600; }
 .mensaje { display: flex; align-items: flex-end; gap: 8px; max-width: 88%; }
 .mensaje.mio { align-self: flex-end; }
-.globo { min-width: 0; padding: 9px 13px 7px; border: 1px solid var(--g-linea); border-radius: 16px 16px 16px 4px; background: var(--g-tarjeta); }
-.mio .globo { border-color: transparent; border-radius: 16px 16px 4px; background: var(--g-rocio); }
-.para-mi .globo { border-color: var(--g-bandera); }
-/* Un pique se ve de lejos: el emoticono grande y su color */
-.insulto .globo { border-color: transparent; background: #fde3dc; }
-.halago .globo { border-color: transparent; background: #fff1c2; }
+/* Bocadillos con contorno: los de otros en blanco, los mios en cesped claro */
+.globo { min-width: 0; padding: 9px 13px 7px; border: 2px solid var(--g-trazo); border-radius: 18px 18px 18px 4px; background: var(--g-tarjeta); box-shadow: var(--g-sombra-baja); }
+.mio .globo { border-radius: 18px 18px 4px; background: var(--g-rocio); }
+.para-mi .globo { border-color: var(--g-bandera); border-width: 3px; }
+/* Un pique se ve de lejos: el emoticono grande y su color, como una pegatina */
+.insulto .globo { background: var(--g-bandera-clara); rotate: -1deg; }
+.halago .globo { background: var(--g-sol-claro); rotate: 1deg; }
 .pique { display: flex; align-items: center; gap: 10px; }
 .pique .emoji { flex: none; font-size: 34px; line-height: 1.1; }
 .pique .texto { font-weight: 600; }
@@ -270,7 +271,7 @@ onUnmounted(() => {
   bottom: 0;
   margin: auto -20px calc(-28px - env(safe-area-inset-bottom));
   padding: 10px 20px calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--g-linea);
+  border-top: var(--g-grosor) solid var(--g-trazo);
   background: var(--g-papel);
 }
 .destino { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-bottom: 8px; font-size: 15px; }
@@ -283,7 +284,7 @@ onUnmounted(() => {
 .piques { display: flex; gap: 8px; margin-top: 8px; }
 /* En el recorrido de ejemplo, sitio para su pastilla, que cae justo aqui */
 .piques.con-guia { margin-bottom: 52px; }
-.piques .g-chip { min-height: 34px; border: 0; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.piques .g-chip { min-height: 36px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .a-quien { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-weight: 600; }
 .a-quien select { flex: 1; margin: 0; }
 .donde { margin-bottom: 10px; }

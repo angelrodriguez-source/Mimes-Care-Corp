@@ -169,9 +169,9 @@ function ponerValor(texto: string) {
 .g-rotulo { margin-top: 22px; }
 .cuantos { display: inline-flex; align-items: center; gap: 4px; font-family: var(--g-titular); font-size: 24px; }
 .bandos { display: grid; gap: 8px; margin: 10px 0 6px; list-style: none; }
-.bandos li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid var(--g-linea); }
+.bandos li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: var(--g-tarjeta); border: 1px solid var(--g-linea); }
 .bandos li > span { flex: 0 0 76px; }
-.jugador { min-height: 40px; padding-left: 5px; border: 1.5px solid var(--g-borde); background: var(--g-papel); color: var(--g-tinta); font-size: 16px; cursor: pointer; }
+.jugador { min-height: 40px; padding-left: 5px; border: 2px solid var(--g-borde); background: var(--g-papel); color: var(--g-tinta); font-size: 16px; cursor: pointer; }
 .fuera { opacity: 0.6; }
 .opcion { margin-top: 12px; }
 .opcion > div > span, .linea > span { font-weight: 600; }

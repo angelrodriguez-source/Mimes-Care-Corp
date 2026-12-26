@@ -114,7 +114,7 @@ function soltar(frase: Frase) {
 .quien p { display: grid; gap: 2px; }
 .quien small { color: var(--g-tinta-suave); font-size: 15px; }
 .lema { font-style: italic; }
-.hecho { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; background: var(--g-rocio); font-size: 15px; }
+.hecho { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; padding: 10px 12px; border: 2px solid var(--g-trazo); border-radius: 14px; background: var(--g-rocio); font-size: 15px; }
 .piques { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .piques span { font-size: 22px; }
 .enlaces { padding: 2px 14px; list-style: none; }

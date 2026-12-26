@@ -17,6 +17,7 @@ import { apagar } from '../utils/avisos'
 import { EN_EJEMPLO, salirDeEjemplo } from '../guia/modo'
 import ElegirFoto from '../components/ElegirFoto.vue'
 import AvisosMovil from '../components/AvisosMovil.vue'
+import { elegirTema, tema, TEMAS } from '../utils/tema'
 import IconoLinea from '../components/IconoLinea.vue'
 import BotonMas from '../components/BotonMas.vue'
 import { traerALaVista, type AccionMas } from '../utils/botonMas'
@@ -220,6 +221,12 @@ async function salir() {
       <AvisosMovil />
     </template>
 
+    <h2 class="g-rotulo">Aspecto</h2>
+    <div class="g-opciones" role="group" aria-label="Aspecto de la app">
+      <button v-for="t in TEMAS" :key="t.id" type="button" :aria-pressed="tema === t.id" @click="elegirTema(t.id)">{{ t.texto }}</button>
+    </div>
+    <p class="g-ayuda aspecto">Se queda en este móvil: cada uno la ve como quiere.</p>
+
     <h2 class="g-rotulo">Más</h2>
     <ul class="g-tarjeta enlaces">
       <li v-if="golf.esAdmin">
@@ -242,13 +249,13 @@ async function salir() {
 
 <style scoped>
 .quien { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-.disco { flex: none; display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; border-radius: 50%; color: #fff; font-family: var(--g-titular); font-size: 38px; }
+.disco { flex: none; display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; border-radius: 50%; color: var(--g-blanco); font-family: var(--g-titular); font-size: 38px; }
 .disco img { width: 100%; height: 100%; object-fit: cover; }
-.camara { position: absolute; right: -4px; bottom: -2px; display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid var(--g-papel); border-radius: 50%; background: var(--g-bosque); color: #fff; }
+.camara { position: absolute; right: -4px; bottom: -2px; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--g-trazo); border-radius: 50%; background: var(--g-sol); color: var(--g-tinta-fija); }
 .quitar { margin-top: 2px; font-size: 14px; }
 .primero { margin-top: 0; }
 .colores { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-.colores button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: #fff; cursor: pointer; }
+.colores button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--g-blanco); cursor: pointer; }
 .colores button[aria-pressed='true'] { outline: 3px solid var(--g-tinta); outline-offset: 2px; }
 .g-dato .g-ayuda { margin-top: 6px; font-weight: 400; }
 .guardar { margin-top: 20px; }
@@ -281,4 +288,5 @@ async function salir() {
 .enlaces svg { color: var(--g-tinta-suave); }
 .enlaces .emoji { width: 20px; font-size: 18px; line-height: 1; text-align: center; }
 .pie { margin-top: 10px; }
+.aspecto { margin-top: 8px; }
 </style>

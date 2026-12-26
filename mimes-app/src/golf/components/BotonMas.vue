@@ -61,15 +61,18 @@ function tocar() {
   width: 100%;
   min-height: 60px;
   padding: 10px 14px;
-  border: 1px solid var(--g-linea);
-  border-radius: 16px;
-  background: #fff;
+  margin-bottom: 3px;
+  border: var(--g-grosor) solid var(--g-trazo);
+  border-radius: 18px;
+  background: var(--g-tarjeta);
+  box-shadow: 0 3px 0 var(--g-trazo);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .opciones span { flex: 1; min-width: 0; }
-.opciones strong { display: block; font-size: 18px; font-weight: 600; }
+.opciones button:active { transform: translateY(3px); box-shadow: none; }
+.opciones strong { display: block; font-family: var(--g-titular); font-size: 19px; line-height: 1.2; }
 .opciones small { display: block; color: var(--g-tinta-suave); font-size: 15px; }
 </style>

@@ -3,6 +3,7 @@ import { useUserStore } from '../stores/userStore'
 import { useGolfStore } from '../golf/stores/golfStore'
 import { consumirDestino } from '../golf/utils/destino'
 import { PENA } from '../golf/logica/mensajes'
+import { vestir } from '../golf/utils/tema'
 
 /**
  * Dos apps en un mismo sitio:
@@ -133,7 +134,7 @@ router.afterEach((to) => {
   const golf = !!to.meta.golf
   document.body.classList.toggle('es-golf', golf)
   document.title = golf ? 'MimesGolf' : 'Mimes Care Corp'
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', golf ? '#0d4a33' : '#5c6bc0')
+  vestir(golf)
 })
 
 // Tocar un aviso de mensajes nuevos con la app abierta: el service worker dice que

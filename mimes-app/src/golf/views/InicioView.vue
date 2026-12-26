@@ -12,6 +12,7 @@ import AvisoRechazo from '../components/AvisoRechazo.vue'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 import BotonMas from '../components/BotonMas.vue'
+import EstadoVacio from '../components/EstadoVacio.vue'
 import type { AccionMas } from '../utils/botonMas'
 
 const router = useRouter()
@@ -166,7 +167,7 @@ const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
     </li>
   </ul>
   <template v-else>
-    <p class="g-ayuda">Aquí quedarán las partidas que cerréis.</p>
+    <EstadoVacio dibujo="inicio">Aquí quedarán las partidas que cerréis.</EstadoVacio>
     <RouterLink :to="{ name: 'golf-guia' }" class="g-enlace">¿Primera vez? Mira cómo se usa</RouterLink>
   </template>
   <button v-if="cerradas.length > mostrar" class="g-enlace" @click="mostrar += POR_PAGINA">Ver más</button>
@@ -182,17 +183,18 @@ const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
 .saludo a { flex: none; border-radius: 50%; text-decoration: none; }
 .saludo .g-ayuda { display: flex; align-items: center; gap: 6px; }
 
-.en-juego { display: block; margin-top: 12px; color: #fff; text-decoration: none; }
+.en-juego { display: block; margin-top: 12px; box-shadow: var(--g-canto); color: var(--g-tinta); text-decoration: none; }
+.en-juego:active { transform: translateY(4px); box-shadow: 0 0 0 var(--g-trazo); }
 .en-juego > * { display: block; }
 .en-juego .g-rotulo { display: flex; }
-.en-juego .g-rotulo span { color: #c5dccd; letter-spacing: 0.04em; }
-.en-juego strong { margin: 10px 0 2px; font-family: var(--g-titular); font-size: 36px; line-height: 1.02; overflow-wrap: anywhere; }
+.en-juego .g-rotulo span { color: var(--g-tinta-suave); }
+.en-juego strong { margin: 10px 0 2px; font-family: var(--g-titular); font-size: 32px; line-height: 1.08; overflow-wrap: anywhere; }
 .marcha { display: block; font-weight: 600; }
 /* A distancia y en pausa: abiertas, pero no hay nadie esperando el hoyo */
 .distancia, .pausada { display: block; margin-top: 12px; color: var(--g-tinta); text-decoration: none; }
 .distancia > *, .pausada a > * { display: block; }
 .distancia .g-rotulo, .pausada .g-rotulo { display: flex; margin: 0 0 6px; }
-.distancia strong, .pausada strong { font-family: var(--g-titular); font-size: 26px; line-height: 1.05; overflow-wrap: anywhere; }
+.distancia strong, .pausada strong { font-family: var(--g-titular); font-size: 24px; line-height: 1.1; overflow-wrap: anywhere; }
 .distancia .marcha { margin-top: 2px; color: var(--g-calle); }
 .distancia .avance { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; color: var(--g-tinta-suave); font-variant-numeric: tabular-nums; }
 .distancia .avance span { display: flex; align-items: center; gap: 6px; }
@@ -201,12 +203,12 @@ const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
 .distancia small, .pausada small { color: var(--g-tinta-suave); }
 .distancia small.vencida { color: var(--g-error); }
 .pausada .g-boton { flex: none; }
-.en-juego .marcha { color: var(--g-green); }
+.en-juego .marcha { color: var(--g-bosque); }
 .abajo { display: flex !important; align-items: center; gap: 8px; margin-top: 12px; }
 .mas { font-size: 14px; font-weight: 600; }
 .juegos { flex: 1; min-width: 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.en-juego .juegos { color: #c5dccd; }
-.seguir { display: inline-flex; align-items: center; gap: 2px; padding: 8px 8px 8px 14px; border-radius: 999px; background: var(--g-bandera); color: var(--g-bandera-tinta); font-weight: 600; }
+.en-juego .juegos { color: var(--g-tinta-suave); }
+.seguir { display: inline-flex; align-items: center; gap: 2px; padding: 6px 8px 6px 14px; border: 2px solid var(--g-trazo); border-radius: 999px; background: var(--g-sol); box-shadow: 0 3px 0 var(--g-trazo); color: var(--g-tinta-fija); font-family: var(--g-titular); font-weight: 700; }
 
 .empezar { display: grid; gap: 10px; margin-top: 14px; }
 .repetir { justify-content: flex-start; gap: 14px; height: auto; min-height: 72px; padding: 12px 18px; text-align: left; }
@@ -219,9 +221,9 @@ const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
 
 .partidas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; list-style: none; }
 .partidas a { display: block; padding: 14px 16px; color: inherit; text-decoration: none; }
-.partidas a:active { background: var(--g-rocio); }
+.partidas a:active { background: var(--g-rocio); transform: translateY(3px); box-shadow: var(--g-sombra-baja); }
 .fila { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.fila strong { font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
+.fila strong { font-family: var(--g-titular); font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; }
 .fila small { flex: none; color: var(--g-tinta-suave); font-size: 14px; }
 .partidas .marcha { margin-top: 2px; color: var(--g-bosque); }
 .partidas .abajo { margin-top: 10px; }

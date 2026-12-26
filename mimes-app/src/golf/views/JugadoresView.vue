@@ -15,6 +15,7 @@ import FichaJugador from '../components/FichaJugador.vue'
 import MuroPena from '../components/MuroPena.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 import BotonMas from '../components/BotonMas.vue'
+import DibujoSeccion from '../components/DibujoSeccion.vue'
 import type { AccionMas } from '../utils/botonMas'
 
 const golf = useGolfStore()
@@ -57,7 +58,7 @@ const sinLeer = computed(() => Object.fromEntries(mensajes.hilos.map(h => [h.hil
 
 <template>
   <header class="g-cabecera">
-    <h1 class="g-titulo">La peña</h1>
+    <h1 class="g-titulo"><DibujoSeccion cual="pena" /> La peña</h1>
     <RouterLink v-if="golf.esAdmin" :to="{ name: 'golf-admin' }" class="g-boton claro bajo"><IconoLinea nombre="escudo" :lado="18" /> Lista</RouterLink>
   </header>
   <p class="g-ayuda">{{ socios.length }} {{ socios.length === 1 ? 'jugador' : 'jugadores' }}<template v-if="invitados.length"> y {{ invitados.length }} {{ invitados.length === 1 ? 'invitado' : 'invitados' }}</template>.</p>
@@ -116,18 +117,19 @@ const sinLeer = computed(() => Object.fromEntries(mensajes.hilos.map(h => [h.hil
 .socios .ficha { padding: 14px 16px 12px; }
 .cabeza { display: flex; align-items: center; gap: 12px; }
 .nombre { flex: 1; min-width: 0; }
-.nombre strong { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 600; overflow-wrap: anywhere; }
+.nombre strong { display: flex; align-items: center; gap: 8px; font-family: var(--g-titular); font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
 .nombre > small { display: block; color: var(--g-tinta-suave); font-size: 15px; font-style: italic; }
 .indice { flex: none; text-align: right; }
-.indice b { display: block; font-family: var(--g-titular); font-size: 30px; line-height: 1; }
+.indice b { display: block; font-family: var(--g-titular); font-size: 28px; line-height: 1; }
 .indice small { color: var(--g-tinta-suave); font-size: 13px; }
 
 .duelo { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 15px; }
 .duelo b { flex: none; font-weight: 600; }
-.carril { flex: 1; height: 8px; border-radius: 4px; background: var(--g-bandera); overflow: hidden; }
-.carril i { display: block; height: 100%; border-right: 2px solid var(--g-tarjeta); background: var(--g-bosque); }
+/* El cara a cara: cesped contra bandera */
+.carril { flex: 1; height: 14px; border: 2px solid var(--g-trazo); border-radius: 999px; background: var(--g-bandera); overflow: hidden; }
+.carril i { display: block; height: 100%; border-right: 2px solid var(--g-trazo); background: var(--g-cesped); }
 .pie { display: block; margin-top: 10px; color: var(--g-tinta-suave); font-size: 14px; }
-.acciones { display: flex; border-top: 1px solid var(--g-linea); }
+.acciones { display: flex; border-top: 2px solid var(--g-trazo); }
 .acciones > * {
   flex: 1;
   display: inline-flex;
@@ -145,10 +147,10 @@ const sinLeer = computed(() => Object.fromEntries(mensajes.hilos.map(h => [h.hil
   text-decoration: none;
   cursor: pointer;
 }
-.acciones > * + * { border-left: 1px solid var(--g-linea); }
+.acciones > * + * { border-left: 2px solid var(--g-trazo); }
 .acciones > :active { background: var(--g-rocio); }
 .acciones button { flex: 0 0 84px; font-size: 20px; }
-.cuenta { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--g-bandera); color: var(--g-bandera-tinta); font-size: 13px; text-align: center; }
+.cuenta { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--g-bandera); color: var(--g-bandera-tinta); font-size: 13px; font-weight: 600; text-align: center; }
 
 .invitados { padding: 4px 16px; list-style: none; }
 .invitados li { display: flex; align-items: center; gap: 10px; min-height: 50px; }

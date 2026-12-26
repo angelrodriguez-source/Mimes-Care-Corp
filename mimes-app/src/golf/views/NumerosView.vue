@@ -12,6 +12,7 @@ import { PALOS, usoDePalos } from '../logica/tiros'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 import BotonMas from '../components/BotonMas.vue'
+import EstadoVacio from '../components/EstadoVacio.vue'
 import type { AccionMas } from '../utils/botonMas'
 
 const RACHA = 6
@@ -179,7 +180,7 @@ const cifras = computed(() => {
     <p class="g-ayuda nota">De los golpes apuntados uno a uno: junto al palo, cuántos; a la derecha, los que acabaron en calle, en green o dentro.</p>
   </template>
 
-  <p v-if="!e.partidas" class="g-tarjeta vacia">Cuando {{ store.apodo(jugador) }} cierre su primera partida, aquí saldrán sus estadísticas.</p>
+  <EstadoVacio v-if="!e.partidas" dibujo="estadisticas">Cuando {{ store.apodo(jugador) }} cierre su primera partida, aquí saldrán sus estadísticas.</EstadoVacio>
   <BotonMas :acciones="mas" />
 </template>
 
@@ -187,42 +188,41 @@ const cifras = computed(() => {
 .quien { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
 .de { margin-top: 2px; padding: 4px 28px 4px 0; border: 0; border-bottom: 2px solid var(--g-bandera); background: none; color: var(--g-tinta); font: inherit; font-size: 19px; font-weight: 600; }
 
-.grande { margin-top: 6px; font-family: var(--g-titular); font-size: 84px; line-height: 0.95; }
-.grande.vacio { color: rgb(255 255 255 / 45%); font-size: 56px; }
+.grande { margin-top: 6px; font-family: var(--g-titular); font-size: 78px; line-height: 0.95; }
+.grande.vacio { color: var(--g-apagado); font-size: 52px; }
 .usar { margin-top: 14px; }
-.hecho { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--g-green); font-weight: 600; }
-details { margin-top: 14px; border-top: 1px solid rgb(255 255 255 / 16%); }
+.hecho { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--g-bosque); font-weight: 600; }
+details { margin-top: 14px; border-top: 1px solid var(--g-raya); }
 summary { min-height: 48px; padding-top: 12px; font-weight: 600; cursor: pointer; }
 .vueltas { list-style: none; }
-.vueltas li { display: grid; grid-template-columns: 1fr auto 48px; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid rgb(255 255 255 / 12%); color: #c5dccd; font-size: 15px; }
+.vueltas li { display: grid; grid-template-columns: 1fr auto 48px; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid var(--g-raya); color: var(--g-tinta-suave); font-size: 15px; }
 .vueltas li > :first-child { min-width: 0; overflow-wrap: anywhere; }
-.vueltas b { font-family: var(--g-titular); font-size: 22px; font-weight: 400; text-align: right; }
-.vueltas .cuenta { color: #fff; }
-.vueltas .cuenta b { color: var(--g-green); }
+.vueltas b { font-family: var(--g-titular); font-size: 20px; text-align: right; }
+.vueltas .cuenta { color: var(--g-tinta); }
+.vueltas .cuenta b { color: var(--g-bosque); }
 details .g-ayuda { margin: 8px 0 0; font-size: 14px; }
 
 .racha { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; list-style: none; }
 .racha a { display: grid; justify-items: center; gap: 2px; padding: 10px 2px; color: inherit; text-align: center; text-decoration: none; }
-.racha b { font-family: var(--g-titular); font-size: 26px; font-weight: 400; line-height: 1; }
+.racha b { font-family: var(--g-titular); font-size: 22px; line-height: 1; }
 .racha span { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .racha small { color: var(--g-tinta-suave); font-size: 12px; }
 .racha .gana { border-color: var(--g-bandera); }
 .racha .gana b { color: var(--g-bandera); }
 
-.cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 12px; border: 1px solid var(--g-linea); border-radius: 14px; background: var(--g-linea); overflow: hidden; }
+.cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 12px; border: var(--g-grosor) solid var(--g-trazo); border-radius: 18px; background: var(--g-linea); box-shadow: var(--g-sombra); overflow: hidden; }
 .cifras.tres { grid-template-columns: repeat(3, 1fr); }
 .cifras div { display: flex; flex-direction: column; justify-content: space-between; padding: 14px; background: var(--g-tarjeta); }
 .cifras:not(.tres) div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 dt { color: var(--g-tinta-suave); font-size: 15px; line-height: 1.25; }
-dd { margin-top: 6px; font-family: var(--g-titular); font-size: 40px; line-height: 1; }
+dd { margin-top: 6px; font-family: var(--g-titular); font-size: 34px; line-height: 1; }
 
 .barras { display: grid; gap: 10px; padding: 16px; list-style: none; }
 .barras li { display: grid; grid-template-columns: 108px 1fr 34px; align-items: center; gap: 10px; }
-.carril { height: 16px; border-radius: 4px; background: var(--g-rocio); overflow: hidden; }
-.carril i { display: block; height: 100%; border-radius: 4px; background: var(--g-calle); }
+.carril { height: 18px; border: 2px solid var(--g-trazo); border-radius: 999px; background: var(--g-tarjeta); overflow: hidden; }
+.carril i { display: block; height: 100%; border-radius: 999px; background: var(--g-cesped); }
 .barras b { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
 .palos li { grid-template-columns: 108px 1fr 48px; }
 .palos small { margin-left: 2px; color: var(--g-tinta-suave); }
 .nota { margin-top: 10px; }
-.vacia { margin-top: 20px; }
 </style>

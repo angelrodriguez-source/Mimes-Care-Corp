@@ -60,13 +60,17 @@ Su revision independiente no encontro agujeros de permisos; si un filtro de emot
 que dejaba pasar caracteres invisibles (ahora es por lista de lo que vale) y varios
 detalles de uso, corregidos con sus pruebas.
 
-**Cambio de aspecto («estilo vivo»), preparado y sin hacer**: propuesta, repaso pantalla
-por pantalla y orden de trabajo en [11-MIMESGOLF-ESTILO.md](11-MIMESGOLF-ESTILO.md); el
-boceto, en `design/golf/estilo-vivo.css`. Ya hecho de ese cambio: los dibujos del dueño
-en la barra de abajo (ahora clara) y en el caddy, y «Numeros» pasa a llamarse «Estadisticas».
-- [ ] Hacer el cambio de aspecto (esperando el visto bueno a la propuesta)
-- [ ] El logo de la portada (entrar), en el estilo de los dibujos: el icono de la app
-  instalada ya es la bola; la portada sigue con la bola y la cerveza de antes
+**Cambio de aspecto («estilo vivo»), hecho**: toda la app lleva el aire de los dibujos del
+dueño (contorno marino, colores planos, botones con canto, paneles como un trozo de campo,
+titulares en Baloo 2), con **modo claro y modo oscuro** a elegir en «Yo» → «Aspecto». Las
+reglas, las piezas y como comprobar un cambio, en
+[11-MIMESGOLF-ESTILO.md](11-MIMESGOLF-ESTILO.md). Solo aspecto: ni base de datos ni logica.
+- [x] Base (`golf.css`), repaso pantalla por pantalla, movimiento y dibujos en titulos y vacios
+- [x] La portada, con la bola y el caddy en vez del logo de antes
+- [x] Modo oscuro, y una prueba que impide escribir colores a mano en las vistas
+- [ ] Dibujos que faltan (los hace el dueño): «sin conexion», «partida terminada», insignias
+- [ ] Probarlo en un movil de verdad en los dos modos (aqui solo se ha visto en el navegador de pruebas)
+- [ ] El caddy flotante puede tapar la ficha de un jugador al apuntar: si molesta, anclarlo junto a «Hoyo N»
 
 Sin tocar la base de datos, despues de la v27: **el (+) flotante** en cada seccion (añade
 lo que toca en la pantalla: partida, campo, liga, reto, foto, mensaje, jugador; se arrastra

@@ -141,7 +141,7 @@ onUnmounted(() => {
 <style scoped>
 .marco { min-height: 100dvh; background: var(--g-papel); }
 .directo { max-width: 640px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
-.marca { display: flex; align-items: center; gap: 6px; color: var(--g-bosque); font-family: var(--g-titular); font-size: 20px; letter-spacing: 0.04em; }
+.marca { display: flex; align-items: center; gap: 6px; font-family: var(--g-titular); font-size: 20px; }
 .suelto { margin-top: 24px; }
 .suelto .g-boton { margin-top: 14px; }
 .cabecera { margin-top: 10px; }
@@ -152,6 +152,6 @@ onUnmounted(() => {
 .vivo i { width: 8px; height: 8px; border-radius: 50%; background: currentcolor; animation: latido 1.6s ease-in-out infinite; }
 @keyframes latido { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .vivo i { animation: none; } }
-.ciegos { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--g-aviso); font-size: 15px; }
+.ciegos { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 14px; border: 2px solid var(--g-trazo); border-radius: 14px; background: var(--g-sol-claro); font-size: 15px; }
 .pie { display: grid; gap: 8px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--g-linea); color: var(--g-tinta-suave); font-size: 15px; }
 </style>

@@ -31,11 +31,11 @@ function serviceWorker(): Plugin {
       for (const [nombre, chunk] of Object.entries(bundle)) {
         const esGolf = chunk.type === 'chunk' && chunk.moduleIds.some(id => id.includes('/src/golf/'))
         if (esGolf || (chunk.type === 'chunk' && chunk.isEntry)) anadir(nombre)
-        if (/barlow.*\.woff2$/.test(nombre)) anadir(nombre)
+        if (/(barlow|baloo-2-latin-700).*\.woff2$/.test(nombre)) anadir(nombre)
       }
 
       const version = createHash('sha256').update(Object.keys(bundle).sort().join()).digest('hex').slice(0, 10)
-      const precache = ['./', './manifest.webmanifest', './icon.svg', './icon-mimes.svg', ...[...archivos].sort()]
+      const precache = ['./', './manifest.webmanifest', './icon-192.png', './icon-mimes.svg', ...[...archivos].sort()]
       const plantilla = readFileSync(fileURLToPath(new URL('./sw/sw.js', import.meta.url)), 'utf8')
       writeFileSync(
         join(opciones.dir!, 'sw.js'),

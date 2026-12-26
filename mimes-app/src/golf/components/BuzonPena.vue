@@ -68,7 +68,7 @@ function escribirA(e: Event) {
 .hilos { padding: 2px 14px; list-style: none; }
 .hilos li + li { border-top: 1px solid var(--g-linea); }
 .hilos a { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; color: inherit; text-decoration: none; }
-.redondo { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--g-bosque); color: #fff; }
+.redondo { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--g-trazo); border-radius: 50%; background: var(--g-cesped); color: var(--g-tinta-fija); }
 .medio { flex: 1; min-width: 0; }
 .medio strong { display: block; }
 .medio > small { display: block; overflow: hidden; color: var(--g-tinta-suave); font-size: 14.5px; text-overflow: ellipsis; white-space: nowrap; }

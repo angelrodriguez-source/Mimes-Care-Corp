@@ -117,7 +117,7 @@ async function compartir() {
 </template>
 
 <style scoped>
-.ciegos { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--g-aviso); font-size: 15px; }
+.ciegos { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--g-aviso); color: var(--g-tinta-fija); font-size: 15px; }
 .bloque { margin-top: 12px; padding-top: 14px; }
 .bloque .g-rotulo { margin-top: 0; }
 .ganador { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }

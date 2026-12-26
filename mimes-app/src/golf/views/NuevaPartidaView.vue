@@ -399,8 +399,8 @@ function empezar() {
 .enlaces .g-enlace { display: inline-flex; align-items: center; gap: 6px; }
 
 .grupo { display: flex; flex-wrap: wrap; gap: 8px; }
-.grupo .g-chip { min-height: 44px; padding: 0 14px 0 6px; border: 1.5px solid var(--g-borde); background: #fff; color: var(--g-tinta); font-size: 17px; cursor: pointer; }
-.grupo .g-chip[aria-pressed='true'] { border-color: var(--g-bosque); background: var(--g-bosque); color: #fff; }
+.grupo .g-chip { min-height: 44px; padding: 0 14px 0 6px; background: var(--g-tarjeta); color: var(--g-tinta); font-size: 17px; cursor: pointer; }
+.grupo .g-chip[aria-pressed='true'] { background: var(--g-elegido); box-shadow: 0 3px 0 var(--g-trazo); color: var(--g-elegido-tinta); }
 .invitado { display: flex; gap: 8px; margin-top: 10px; }
 .invitado .g-control { margin: 0; }
 .invitado .g-boton { min-height: 50px; }

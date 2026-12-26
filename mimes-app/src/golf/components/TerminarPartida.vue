@@ -79,13 +79,13 @@ function pausar(si: boolean) {
 <style scoped>
 .terminar { flex: none; margin-left: auto; min-height: 40px; border-color: var(--g-bosque); color: var(--g-bosque); font-weight: 600; cursor: pointer; }
 .como-va { margin-bottom: 14px; color: var(--g-tinta-suave); }
-.aviso { margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; background: var(--g-arena); color: var(--g-tinta); }
+.aviso { margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; background: var(--g-arena); color: var(--g-tinta-fija); }
 .opcion {
   display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin-top: 10px; padding: 12px 16px;
-  border: 1.5px solid var(--g-linea); border-radius: 14px; background: var(--g-papel); color: var(--g-tinta);
+  border: var(--g-grosor) solid var(--g-trazo); border-radius: 16px; background: var(--g-tarjeta); color: var(--g-tinta);
   font: inherit; text-align: left; cursor: pointer;
 }
-.opcion.fuerte { border-color: var(--g-bosque); background: var(--g-bosque); color: #fff; }
+.opcion.fuerte { background: var(--g-sol); color: var(--g-tinta-fija); }
 .opcion:disabled { opacity: 0.5; cursor: default; }
 .opcion span { display: grid; gap: 2px; }
 .opcion strong { font-size: 18px; }

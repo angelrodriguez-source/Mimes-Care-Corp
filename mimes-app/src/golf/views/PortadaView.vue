@@ -5,7 +5,8 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
 import { guardarDestino } from '../utils/destino'
-import PlanoHoyo from '../components/PlanoHoyo.vue'
+import DibujoCaddy from '../components/DibujoCaddy.vue'
+import bola from '../assets/dibujos/bola.webp'
 import '../golf.css'
 
 const router = useRouter()
@@ -56,19 +57,21 @@ async function entrar() {
 
 <template>
   <main class="portada">
-    <section class="hoyo">
-      <PlanoHoyo class="dibujo" />
+    <!-- La escena: cielo, sol y un trozo de campo con la bola y el caddy -->
+    <section class="escena">
       <h1 class="nombre">Mimes<br />Golf</h1>
+      <i class="sol" aria-hidden="true" />
+      <img class="bola" :src="bola" alt="" width="150" height="150" draggable="false" />
+      <DibujoCaddy class="caddy" entero :lado="132" />
     </section>
 
     <section class="acceso">
-      <img class="logo" src="/icon.svg" alt="" width="92" height="92" />
       <p class="lema">La libreta del grupo: partidas, ligas y piques.</p>
       <p v-if="aviso" class="aviso" role="alert">{{ aviso }}</p>
-      <button v-if="golf.estado === 'no_invitado'" class="g-boton" :disabled="ocupado" @click="irAGoogle">
+      <button v-if="golf.estado === 'no_invitado'" class="g-boton fuerte" :disabled="ocupado" @click="irAGoogle">
         Probar con otra cuenta
       </button>
-      <button v-else class="g-boton" :disabled="ocupado" @click="entrar">
+      <button v-else class="g-boton fuerte" :disabled="ocupado" @click="entrar">
         {{ ocupado ? 'Un momento…' : golf.identidad ? `Entrar como ${golf.identidad.apodo}` : 'Entrar con Google' }}
       </button>
       <p class="nota">Solo para jugadores invitados.</p>
@@ -93,24 +96,46 @@ async function entrar() {
   background: var(--g-papel);
 }
 
-.hoyo { position: relative; flex: 1 1 auto; min-height: 380px; background: var(--g-bosque); }
-.dibujo { position: absolute; inset: 0; }
-
+/* El cielo arriba y dos lomas abajo: el mismo paisaje que los paneles de dentro */
+.escena {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 380px;
+  border-bottom: var(--g-grosor) solid var(--g-trazo);
+  background:
+    radial-gradient(130% 62% at 18% 100%, var(--g-loma) 0 60%, transparent 60.5%),
+    radial-gradient(120% 78% at 88% 100%, var(--g-loma-honda) 0 60%, transparent 60.5%),
+    linear-gradient(180deg, var(--g-cielo-hondo), var(--g-cielo) 70%);
+  overflow: hidden;
+}
 .nombre {
   position: absolute;
-  top: calc(28px + env(safe-area-inset-top));
+  top: calc(26px + env(safe-area-inset-top));
   left: 20px;
-  color: #fff;
   font-family: var(--g-titular);
-  font-weight: 700;
-  font-size: clamp(76px, 23vw, 104px);
-  line-height: 0.82;
+  font-size: clamp(68px, 21vw, 96px);
+  line-height: 0.86;
   letter-spacing: -0.01em;
 }
+.sol {
+  position: absolute;
+  top: calc(34px + env(safe-area-inset-top));
+  right: 26px;
+  width: 74px;
+  height: 74px;
+  border: var(--g-grosor) solid var(--g-trazo);
+  border-radius: 50%;
+  background: var(--g-sol);
+  box-shadow: 0 0 0 12px rgb(255 207 74 / 28%);
+  animation: brillar 4s ease-in-out infinite;
+}
+@keyframes brillar { 50% { box-shadow: 0 0 0 20px rgb(255 207 74 / 16%); } }
+.bola { position: absolute; bottom: 8%; left: 9%; width: clamp(120px, 36vw, 170px); height: auto; animation: botar 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.caddy { position: absolute; right: 7%; bottom: 20%; width: clamp(108px, 32vw, 150px); height: auto; animation: botar 0.7s 0.12s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes botar { from { translate: 0 40px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sol, .bola, .caddy { animation: none; } }
 
 .acceso { position: relative; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); }
-/* El logo, a caballo entre el dibujo y el acceso */
-.logo { position: absolute; top: -62px; right: 20px; border: 4px solid var(--g-papel); border-radius: 24px; box-shadow: var(--g-sombra); }
 .acceso .g-boton { width: 100%; margin-top: 16px; }
 .lema { font-size: 20px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .nota { margin-top: 10px; color: var(--g-tinta-suave); font-size: 15px; text-align: center; }
@@ -119,9 +144,10 @@ async function entrar() {
 .aviso {
   margin-top: 14px;
   padding: 12px 14px;
-  border-radius: 10px;
-  background: #fde9e4;
-  color: #7a1c0b;
+  border: 2px solid var(--g-trazo);
+  border-radius: 14px;
+  background: var(--g-bandera-clara);
+  color: var(--g-bandera-tinta);
   overflow-wrap: anywhere;
 }
 
@@ -141,9 +167,8 @@ async function entrar() {
 
 @media (min-width: 760px) {
   .portada { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; }
-  .hoyo { grid-row: 1 / -1; }
+  .escena { grid-row: 1 / -1; border-right: var(--g-grosor) solid var(--g-trazo); border-bottom: 0; }
   .acceso { align-self: center; max-width: 440px; padding: 40px; }
-  .logo { position: static; display: block; margin-bottom: 22px; }
-  .nombre { top: 40px; left: 40px; font-size: 128px; }
+  .nombre { top: 40px; left: 40px; font-size: 120px; }
 }
 </style>

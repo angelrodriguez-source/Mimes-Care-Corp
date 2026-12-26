@@ -13,6 +13,8 @@ import { sumaPar } from '../logica/puntuacion'
 import type { Campo } from '../logica/tipos'
 import IconoLinea from '../components/IconoLinea.vue'
 import BotonMas from '../components/BotonMas.vue'
+import DibujoSeccion from '../components/DibujoSeccion.vue'
+import EstadoVacio from '../components/EstadoVacio.vue'
 import type { AccionMas } from '../utils/botonMas'
 
 const store = usePartidasStore()
@@ -34,7 +36,7 @@ const puedeRetirar = (c: Campo) => golf.esAdmin || (!!golf.identidad && c.creado
 
 <template>
   <header class="g-cabecera">
-    <h1 class="g-titulo">Campos</h1>
+    <h1 class="g-titulo"><DibujoSeccion cual="campos" /> Campos</h1>
   </header>
   <p class="g-ayuda">Cada campo se da de alta una vez y lo usamos todos: si alguien lo corrige, cambia para el grupo entero.</p>
 
@@ -56,7 +58,7 @@ const puedeRetirar = (c: Campo) => golf.esAdmin || (!!golf.identidad && c.creado
     </li>
   </ul>
   <p v-else-if="buscado.trim()" class="g-ayuda">Ninguno se llama así.</p>
-  <p v-else class="g-ayuda vacio">Aún no hay campos. Busca el primero: de casi todos los de España sale la tarjeta rellena.</p>
+  <EstadoVacio v-else dibujo="campos">Aún no hay campos. Busca el primero: de casi todos los de España sale la tarjeta rellena.</EstadoVacio>
 
   <template v-if="retirados.length">
     <h2 class="g-rotulo">Retirados</h2>
@@ -75,13 +77,15 @@ const puedeRetirar = (c: Campo) => golf.esAdmin || (!!golf.identidad && c.creado
 .g-cabecera .g-boton { flex: none; width: auto; min-height: 44px; padding: 0 16px; text-decoration: none; }
 .buscar { margin-top: 12px; }
 .lista { display: grid; gap: 10px; margin-top: 14px; list-style: none; }
+/* El relleno lo pone el enlace, para que se toque la tarjeta entera */
+.lista li { padding: 0; overflow: hidden; }
 .lista a { display: block; padding: 14px 16px; color: inherit; text-decoration: none; }
-.lista strong { display: block; font-size: 19px; overflow-wrap: anywhere; }
+.lista a:active { background: var(--g-rocio); }
+.lista strong { display: block; font-family: var(--g-titular); font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; }
 .datos { display: block; margin-top: 2px; color: var(--g-tinta-suave); font-size: 15px; }
 .lista small { display: block; margin-top: 6px; color: var(--g-tinta-suave); font-size: 14px; }
 .lista .repetido { display: flex; align-items: flex-start; gap: 6px; color: var(--g-error); font-weight: 600; }
 .repetido svg { flex: none; margin-top: 2px; }
-.vacio { margin-top: 14px; }
 .retirados { margin-top: 8px; padding: 4px 16px; list-style: none; }
 .retirados li { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 0; }
 .retirados li + li { border-top: 1px solid var(--g-linea); }

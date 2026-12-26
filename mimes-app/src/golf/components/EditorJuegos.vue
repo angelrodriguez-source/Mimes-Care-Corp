@@ -148,16 +148,16 @@ const hojaAjuste = computed({ get: () => !!enAjuste.value, set: (abierta) => { i
   width: 100%;
   min-height: 64px;
   padding: 10px 14px;
-  border: 1.5px solid var(--g-borde);
+  border: 2px solid var(--g-borde);
   border-radius: 14px;
-  background: #fff;
+  background: var(--g-tarjeta);
   text-align: left;
   cursor: pointer;
 }
 .formatos button:active { background: var(--g-rocio); }
 .formatos strong { display: block; font-size: 18px; font-weight: 600; }
 .formatos span { display: block; color: var(--g-tinta-suave); font-size: 15px; line-height: 1.3; }
-.formatos .sugerido { border-color: var(--g-bosque); background: var(--g-rocio); }
+.formatos .sugerido { background: var(--g-sol-claro); }
 .fuera { margin-top: 18px; }
 .listo { margin-top: 20px; }
 </style>

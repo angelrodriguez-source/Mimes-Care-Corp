@@ -47,7 +47,7 @@ const abrir = (id: string) => { if (seToca.value) verJugador(id) }
   padding: 0;
   border: 2px solid var(--g-tarjeta);
   border-radius: 50%;
-  color: #fff;
+  color: var(--g-blanco);
   font-family: var(--g-titular);
   font-size: calc(var(--lado) * 0.42);
   font-weight: 400;

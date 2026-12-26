@@ -117,12 +117,12 @@ const abierto = ref<Momento | Pendiente | null>(null)
 <style scoped>
 .tira { display: flex; align-items: center; gap: 8px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
 .tira::-webkit-scrollbar { display: none; }
-.camara { min-height: 40px; border: 1.5px solid var(--g-borde); background: #fff; color: var(--g-tinta); }
+.camara { min-height: 40px; background: var(--g-tarjeta); color: var(--g-tinta); }
 .mini { position: relative; flex: none; display: block; padding: 0; border: 0; border-radius: 12px; background: var(--g-rocio); overflow: hidden; cursor: pointer; }
 .mini img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .tira .mini { width: 44px; height: 44px; }
 .mini.espera img { opacity: 0.7; }
-.nube { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgb(6 20 14 / 70%); color: #fff; }
+.nube { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgb(6 20 14 / 70%); color: var(--g-blanco); }
 
 .cabeza { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
 .rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; }

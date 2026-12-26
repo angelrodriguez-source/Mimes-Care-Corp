@@ -1,40 +1,118 @@
 /* MimesGolf — variables y piezas comunes. Todo cuelga de body.es-golf
-   (lo pone el router) para no tocar los estilos de Mimes. */
+   (lo pone el router) para no tocar los estilos de Mimes.
+
+   El aspecto sale de los dibujos de design/golf/iconos: contorno azul marino,
+   colores planos y alegres, formas redondas. Ver project-context/11.
+
+   Hay modo claro y modo oscuro (utils/tema.ts): las vistas no escriben colores,
+   usan estas variables, y el oscuro solo cambia sus valores mas abajo. */
 @import '@fontsource/barlow/latin-400.css';
 @import '@fontsource/barlow/latin-600.css';
 @import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/baloo-2/latin-700.css';
 
 body.es-golf {
-  --g-bosque: #0d4a33;
-  --g-bosque-hondo: #08301f;
-  --g-calle: #2f8a4e;
-  --g-green: #9bd67f;
-  --g-rocio: #e3efe0;
-  --g-tinta: #10261c;
-  --g-tinta-suave: #4c6157;
-  --g-papel: #f2f6ef;
+  /* La paleta de los dibujos */
+  --g-trazo: #17365a;          /* el contorno de todos ellos */
+  /* La tinta sobre un relleno de color (sol, cesped, hierba): la misma en los dos modos */
+  --g-tinta-fija: #17365a;
+  --g-blanco: #ffffff;         /* la letra sobre marino o sobre el color de un jugador */
+  --g-cielo-fijo: #dfe9f6;     /* la letra floja sobre marino */
+  --g-cesped: #6cc24a;
+  --g-cesped-hondo: #3f9a3c;
+  --g-green: #b5dd7a;          /* la hierba clara */
+  --g-cielo: #dff3fb;
+  --g-sol: #ffcf4a;
+  --g-sol-hondo: #f5b92e;
+  --g-sol-claro: #fff0bd;
+  --g-cielo-hondo: #bfe6f6;
+  /* El prado de los paneles y las lomas de los paisajes */
+  --g-prado: #e6f7e4;
+  --g-prado-hondo: #e4f6d2;
+  --g-loma: var(--g-cesped);
+  --g-loma-honda: var(--g-cesped-hondo);
+  --g-crema: #fdf6e3;          /* el fondo del boton del caddy */
+  --g-foco: transparent;       /* el redondel de detras de un dibujo: solo de noche */
+  --g-bandera-clara: #ffd9d2;
+  --g-bandera: #f86858;
+  --g-bandera-tinta: #3a0d08;
+  /* Verdes para letra y marcas sobre claro (el cesped no da contraste con letra blanca) */
+  --g-bosque: #1e7a3c;
+  --g-calle: #2a8f45;
+  --g-rocio: #e3f5d6;
+  --g-tinta: var(--g-trazo);
+  --g-tinta-suave: #49617f;
+  --g-apagado: #8799b0;        /* lo que aun no esta puesto: huecos y ejemplos */
+  --g-papel: #f3fbf0;
   --g-tarjeta: #ffffff;
-  --g-linea: #cfdacb;
-  --g-borde: #8ba193;
-  --g-bandera: #ff5a36;
-  --g-bandera-tinta: #2b0d04;
+  --g-linea: #c9d6e2;
+  --g-raya: rgb(23 54 90 / 16%);  /* la linea dentro de un panel */
+  --g-borde: var(--g-trazo);
   --g-arena: #ecd9a0;
-  --g-aviso: #ffd23f;
+  --g-aviso: var(--g-sol);
   --g-error: #b3261e;
+  /* Lo elegido entre varias cosas: sol, con la letra en tinta */
+  --g-elegido: var(--g-sol);
+  --g-elegido-tinta: var(--g-tinta-fija);
+  /* Grosor del contorno y canto de lo que se pulsa: se hunde al tocarlo */
+  --g-grosor: 2.5px;
+  --g-canto: 0 4px 0 var(--g-trazo);
   /* Resultados respecto al par, como en una tarjeta de verdad */
   --g-eagle: #a87400;
   --g-birdie: #c8371a;
   --g-bogey: #2c5f8a;
   --g-doble: #1d3557;
-  --g-titular: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --g-sombra: 0 1px 0 rgb(16 38 28 / 4%), 0 10px 24px -14px rgb(16 38 28 / 28%);
-  --g-radio: 18px;
+  --g-titular: 'Baloo 2', 'Barlow Condensed', 'Arial Rounded MT Bold', sans-serif;
+  /* Cifras en poco hueco (tarjeta de golpes, tablas): la estrecha de antes */
+  --g-estrecha: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  /* Sombra de pegatina: dura y hacia abajo, no difuminada */
+  --g-sombra: 0 5px 0 rgb(23 54 90 / 14%);
+  --g-sombra-baja: 0 3px 0 rgb(23 54 90 / 18%);
+  --g-sombra-alta: 0 5px 0 rgb(23 54 90 / 30%);
+  --g-velo: rgb(23 54 90 / 55%);  /* lo que tapa la pantalla detras de una hoja */
+  --g-radio: 22px;
 
-  background: var(--g-papel);
+  background: linear-gradient(180deg, var(--g-cielo) 0, var(--g-papel) 340px) fixed var(--g-papel);
   color: var(--g-tinta);
   font-family: 'Barlow', system-ui, sans-serif;
   font-size: 17px;
   line-height: 1.45;
+}
+
+/* ---------- Modo oscuro: el mismo campo, de noche ----------
+   Solo cambian los valores. Los rellenos de color (sol, cesped, bandera) se quedan
+   como estan, con su tinta fija; lo que cambia es el papel, las cajas y la letra. */
+html[data-tema='oscuro'] body.es-golf {
+  color-scheme: dark;
+  --g-trazo: #07121f;
+  --g-cielo: #0a1a30;
+  --g-cielo-hondo: #1c3d68;
+  --g-prado: #1b3c50;
+  --g-prado-hondo: #1c4540;
+  --g-loma: #2f8a3c;
+  --g-loma-honda: #226b30;
+  --g-sol-claro: #4a4019;
+  --g-bandera-clara: #5c2a25;
+  --g-bosque: #8be096;
+  --g-calle: #8be096;
+  --g-rocio: #1f4a3a;
+  --g-tinta: #eef4fc;
+  --g-tinta-suave: #a9bed8;
+  --g-apagado: #6f87a6;
+  --g-papel: #10243d;
+  --g-tarjeta: #1d3757;
+  --g-linea: #35527a;
+  --g-raya: rgb(255 255 255 / 14%);
+  --g-error: #ff9d92;
+  --g-eagle: #ffd166;
+  --g-birdie: #ff9b88;
+  --g-bogey: #94c6f2;
+  --g-doble: #c9d8ee;
+  --g-sombra: 0 5px 0 rgb(0 0 0 / 28%);
+  --g-sombra-baja: 0 3px 0 rgb(0 0 0 / 30%);
+  --g-sombra-alta: 0 5px 0 rgb(0 0 0 / 45%);
+  --g-velo: rgb(3 10 20 / 66%);
+  --g-foco: #dff3fb;
 }
 
 /* :where() para que cualquier clase pueda cambiarlo */
@@ -47,32 +125,44 @@ body.es-golf {
 .g-titulo {
   font-family: var(--g-titular);
   font-weight: 700;
-  font-size: 40px;
-  line-height: 1;
+  font-size: 36px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
+/* Con el dibujo de la seccion al lado. De noche lleva detras un redondel claro: su
+   contorno es marino y sobre lo oscuro no se veria */
+.g-titulo:has(> .g-dibujo) { display: flex; align-items: center; gap: 10px; }
+.g-dibujo { flex: none; border-radius: 50%; background: var(--g-foco); user-select: none; -webkit-user-drag: none; }
 .g-titulo + .g-ayuda { margin-top: 6px; }
 .g-subtitulo { margin: 32px 0 10px; font-size: 20px; font-weight: 600; }
 .g-ayuda { color: var(--g-tinta-suave); font-size: 15px; }
 .g-error { margin-top: 14px; color: var(--g-error); }
 
-/* Rotulo de seccion: pequeno, en mayusculas, con la marca de la bandera */
+/* Rotulo de seccion: letra redonda y una banderita, como las de los dibujos */
 .g-rotulo {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 30px 0 10px;
-  color: var(--g-tinta-suave);
+  color: var(--g-tinta);
   font-family: var(--g-titular);
-  font-size: 17px;
-  letter-spacing: 0.09em;
-  line-height: 1;
-  text-transform: uppercase;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
 }
-.g-rotulo::before { content: ''; width: 14px; height: 4px; border-radius: 2px; background: var(--g-bandera); }
+.g-rotulo::before {
+  content: '';
+  flex: none;
+  width: 13px;
+  height: 15px;
+  border-left: 2.5px solid var(--g-trazo);
+  background: var(--g-bandera);
+  clip-path: polygon(0 0, 100% 28%, 20% 56%, 20% 100%, 0 100%);
+}
 .g-rotulo > :last-child:not(:first-child) { margin-left: auto; }
 
-.g-cifra { font-family: var(--g-titular); font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
+.g-cifra { font-family: var(--g-titular); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
 
 /* ---------- Botones ---------- */
 
@@ -82,33 +172,39 @@ body.es-golf {
   justify-content: center;
   gap: 10px;
   min-height: 54px;
+  /* El canto va por fuera: se le deja su sitio para que no pise lo de debajo */
+  margin-bottom: 4px;
   padding: 0 22px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--g-bosque);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 6px 14px -8px rgb(8 48 31 / 70%);
-  color: #fff;
-  font-weight: 600;
+  border: var(--g-grosor) solid var(--g-trazo);
+  border-radius: 18px;
+  background: var(--g-cesped);
+  box-shadow: var(--g-canto);
+  color: var(--g-tinta-fija);
+  font-family: var(--g-titular);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.08s ease-out;
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
 }
-.g-boton:active { background: var(--g-bosque-hondo); transform: translateY(1px); }
-.g-boton:disabled { opacity: 0.55; box-shadow: none; cursor: default; }
-.g-boton.claro { border: 1.5px solid var(--g-bosque); background: transparent; box-shadow: none; color: var(--g-bosque); }
+/* Gordos y con canto: al tocarlos se hunden */
+.g-boton:active { background: var(--g-cesped-hondo); transform: translateY(4px); box-shadow: 0 0 0 var(--g-trazo); }
+.g-boton:disabled { opacity: 0.55; box-shadow: 0 2px 0 var(--g-trazo); transform: translateY(2px); cursor: default; }
+.g-boton.claro { background: var(--g-tarjeta); color: var(--g-tinta); }
 .g-boton.claro:active { background: var(--g-rocio); }
 /* La accion del momento: solo una por pantalla */
-.g-boton.fuerte { background: var(--g-bandera); color: var(--g-bandera-tinta); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 8px 18px -8px rgb(255 90 54 / 80%); }
-.g-boton.fuerte:active { background: #f04a26; }
+.g-boton.fuerte { background: var(--g-sol); }
+.g-boton.fuerte:active { background: var(--g-sol-hondo); }
 .g-boton.ancho { width: 100%; }
 /* Desplegable de una tarjeta o un panel: «Hoyo a hoyo», «De dónde sale» */
 .g-desplegable { border-top: 1px solid var(--g-linea); }
 .g-desplegable > summary { display: flex; align-items: center; min-height: 46px; font-weight: 600; cursor: pointer; }
 .g-desplegable p { padding-bottom: 12px; color: var(--g-tinta-suave); font-size: 16px; line-height: 1.4; }
-.g-panel .g-desplegable { border-color: rgb(255 255 255 / 16%); }
-.g-panel .g-desplegable p { color: #d5e6da; }
+.g-panel .g-desplegable { border-color: var(--g-raya); }
 
-.g-boton.bajo { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 16px; }
+.g-boton.bajo { min-height: 44px; margin-bottom: 3px; padding: 0 16px; border-radius: 14px; box-shadow: 0 3px 0 var(--g-trazo); font-size: 17px; }
+.g-boton.bajo:active { transform: translateY(3px); }
 
 .g-enlace {
   display: inline-flex;
@@ -146,24 +242,27 @@ body.es-golf {
 
 .g-tarjeta {
   padding: 18px;
-  border: 1px solid var(--g-linea);
+  border: var(--g-grosor) solid var(--g-trazo);
   border-radius: var(--g-radio);
   background: var(--g-tarjeta);
   box-shadow: var(--g-sombra);
 }
 
-/* Panel oscuro: marcadores y lo que esta pasando ahora */
+/* Panel de lo que esta pasando ahora (marcadores, la partida en juego): un trozo de
+   campo. El cielo y el prado son claros para que la letra se lea; las lomas quedan
+   abajo, en el relleno, sin nada escrito encima. */
 .g-panel {
-  padding: 18px;
+  padding: 18px 18px 40px;
+  border: var(--g-grosor) solid var(--g-trazo);
   border-radius: var(--g-radio);
   background:
-    radial-gradient(120% 90% at 100% 0%, rgb(155 214 127 / 16%) 0, transparent 60%),
-    linear-gradient(160deg, var(--g-bosque) 0%, var(--g-bosque-hondo) 100%);
+    radial-gradient(62% 100% at 84% 100%, var(--g-loma-honda) 0 99%, transparent 100%) bottom / 100% 26px no-repeat,
+    radial-gradient(70% 100% at 22% 100%, var(--g-loma) 0 99%, transparent 100%) bottom / 100% 32px no-repeat,
+    linear-gradient(180deg, var(--g-cielo-hondo) 0, var(--g-prado) 76px, var(--g-prado-hondo) 100%);
   box-shadow: var(--g-sombra);
-  color: #fff;
+  color: var(--g-tinta);
 }
-.g-panel .g-ayuda { color: #c5dccd; }
-.g-panel .g-rotulo { margin-top: 0; color: var(--g-green); }
+.g-panel .g-rotulo { margin-top: 0; }
 
 /* Etiqueta corta */
 .g-chip {
@@ -172,16 +271,17 @@ body.es-golf {
   gap: 6px;
   min-height: 28px;
   padding: 0 10px;
+  border: 2px solid var(--g-trazo);
   border-radius: 999px;
-  background: var(--g-rocio);
-  color: var(--g-bosque);
+  background: var(--g-sol-claro);
+  color: var(--g-tinta);
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
 }
-.g-chip.oscuro { background: rgb(255 255 255 / 14%); color: #fff; }
-.g-chip.aviso { background: var(--g-aviso); color: var(--g-tinta); }
+.g-chip.oscuro { background: var(--g-tarjeta); }
+.g-chip.aviso { background: var(--g-aviso); color: var(--g-tinta-fija); }
 .g-chip.bandera { background: var(--g-bandera); color: var(--g-bandera-tinta); }
 
 /* ---------- Formularios: etiqueta encima del control ---------- */
@@ -196,14 +296,15 @@ form.g-tarjeta { scroll-margin-top: calc(16px + env(safe-area-inset-top)); }
   min-height: 50px;
   margin-top: 4px;
   padding: 0 14px;
-  border: 1.5px solid var(--g-borde);
-  border-radius: 12px;
-  background-color: #fff;
+  border: var(--g-grosor) solid var(--g-borde);
+  border-radius: 14px;
+  background-color: var(--g-tarjeta);
   color: inherit;
   font: inherit;
   font-weight: 400;
   user-select: text;
 }
+.g-control::placeholder { color: var(--g-apagado); }
 textarea.g-control { padding: 12px 14px; min-height: 96px; resize: vertical; }
 
 /* Elegir una opcion entre pocas */
@@ -216,23 +317,26 @@ textarea.g-control { padding: 12px 14px; min-height: 96px; resize: vertical; }
   justify-content: center;
   gap: 6px;
   min-height: 48px;
+  margin-bottom: 3px;
   padding: 0 10px;
-  border: 1.5px solid var(--g-borde);
-  border-radius: 12px;
-  background: #fff;
+  border: var(--g-grosor) solid var(--g-borde);
+  border-radius: 14px;
+  background: var(--g-tarjeta);
+  box-shadow: var(--g-sombra-baja);
   line-height: 1.15;
   cursor: pointer;
 }
 .g-opciones.envuelve button { flex: 0 1 auto; }
-.g-opciones button[aria-pressed='true'] { border-color: var(--g-bosque); background: var(--g-bosque); color: #fff; font-weight: 600; }
+.g-opciones button[aria-pressed='true'] { background: var(--g-elegido); box-shadow: 0 3px 0 var(--g-trazo); color: var(--g-elegido-tinta); font-weight: 600; }
 
 /* Pestanas de una pantalla: una pista con la elegida en relieve */
 .g-pestanas {
   display: flex;
   gap: 4px;
   padding: 4px;
-  border-radius: 14px;
-  background: #dfe8db;
+  border: var(--g-grosor) solid var(--g-trazo);
+  border-radius: 18px;
+  background: var(--g-tarjeta);
 }
 .g-pestanas button {
   flex: 1 1 auto;
@@ -244,7 +348,7 @@ textarea.g-control { padding: 12px 14px; min-height: 96px; resize: vertical; }
   min-height: 44px;
   padding: 0 6px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: none;
   color: var(--g-tinta-suave);
   font-weight: 600;
@@ -252,7 +356,7 @@ textarea.g-control { padding: 12px 14px; min-height: 96px; resize: vertical; }
 }
 /* En un movil estrecho solo lleva icono la elegida: caben cuatro sin cortar ninguna */
 @media (max-width: 440px) { .g-pestanas button:not([aria-pressed='true']) svg { display: none; } }
-.g-pestanas button[aria-pressed='true'] { background: #fff; box-shadow: 0 1px 3px rgb(16 38 28 / 22%); color: var(--g-bosque); }
+.g-pestanas button[aria-pressed='true'] { background: var(--g-cesped); color: var(--g-tinta-fija); }
 
 /* ---------- Listas ---------- */
 
@@ -270,13 +374,12 @@ textarea.g-control { padding: 12px 14px; min-height: 96px; resize: vertical; }
 .g-fila > :first-child:not(.g-puesto, .fichas), .g-crece { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .g-fila strong { font-size: 19px; font-weight: 600; }
 .g-fila small { display: block; color: var(--g-tinta-suave); font-size: 15px; }
-.g-puesto { flex: none; width: 28px; font-family: var(--g-titular); font-size: 26px; text-align: center; }
+.g-puesto { flex: none; width: 28px; font-family: var(--g-titular); font-size: 24px; text-align: center; }
 
 /* Lista dentro de una tarjeta: sin lineas arriba ni abajo */
 .g-tarjeta > .g-lista, .g-panel > .g-lista { border-top: 0; }
 .g-tarjeta > .g-lista > li:last-child, .g-panel > .g-lista > li:last-child { border-bottom: 0; }
-.g-panel > .g-lista > li { border-color: rgb(255 255 255 / 16%); }
-.g-panel .g-fila small { color: #c5dccd; }
+.g-panel > .g-lista > li { border-color: var(--g-raya); }
 
 /* ---------- Resultado de un hoyo, con la notacion de las tarjetas ---------- */
 
@@ -286,7 +389,7 @@ textarea.g-control { padding: 12px 14px; min-height: 96px; resize: vertical; }
   width: 30px;
   height: 30px;
   border: 2px solid transparent;
-  font-family: var(--g-titular);
+  font-family: var(--g-estrecha);
   font-size: 22px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -296,6 +399,16 @@ textarea.g-control { padding: 12px 14px; min-height: 96px; resize: vertical; }
 .g-golpe.bogey { border-color: var(--g-bogey); color: var(--g-bogey); }
 .g-golpe.doble { border-color: var(--g-doble); outline: 2px solid var(--g-doble); outline-offset: 2px; color: var(--g-doble); }
 .g-golpe.raya { color: var(--g-tinta-suave); }
+
+/* ---------- Movimiento ---------- */
+
+/* Las cajas entran de abajo, una detras de otra. Solo al aparecer: no se repite */
+.g-tarjeta, .g-panel { animation: g-entrar 0.32s cubic-bezier(0.25, 1.2, 0.5, 1) backwards; }
+:is(.g-tarjeta, .g-panel):nth-child(2) { animation-delay: 40ms; }
+:is(.g-tarjeta, .g-panel):nth-child(3) { animation-delay: 80ms; }
+:is(.g-tarjeta, .g-panel):nth-child(4) { animation-delay: 120ms; }
+:is(.g-tarjeta, .g-panel):nth-child(n + 5) { animation-delay: 160ms; }
+@keyframes g-entrar { from { translate: 0 12px; opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .es-golf *, .es-golf *::before, .es-golf *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

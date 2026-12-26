@@ -17,7 +17,7 @@ Toda la documentacion detallada esta en `project-context/`. Lee ese directorio a
 - [07-DEPLOYMENT.md](project-context/07-DEPLOYMENT.md) — GitHub Pages, build, Supabase
 - [08-PENDING-WORK.md](project-context/08-PENDING-WORK.md) — Bugs, deuda tecnica, roadmap
 - [09-MIMESGOLF.md](project-context/09-MIMESGOLF.md) — MimesGolf: decisiones, fases y flujo de desarrollo
-- [11-MIMESGOLF-ESTILO.md](project-context/11-MIMESGOLF-ESTILO.md) — MimesGolf: el estilo «vivo» (propuesta y plan del cambio de aspecto)
+- [11-MIMESGOLF-ESTILO.md](project-context/11-MIMESGOLF-ESTILO.md) — MimesGolf: el estilo «vivo», modo claro y oscuro, y las reglas de aspecto
 
 Ver tambien `SESSION_START.md` para el procedimiento de arranque de sesion.
 
@@ -31,6 +31,7 @@ una rama y solo se lleva a `main` cuando el usuario dice que publique. No se des
 - Frontend: Vue 3 + TypeScript + Vite
 - Backend: Supabase (Auth + PostgreSQL + RLS + RPC)
 - Estilos: CSS puro con variables CSS
+- En golf, las vistas no escriben colores: usan las variables `--g-*` de `golf.css`, que tienen valor de dia y de noche
 - Idioma del codigo: nombres en espanol (stats, acciones, personalidades)
 - Idioma de comentarios/docs: espanol
 - Router: hash mode (GitHub Pages)

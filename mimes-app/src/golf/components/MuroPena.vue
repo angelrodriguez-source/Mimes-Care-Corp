@@ -17,6 +17,7 @@ import ElegirFoto from './ElegirFoto.vue'
 import FichaJugador from './FichaJugador.vue'
 import HojaInferior from './HojaInferior.vue'
 import IconoLinea from './IconoLinea.vue'
+import EstadoVacio from './EstadoVacio.vue'
 import VisorMomento from './VisorMomento.vue'
 
 const golf = useGolfStore()
@@ -78,7 +79,7 @@ defineExpose({ elegirFoto: () => selector.value?.abrir() })
     </ElegirFoto>
   </div>
   <p v-if="error" class="g-error" role="alert">{{ error }}</p>
-  <p v-if="!momentos.muro.length" class="g-tarjeta vacio">Aún no hay nada en el muro. Publica una foto con su texto: la ve toda la peña. Las fotos de las partidas salen aquí también.</p>
+  <EstadoVacio v-if="!momentos.muro.length" dibujo="pena">Aún no hay nada en el muro. Publica una foto con su texto: la ve toda la peña. Las fotos de las partidas salen aquí también.</EstadoVacio>
 
   <ul v-else class="muro" aria-label="Muro de la peña">
     <li v-for="m in momentos.muro" :key="m.id" class="g-tarjeta" :class="{ espera: esPendiente(m) }">
@@ -114,16 +115,15 @@ defineExpose({ elegirFoto: () => selector.value?.abrir() })
 <style scoped>
 .cabeza { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 30px 0 10px; }
 .cabeza .g-rotulo { margin: 0; }
-.vacio { padding: 16px; color: var(--g-tinta-suave); }
 
 .muro { display: grid; gap: 14px; list-style: none; }
 .muro li { padding: 0; overflow: hidden; }
 .muro header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
 .muro header p { flex: 1; min-width: 0; }
-.muro header strong { display: block; font-size: 17px; line-height: 1.2; }
+.muro header strong { display: block; font-family: var(--g-titular); font-size: 18px; line-height: 1.2; }
 .muro header small { display: block; color: var(--g-tinta-suave); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nube { flex: none; color: var(--g-tinta-suave); }
-.foto { display: block; width: 100%; padding: 0; border: 0; background: var(--g-rocio); cursor: pointer; }
+.foto { display: block; width: 100%; padding: 0; border: solid var(--g-trazo); border-width: 2px 0; background: var(--g-rocio); cursor: pointer; }
 .foto img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .espera .foto img { opacity: 0.7; }
 .texto { padding: 12px 14px 0; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-line; }
@@ -147,9 +147,12 @@ defineExpose({ elegirFoto: () => selector.value?.abrir() })
 }
 .gusta.si { color: var(--g-bandera); }
 .gusta.si :deep(path) { fill: currentColor; }
-.gusta:active :deep(svg) { transform: scale(1.2); }
+.gusta :deep(svg) { transition: transform 0.2s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.gusta:active :deep(svg) { transform: scale(1.35); }
+.gusta.si :deep(svg) { animation: latido 0.4s cubic-bezier(0.3, 1.8, 0.5, 1); }
+@keyframes latido { 0% { scale: 0.6; } 60% { scale: 1.3; } }
 .mas { margin-top: 10px; }
 
-.nueva img { display: block; width: 168px; height: 168px; margin: 0 auto 4px; border-radius: 16px; object-fit: cover; }
+.nueva img { display: block; width: 168px; height: 168px; margin: 0 auto 4px; border: var(--g-grosor) solid var(--g-trazo); border-radius: 18px; object-fit: cover; }
 .nueva .g-boton { margin-top: 14px; }
 </style>

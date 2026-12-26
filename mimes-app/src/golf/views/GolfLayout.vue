@@ -11,12 +11,7 @@ import { explicarFallo } from '../services/golfService'
 import { escuchar, recoger, repasar } from '../utils/avisos'
 import { guardarDestino } from '../utils/destino'
 import { EN_EJEMPLO } from '../guia/modo'
-import dibujoInicio from '../assets/dibujos/inicio.webp'
-import dibujoCampos from '../assets/dibujos/campos.webp'
-import dibujoLigas from '../assets/dibujos/ligas.webp'
-import dibujoEstadisticas from '../assets/dibujos/estadisticas.webp'
-import dibujoPena from '../assets/dibujos/pena.webp'
-import dibujoYo from '../assets/dibujos/yo.webp'
+import { DIBUJOS, type NombreDibujo } from '../utils/dibujos'
 import '../golf.css'
 
 // Aparte del arranque: la hoja de un jugador no hace falta para pintar la primera pantalla
@@ -28,13 +23,13 @@ const router = useRouter()
 const route = useRoute()
 
 // Los dibujos de la barra: los maestros estan en design/golf/iconos
-const SECCIONES: { ruta: string; texto: string; dibujo: string; tambien?: string }[] = [
-  { ruta: 'golf-inicio', texto: 'Inicio', dibujo: dibujoInicio },
-  { ruta: 'golf-campos', texto: 'Campos', dibujo: dibujoCampos },
-  { ruta: 'golf-ligas', texto: 'Ligas', dibujo: dibujoLigas, tambien: 'golf-retos' },
-  { ruta: 'golf-numeros', texto: 'Estadísticas', dibujo: dibujoEstadisticas },
-  { ruta: 'golf-jugadores', texto: 'Peña', dibujo: dibujoPena },
-  { ruta: 'golf-yo', texto: 'Yo', dibujo: dibujoYo },
+const SECCIONES: { ruta: string; texto: string; dibujo: NombreDibujo; tambien?: string }[] = [
+  { ruta: 'golf-inicio', texto: 'Inicio', dibujo: 'inicio' },
+  { ruta: 'golf-campos', texto: 'Campos', dibujo: 'campos' },
+  { ruta: 'golf-ligas', texto: 'Ligas', dibujo: 'ligas', tambien: 'golf-retos' },
+  { ruta: 'golf-numeros', texto: 'Estadísticas', dibujo: 'estadisticas' },
+  { ruta: 'golf-jugadores', texto: 'Peña', dibujo: 'pena' },
+  { ruta: 'golf-yo', texto: 'Yo', dibujo: 'yo' },
 ]
 const AVISOS: Record<string, string> = {
   GF003: 'Eso solo lo puede cambiar quien lo creó o un administrador: se queda como estaba.',
@@ -140,7 +135,7 @@ function volverAEntrar() {
 
     <nav v-if="!route.meta.sinBarra" class="barra" aria-label="MimesGolf">
       <RouterLink v-for="s in SECCIONES" :key="s.ruta" :to="{ name: s.ruta }" exact-active-class="activo" :class="{ activo: route.name === s.tambien }">
-        <img class="dibujo" :src="s.dibujo" alt="" width="36" height="36" draggable="false" /> {{ s.texto }}
+        <img class="dibujo" :src="DIBUJOS[s.dibujo]" alt="" width="36" height="36" draggable="false" /> {{ s.texto }}
         <b v-if="s.ruta === 'golf-jugadores' && mensajes.sinLeer" class="aviso" :aria-label="`${mensajes.sinLeer} mensajes sin leer`">{{ mensajes.sinLeer > 99 ? '99+' : mensajes.sinLeer }}</b>
       </RouterLink>
     </nav>
@@ -165,7 +160,9 @@ function volverAEntrar() {
   align-items: center;
   gap: 12px;
   padding: calc(4px + env(safe-area-inset-top)) 20px 4px;
-  background: #ffd23f;
+  border-bottom: var(--g-grosor) solid var(--g-trazo);
+  background: var(--g-sol);
+  color: var(--g-tinta-fija);
   font-size: 15px;
 }
 .franja button { min-height: 44px; border: 0; background: none; font-weight: 600; text-decoration: underline; cursor: pointer; }
@@ -177,10 +174,9 @@ function volverAEntrar() {
   display: flex;
   justify-content: center;
   padding: 0 6px env(safe-area-inset-bottom);
-  /* Clara: los dibujos llevan el trazo oscuro y sobre el verde se perdian */
-  border-top: 1px solid var(--g-linea);
+  /* Los dibujos llevan el trazo oscuro: de noche, cada uno va sobre su redondel claro */
+  border-top: var(--g-grosor) solid var(--g-trazo);
   background: var(--g-tarjeta);
-  box-shadow: 0 -6px 18px rgb(8 48 31 / 10%);
 }
 .barra a {
   flex: 1;
@@ -192,33 +188,50 @@ function volverAEntrar() {
   gap: 1px;
   min-width: 0;
   min-height: 64px;
-  padding-top: 3px;
-  border-top: 3px solid transparent;
-  margin-top: -1px;
+  padding-top: 4px;
+  /* Para que el circulo de la activa quede detras del dibujo y no tape el nombre */
+  isolation: isolate;
   color: var(--g-tinta-suave);
+  font-family: var(--g-titular);
   /* Seis secciones en un movil estrecho: «Estadísticas» tiene que caber en su sexto */
   font-size: clamp(10px, 2.9vw, 13px);
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
 }
-/* La seccion en la que se esta, a todo color y un poco mas grande; las demas, apagadas */
-.dibujo { opacity: 0.82; filter: saturate(0.8); transition: scale 0.15s ease, opacity 0.15s ease; }
-.barra a.activo .dibujo { opacity: 1; filter: none; scale: 1.12; }
-@media (prefers-reduced-motion: reduce) { .dibujo { transition: none; } }
+/* La seccion en la que se esta: a todo color sobre un circulo de sol, y da un saltito
+   al entrar. Las demas, un poco apagadas. */
+.dibujo { border-radius: 50%; background: var(--g-foco); opacity: 0.82; filter: saturate(0.8); }
 .barra a { position: relative; }
-.barra a.activo { border-top-color: var(--g-bandera); color: var(--g-bosque-hondo); font-weight: 700; }
+.barra a.activo { color: var(--g-tinta); }
+.barra a.activo .dibujo { opacity: 1; filter: none; animation: saltito 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.barra a.activo::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 1px;
+  left: 50%;
+  width: 42px;
+  height: 42px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--g-sol);
+}
+@keyframes saltito { 0% { translate: 0 6px; scale: 0.8; } 60% { translate: 0 -5px; } 100% { translate: 0 0; } }
 .aviso {
   position: absolute;
   top: 4px;
   left: calc(50% + 10px);
   min-width: 20px;
   padding: 0 5px;
+  border: 2px solid var(--g-trazo);
   border-radius: 999px;
   background: var(--g-bandera);
   color: var(--g-bandera-tinta);
+  font-family: 'Barlow', sans-serif;
   font-size: 12.5px;
-  line-height: 20px;
+  font-weight: 600;
+  line-height: 17px;
   text-align: center;
 }
 .barra a:focus-visible { outline-offset: -4px; }

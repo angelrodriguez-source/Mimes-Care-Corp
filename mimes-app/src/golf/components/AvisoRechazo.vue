@@ -30,6 +30,6 @@ function descartar() {
 </template>
 
 <style scoped>
-.aviso { margin: 16px 0; padding: 12px 14px 4px; border-radius: 10px; background: #fde9e4; }
+.aviso { margin: 16px 0; padding: 12px 14px 4px; border: 2px solid var(--g-trazo); border-radius: 14px; background: var(--g-bandera-clara); }
 .g-enlace { margin-right: 18px; }
 </style>

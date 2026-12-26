@@ -103,18 +103,18 @@ onMounted(async () => { bajada.value = await mensajes.cargarFrases() })
 
 <style scoped>
 .cabeza { display: flex; align-items: center; gap: 12px; }
-.cabeza .g-titulo { font-size: 30px; }
+.cabeza .g-titulo { font-size: 28px; }
 .cabeza .g-ayuda { margin: 0; font-size: 14px; }
 
-.clases { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 16px; padding: 4px; border-radius: 14px; background: var(--g-rocio); }
-.clases button { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--g-bosque); font: inherit; font-weight: 600; cursor: pointer; }
-.clases .activa { background: var(--g-tarjeta); box-shadow: var(--g-sombra); }
+.clases { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 16px; padding: 4px; border: var(--g-grosor) solid var(--g-trazo); border-radius: 18px; background: var(--g-tarjeta); }
+.clases button { min-height: 44px; border: 0; border-radius: 12px; background: none; color: var(--g-tinta); font: inherit; font-weight: 600; cursor: pointer; }
+.clases .activa { background: var(--g-cesped); color: var(--g-tinta-fija); }
 
 .nueva { margin-top: 14px; }
 .nueva .g-rotulo { margin-top: 0; }
 .emojis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
-.emojis button { width: 42px; height: 42px; border: 1.5px solid transparent; border-radius: 12px; background: var(--g-papel); font-size: 22px; line-height: 1; cursor: pointer; }
-.emojis .elegido { border-color: var(--g-bosque); background: var(--g-rocio); }
+.emojis button { width: 42px; height: 42px; border: 2px solid transparent; border-radius: 12px; background: var(--g-papel); font-size: 22px; line-height: 1; cursor: pointer; }
+.emojis .elegido { border-color: var(--g-trazo); background: var(--g-sol); }
 .emojis input { width: 76px; min-height: 42px; margin: 0; padding: 0 8px; font-size: 22px; text-align: center; }
 .nueva textarea { min-height: 64px; margin-bottom: 10px; }
 

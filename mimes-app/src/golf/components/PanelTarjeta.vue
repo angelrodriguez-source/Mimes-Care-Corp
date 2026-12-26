@@ -96,8 +96,8 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { height: 44px; padding: 0 4px; border-bottom: 1px solid var(--g-linea); text-align: center; }
 th:first-child { position: sticky; left: 0; width: 1%; padding: 0 10px 0 14px; white-space: nowrap; background: inherit; text-align: left; font-weight: 600; }
 tr { background: var(--g-tarjeta); }
-thead tr { background: var(--g-bosque); color: #fff; }
-thead th { font-family: var(--g-titular); font-size: 17px; font-weight: 400; letter-spacing: 0.04em; }
+thead tr { background: var(--g-cesped); color: var(--g-tinta-fija); }
+thead th { font-family: var(--g-titular); font-size: 17px; letter-spacing: 0.04em; }
 .nombre { min-width: 52px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .par { color: var(--g-tinta-suave); }
 .suma { background: var(--g-rocio); font-weight: 600; }

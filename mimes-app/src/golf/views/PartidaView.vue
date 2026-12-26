@@ -116,7 +116,7 @@ function terminar() {
 <style scoped>
 .cabeza { display: flex; align-items: flex-start; gap: 4px; margin: 0 0 12px -10px; }
 .cabeza > div { flex: 1; min-width: 0; }
-.cabeza h1 { font-family: var(--g-titular); font-size: 30px; line-height: 1.05; overflow-wrap: anywhere; }
+.cabeza h1 { font-family: var(--g-titular); font-size: 26px; line-height: 1.1; overflow-wrap: anywhere; }
 .cabeza .g-ayuda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; }
 .cabeza .g-icono { flex: none; }
 .cuantas { color: var(--g-bandera); font-weight: 600; }

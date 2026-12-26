@@ -58,21 +58,21 @@ function acabar(fin: string) {
 .tiros li { display: inline-flex; align-items: baseline; gap: 5px; padding: 6px 10px; border-radius: 10px; background: var(--g-rocio); font-size: 15px; font-weight: 600; }
 .tiros b { color: var(--g-calle); font-family: var(--g-titular); font-size: 17px; }
 .tiros small { color: var(--g-tinta-suave); font-size: 14px; font-weight: 400; }
-.tiros .pena { background: #fde3dc; }
+.tiros .pena { background: var(--g-bandera-clara); }
 .bloque { margin: 10px 0; }
 .bloque > span { display: block; margin-bottom: 6px; font-weight: 600; }
 .palos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .palos button {
   height: 54px;
-  border: 1.5px solid var(--g-borde);
+  border: 2px solid var(--g-borde);
   border-radius: 14px;
-  background: #fff;
+  background: var(--g-tarjeta);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }
-.palos .sugerido { border-color: var(--g-bosque); background: var(--g-bosque); color: #fff; }
-.dentro { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 12px 14px; border-radius: 14px; background: #d5efc8; }
+.palos .sugerido { background: var(--g-elegido); color: var(--g-elegido-tinta); }
+.dentro { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 12px 14px; border: 2px solid var(--g-trazo); border-radius: 14px; background: var(--g-rocio); }
 .dentro svg { color: var(--g-calle); }
 .quitar { margin-top: 6px; }
 </style>

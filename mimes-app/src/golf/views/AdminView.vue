@@ -161,7 +161,7 @@ async function alternarActivo(j: Jugador) {
 .datos strong { display: flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
 .correo { display: block; color: var(--g-tinta-suave); font-size: 15px; overflow-wrap: anywhere; }
 .datos .g-chip { margin-top: 6px; }
-.g-chip.gris { background: #e6e9e4; color: var(--g-tinta-suave); }
+.g-chip.gris { border-color: var(--g-tinta-suave); background: var(--g-papel); color: var(--g-tinta-suave); }
 .baja strong { color: var(--g-tinta-suave); text-decoration: line-through; }
 .acciones { flex: none; display: flex; align-items: center; }
 </style>

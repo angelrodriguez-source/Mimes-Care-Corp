@@ -526,35 +526,35 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 </template>
 
 <style scoped>
-.tira { position: relative; display: flex; gap: 6px; margin: 12px -20px 0; padding: 4px 20px; overflow-x: auto; scrollbar-width: none; }
+.tira { position: relative; display: flex; gap: 6px; margin: 12px -20px 0; padding: 4px 20px 7px; overflow-x: auto; scrollbar-width: none; }
 .tira::-webkit-scrollbar { display: none; }
 .tira button {
   flex: none;
   width: 44px;
   height: 44px;
-  border: 1.5px solid var(--g-borde);
+  border: 2px solid var(--g-borde);
   border-radius: 50%;
-  background: #fff;
+  background: var(--g-tarjeta);
   font-weight: 600;
   cursor: pointer;
 }
-.tira .hecho { border-color: var(--g-calle); background: #d5efc8; }
+.tira .hecho { background: var(--g-green); color: var(--g-tinta-fija); }
 .tira .duda { border-color: var(--g-bandera); border-width: 3px; }
-.tira [aria-current] { border-color: var(--g-bosque); background: var(--g-bosque); color: #fff; }
+.tira [aria-current] { background: var(--g-elegido); box-shadow: 0 3px 0 var(--g-trazo); color: var(--g-elegido-tinta); }
 
-.recien { margin-top: 10px; padding: 12px 16px 4px; border-left: 5px solid var(--g-bandera); border-radius: 6px 14px 14px 6px; background: #fff3d6; }
-.recien h2 { font-family: var(--g-titular); font-size: 22px; line-height: 1; }
+.recien { margin-top: 10px; padding: 12px 16px 4px; border-left: 5px solid var(--g-bandera); border-radius: 6px 14px 14px 6px; background: var(--g-sol-claro); }
+.recien h2 { font-family: var(--g-titular); font-size: 21px; line-height: 1.1; }
 .recien p, .juego p { margin-top: 6px; font-size: 16px; line-height: 1.3; }
 .recien strong, .juego strong { margin-right: 4px; font-weight: 600; }
-.juego strong { color: var(--g-green); }
+.juego strong { color: var(--g-bosque); }
 
 .hoyo { display: flex; align-items: baseline; gap: 12px; min-height: 48px; margin-top: 12px; }
-.hoyo h2 { font-family: var(--g-titular); font-size: 44px; line-height: 1; }
+.hoyo h2 { font-family: var(--g-titular); font-size: 42px; line-height: 1; }
 .hoyo p { font-weight: 600; }
 .hoyo p span { color: var(--g-tinta-suave); font-weight: 400; }
 .hoyo .g-icono { align-self: center; margin-left: auto; }
 
-.juego { margin-top: 8px; padding: 14px 16px; }
+.juego { margin-top: 8px; padding: 14px 16px 38px; }
 
 .pide { margin-top: 10px; padding: 12px 14px; }
 .pide.falta { border-color: var(--g-error); box-shadow: 0 0 0 3px rgb(180 35 24 / 14%); }
@@ -571,13 +571,13 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 .quien strong { display: block; font-size: 19px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
 .quien small { display: block; color: var(--g-tinta-suave); font-size: 14px; }
 .puntos { margin-left: 2px; color: var(--g-bandera); font-size: 11px; font-style: normal; letter-spacing: 1px; vertical-align: middle; }
-.raya-puesta { min-width: 150px; height: 60px; border: 1.5px solid var(--g-bosque); border-radius: 12px; background: var(--g-bosque); color: #fff; font-weight: 600; cursor: pointer; }
-.raya-puesta small { display: block; color: #c5dccd; font-size: 13px; font-weight: 400; }
+.raya-puesta { min-width: 150px; height: 60px; border: var(--g-grosor) solid var(--g-trazo); border-radius: 14px; background: var(--g-elegido); color: var(--g-elegido-tinta); font-weight: 600; cursor: pointer; }
+.raya-puesta small { display: block; font-size: 13px; font-weight: 400; }
 
 .abajo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--g-linea); }
 .mini { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--g-tinta-suave); font-size: 15px; }
-.marca { min-height: 40px; border: 1.5px solid var(--g-borde); background: #fff; color: var(--g-tinta); cursor: pointer; }
-.marca[aria-pressed='true'] { border-color: var(--g-bosque); background: var(--g-bosque); color: #fff; }
+.marca { min-height: 40px; border: 2px solid var(--g-borde); background: var(--g-tarjeta); color: var(--g-tinta); cursor: pointer; }
+.marca[aria-pressed='true'] { background: var(--g-elegido); color: var(--g-elegido-tinta); }
 .marca:disabled { opacity: 0.5; }
 .salida-de { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--g-tinta-suave); font-size: 15px; }
 
@@ -611,11 +611,13 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 .numeros button {
   position: relative;
   height: 60px;
-  border: 1.5px solid var(--g-borde);
+  margin-bottom: 3px;
+  border: var(--g-grosor) solid var(--g-borde);
   border-radius: 14px;
-  background: #fff;
+  background: var(--g-tarjeta);
+  box-shadow: var(--g-sombra-baja);
   font-family: var(--g-titular);
-  font-size: 30px;
+  font-size: 28px;
   line-height: 1;
   cursor: pointer;
 }
@@ -624,8 +626,8 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 .numeros .birdie { color: var(--g-birdie); }
 .numeros .bogey { color: var(--g-bogey); }
 .numeros .doble { color: var(--g-doble); }
-.numeros [aria-pressed='true'] { border-color: var(--g-bosque); background: var(--g-bosque); color: #fff; }
-.numeros [aria-pressed='true'] small { color: #c5dccd; }
+.numeros [aria-pressed='true'] { background: var(--g-elegido); box-shadow: 0 3px 0 var(--g-trazo); color: var(--g-elegido-tinta); }
+.numeros [aria-pressed='true'] small { color: var(--g-tinta-fija); }
 .linea { display: flex; justify-content: space-between; align-items: center; min-height: 56px; }
 .bloque { margin: 8px 0; }
 .modo { margin: 2px 0 12px; }

@@ -318,7 +318,7 @@ function guardar() {
 .hoyos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px 18px; margin: 12px 0; }
 .hoyo { display: flex; align-items: center; gap: 6px; }
 .n { width: 24px; font-family: var(--g-titular); font-size: 22px; text-align: right; }
-.hoyo button { flex: none; width: 62px; height: 48px; border: 1.5px solid #8ba193; border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer; }
+.hoyo button { flex: none; width: 62px; height: 48px; border: 2px solid var(--g-borde); border-radius: 12px; background: var(--g-tarjeta); font-weight: 600; cursor: pointer; }
 .hoyo .g-control { min-width: 0; min-height: 48px; margin: 0; padding: 0 6px; text-align: center; }
 .repetido { border-color: var(--g-error); color: var(--g-error); }
 .barra { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 12px; font-size: 15px; }
@@ -348,7 +348,7 @@ function guardar() {
 .hallados span { flex: 1; min-width: 0; }
 .hallados strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .hallados small { display: block; color: var(--g-tinta-suave); font-size: 15px; }
-.hallados b { flex: none; color: var(--g-bosque); font-family: var(--g-titular); font-size: 20px; font-weight: 400; }
+.hallados b { flex: none; color: var(--g-bosque); font-family: var(--g-titular); font-size: 20px; }
 .fuente { font-size: 13px; }
 
 .traida { margin-top: 12px; padding: 14px; border-left: 4px solid var(--g-bosque); }

@@ -163,13 +163,13 @@ function salir() {
   z-index: 40;
   border: 3px solid var(--g-bandera);
   border-radius: 18px;
-  box-shadow: 0 0 0 4px rgb(255 90 54 / 22%), 0 0 0 200vmax rgb(8 48 31 / 10%);
+  box-shadow: 0 0 0 4px rgb(248 104 88 / 22%), 0 0 0 200vmax rgb(23 54 90 / 10%);
   pointer-events: none;
   transition: top 0.12s, left 0.12s, width 0.12s, height 0.12s;
   animation: latir 1.6s ease-in-out infinite;
 }
 @keyframes latir {
-  50% { box-shadow: 0 0 0 9px rgb(255 90 54 / 10%), 0 0 0 200vmax rgb(8 48 31 / 10%); }
+  50% { box-shadow: 0 0 0 9px rgb(248 104 88 / 10%), 0 0 0 200vmax rgb(23 54 90 / 10%); }
 }
 
 .guia {
@@ -181,10 +181,12 @@ function salir() {
   max-width: 520px;
   margin-inline: auto;
   padding: 8px 14px 10px;
-  border-radius: 18px;
-  background: #0b3d2a;
-  box-shadow: 0 10px 34px rgb(6 20 14 / 45%), 0 0 0 1px rgb(255 255 255 / 10%) inset;
-  color: #fff;
+  border: 2px solid var(--g-blanco);
+  border-radius: 20px;
+  /* Marino en los dos modos: es la voz del recorrido, no una caja mas */
+  background: var(--g-tinta-fija);
+  box-shadow: 0 6px 0 rgb(23 54 90 / 30%), 0 12px 30px rgb(23 54 90 / 35%);
+  color: var(--g-blanco);
 }
 .guia.con-barra { bottom: calc(82px + env(safe-area-inset-bottom)); }
 .guia.arriba { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
@@ -193,26 +195,26 @@ function salir() {
 .guia.plegada.arriba.con-barra { bottom: calc(82px + env(safe-area-inset-bottom)); }
 
 header { display: flex; justify-content: space-between; align-items: center; }
-.cuenta { color: #9fd0b4; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.plegar { display: grid; place-items: center; width: 44px; height: 32px; margin-right: -8px; border: 0; background: none; color: #cfe6d8; cursor: pointer; }
-h2 { font-family: var(--g-titular); font-size: 25px; line-height: 1; }
-p { margin-top: 5px; color: #e3f0e8; font-size: 15px; line-height: 1.34; text-wrap: pretty; }
-.prueba { color: #fff; }
-.prueba b { color: #ffb39f; }
+.cuenta { color: var(--g-sol); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.plegar { display: grid; place-items: center; width: 44px; height: 32px; margin-right: -8px; border: 0; background: none; color: var(--g-cielo-fijo); cursor: pointer; }
+h2 { font-family: var(--g-titular); font-size: 22px; line-height: 1.1; }
+p { margin-top: 5px; color: var(--g-cielo-fijo); font-size: 15px; line-height: 1.34; text-wrap: pretty; }
+.prueba { color: var(--g-blanco); }
+.prueba b { color: var(--g-sol); }
 
 .avance { height: 3px; margin-top: 9px; border-radius: 2px; background: rgb(255 255 255 / 16%); overflow: hidden; }
-.avance i { display: block; height: 100%; border-radius: 2px; background: var(--g-bandera); transition: width 0.25s; }
+.avance i { display: block; height: 100%; border-radius: 2px; background: var(--g-sol); transition: width 0.25s; }
 
 footer { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.salir { margin-right: auto; padding: 10px 0; min-height: 44px; border: 0; background: none; color: #cfe6d8; font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.salir { margin-right: auto; padding: 10px 0; min-height: 44px; border: 0; background: none; color: var(--g-cielo-fijo); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .paso {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 12px;
-  border: 1.5px solid rgb(255 255 255 / 30%); border-radius: 14px; background: none; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+  border: 2px solid rgb(255 255 255 / 45%); border-radius: 14px; background: none; color: var(--g-blanco); font: inherit; font-weight: 600; cursor: pointer;
 }
-.paso.sigue { padding: 0 16px; border-color: var(--g-bandera); background: var(--g-bandera); }
+.paso.sigue { padding: 0 16px; border-color: var(--g-blanco); background: var(--g-sol); color: var(--g-tinta-fija); font-family: var(--g-titular); font-size: 17px; }
 .pastilla {
   display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 999px;
-  background: none; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  background: none; color: var(--g-blanco); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) { .anillo { animation: none; transition: none; } }
 </style>

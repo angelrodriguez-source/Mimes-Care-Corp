@@ -63,7 +63,7 @@ npm run preview      # Preview del build local
 ### PWA
 
 Una sola PWA para las dos apps, con nombre e icono de MimesGolf (2026-12-25):
-- `public/manifest.webmanifest`, `icon.svg` y los PNG (`icon-180` es el que usa iOS)
+- `public/manifest.webmanifest` y los PNG (`icon-180` es el que usa iOS)
 - `sw/sw.js` es una plantilla: `vite.config.ts` le pone la version del build y la lista
   de archivos de MimesGolf, que se descargan enteros en la primera visita para abrir sin
   cobertura. Mimes no se precarga. El HTML sale siempre de la version

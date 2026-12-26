@@ -58,9 +58,9 @@ function marcar() {
 <style scoped>
 .green { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 10px; }
 .green p { display: flex; align-items: center; gap: 8px; }
-.encender { min-height: 40px; border: 1.5px solid var(--g-borde); background: #fff; color: var(--g-tinta); cursor: pointer; }
+.encender { min-height: 40px; background: var(--g-tarjeta); color: var(--g-tinta); cursor: pointer; }
 .metros { flex: 1; min-width: 0; }
-.metros b { font-family: var(--g-titular); font-size: 34px; font-weight: 400; line-height: 1; white-space: nowrap; }
+.metros b { font-family: var(--g-titular); font-size: 34px; line-height: 1; white-space: nowrap; }
 .metros span { color: var(--g-tinta-suave); font-size: 15px; }
 .metros svg, .g-ayuda svg { flex: none; color: var(--g-calle); }
 .g-enlace { min-height: 40px; }

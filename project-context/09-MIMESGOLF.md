@@ -298,26 +298,34 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   sale en la salida: sin golpes apuntados en el hoyo y sin haberle comido un buen trozo (por lo
   que mide el hoyo o, sin saberlo, por su par).
 - **El dibujo** del caddy (`components/DibujoCaddy.vue`): en el boton sale solo la cara (de
-  cuerpo entero no se le veria) y en la hoja, entero. Ver «Los dibujos».
+  cuerpo entero no se le veria) y en la hoja, entero, con su recomendacion en un bocadillo.
+  Al pasar de hoyo, el del boton saluda. Ver «Los dibujos».
 - No sabe de viento, desnivel ni obstaculos, y no aprende las distancias de lo que se juega
   (ver pendientes).
 
-## Los dibujos (barra de abajo y caddy)
+## Los dibujos y el aspecto
+
+El aspecto de toda la app (el estilo «vivo», con modo claro y modo oscuro a elegir en «Yo»)
+esta en [11-MIMESGOLF-ESTILO.md](11-MIMESGOLF-ESTILO.md). Aqui, lo de los dibujos.
 
 - Los ha hecho el dueño de la app: uno por seccion de la barra (Inicio, Campos, Ligas,
   Estadisticas, Peña, Yo) y el caddy. Los maestros (PNG de 512 px con fondo transparente)
   estan en `design/golf/iconos/`; la copa se llama `partidas.png` y es la de «Ligas».
 - La app usa copias ligeras en WebP (`src/golf/assets/dibujos/`): 114 px para la barra (se
-  pintan a 36), el caddy entero a 300 y su cara recortada a 216 para el boton. Si cambia un
-  maestro, se rehacen esas copias con el mismo tamaño y nombre.
+  pintan a 36), el caddy entero a 300, su cara recortada a 216 para el boton y la bola a 320
+  para la portada. Si cambia un maestro, se rehacen esas copias con el mismo tamaño y nombre.
+  Los de las secciones se piden por nombre (`utils/dibujos.ts`): salen en la barra, junto al
+  titulo de cada seccion (`DibujoSeccion.vue`) y en sus pantallas vacias (`EstadoVacio.vue`).
 - Entran en la copia sin conexion: `vite.config.ts` añade al precache los `.webp` que importan
   las pantallas de golf.
-- La barra es clara: los dibujos llevan el trazo oscuro y sobre el verde hondo se perdian. La
-  seccion en la que se esta sale a todo color y algo mas grande; las demas, un poco apagadas.
+- Los dibujos llevan el trazo oscuro y sobre un fondo oscuro se pierden: de dia la barra es
+  clara y, en modo oscuro, cada dibujo va sobre un redondel claro. La seccion en la que se
+  esta sale a todo color sobre un circulo de sol; las demas, un poco apagadas.
 - **El icono de la app instalada** es el dibujo de «Inicio» (la bola) sobre cielo y cesped. Lo
   genera `design/golf/icono-app.py` en `mimes-app/public/`: `icon-180` (iPhone), `icon-192` e
   `icon-512`, `icon-maskable-512` (Android lo recorta en circulo: el dibujo va mas pequeño) y
-  `favicon.ico`. `icon.svg` (la bola con la cerveza) queda solo como logo de la portada.
+  `favicon.ico`. La portada es un paisaje con la bola y el caddy: el logo de antes (la bola
+  con la cerveza, `icon.svg`) ya no se usa y se ha quitado.
   En un iPhone el icono no cambia solo: hay que quitar la app de la pantalla de inicio y
   volver a añadirla; en Android se actualiza al cabo de un tiempo.
 - La seccion «Numeros» se llama ahora **«Estadisticas»** en todo lo que se lee. Por dentro

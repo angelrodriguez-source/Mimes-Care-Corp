@@ -56,18 +56,15 @@ const ventaja = computed(() => {
 
 <style scoped>
 .juego { margin-top: 12px; padding-bottom: 6px; }
+/* En el panel, abajo quedan las lomas: nada escrito encima */
+.juego.g-panel { padding-bottom: 34px; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-h2 { font-family: var(--g-titular); font-size: 30px; line-height: 1; }
+h2 { font-family: var(--g-titular); font-size: 28px; line-height: 1.1; }
 .estado { margin: 4px 0 6px; font-weight: 600; }
-.g-panel .estado { color: var(--g-green); }
-.g-tarjeta .estado { color: var(--g-bosque); }
+.estado { color: var(--g-bosque); }
 .g-fila { gap: 10px; min-height: 58px; padding: 8px 0; }
-.g-panel .g-puesto { color: #fff; }
 
-.g-tarjeta .hoyos { color: var(--g-tinta-suave); }
-.g-panel .hoyos { color: #d5e6da; }
-.hoyos { display: grid; gap: 6px; padding-bottom: 12px; list-style: none; font-size: 16px; line-height: 1.3; }
+.hoyos { display: grid; gap: 6px; padding-bottom: 12px; list-style: none; color: var(--g-tinta-suave); font-size: 16px; line-height: 1.3; }
 .hoyos li { display: grid; grid-template-columns: 28px 1fr; }
 .hoyos b { font-family: var(--g-titular); font-size: 20px; line-height: 1.05; color: var(--g-tinta); }
-.g-panel .hoyos b { color: #fff; }
 </style>

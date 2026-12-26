@@ -93,11 +93,11 @@ function conTeclado(e: KeyboardEvent) {
   height: 60px;
   padding: 0;
   overflow: hidden;
-  border: 0;
+  border: var(--g-grosor) solid var(--g-trazo);
   border-radius: 50%;
-  background: var(--g-bandera);
-  color: var(--g-tinta);
-  box-shadow: 0 8px 20px rgb(8 48 31 / 32%), 0 2px 5px rgb(8 48 31 / 22%);
+  background: var(--g-sol);
+  color: var(--g-tinta-fija);
+  box-shadow: var(--g-sombra-alta);
   transform: translate(-50%, -50%);
   cursor: grab;
   pointer-events: auto;
@@ -109,9 +109,9 @@ function conTeclado(e: KeyboardEvent) {
   transition: box-shadow 0.15s, scale 0.15s;
 }
 /* El caddy lleva su dibujo: fondo claro y un aro, para que se le vea sobre cualquier cosa */
-.flotante.caddy { width: 64px; height: 64px; border: 3px solid #fff; background: #fdf6e3; }
+.flotante.caddy { width: 64px; height: 64px; background: var(--g-crema); }
 .flotante:active { scale: 0.96; }
-.flotante.arrastrando { scale: 1.08; box-shadow: 0 14px 30px rgb(8 48 31 / 40%); cursor: grabbing; }
-.flotante:focus-visible { outline: 3px solid var(--g-bosque-hondo); outline-offset: 3px; }
+.flotante.arrastrando { scale: 1.08; box-shadow: 0 12px 0 var(--g-raya); cursor: grabbing; }
+.flotante:focus-visible { outline: 3px solid var(--g-bandera); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .flotante { transition: none; } }
 </style>

@@ -10,6 +10,8 @@ import type { Reto } from '../logica/tipos'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 import BotonMas from '../components/BotonMas.vue'
+import DibujoSeccion from '../components/DibujoSeccion.vue'
+import EstadoVacio from '../components/EstadoVacio.vue'
 import { traerALaVista, type AccionMas } from '../utils/botonMas'
 
 const router = useRouter()
@@ -82,7 +84,7 @@ function borrar(r: Pick<Reto, 'id' | 'nombre' | 'personal'>) {
 
 <template>
   <header class="g-cabecera">
-    <h1 class="g-titulo">Retos</h1>
+    <h1 class="g-titulo"><DibujoSeccion cual="ligas" /> Retos</h1>
   </header>
   <div class="g-pestanas" role="group" aria-label="Competir">
     <button :aria-pressed="false" @click="router.replace({ name: 'golf-ligas' })"><IconoLinea nombre="copa" :lado="18" /> Ligas</button>
@@ -164,10 +166,10 @@ function borrar(r: Pick<Reto, 'id' | 'nombre' | 'personal'>) {
       </ol>
     </li>
   </ul>
-  <p v-else-if="!ficha" class="g-tarjeta vacia">
+  <EstadoVacio v-else-if="!ficha" dibujo="ligas">
     Un reto es una meta entre dos fechas: diez birdies netos este verano, cinco campos distintos en el año…
     Créalo para toda la peña o solo para ti; el progreso sale solo de las partidas.
-  </p>
+  </EstadoVacio>
 
   <h2 class="g-rotulo">Tus insignias <span>{{ logradas }} de {{ insignias.length }}</span></h2>
   <ul class="insignias">
@@ -194,17 +196,17 @@ function borrar(r: Pick<Reto, 'id' | 'nombre' | 'personal'>) {
 
 .retos { display: grid; gap: 12px; margin-top: 14px; list-style: none; }
 .reto { padding: 14px 16px 12px; }
-.reto.logrado { border-color: var(--g-calle); }
+.reto.logrado { background: var(--g-rocio); }
 .reto.pasado { opacity: 0.78; }
 .reto header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.reto h2 { font-family: var(--g-titular); font-size: 28px; font-weight: 400; line-height: 1.05; overflow-wrap: anywhere; }
+.reto h2 { font-family: var(--g-titular); font-size: 25px; line-height: 1.1; overflow-wrap: anywhere; }
 .reto header .g-icono { flex: none; margin: -8px -10px 0 0; color: var(--g-tinta-suave); }
 .reto > .g-ayuda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 15px; }
 .mio { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-.carril { flex: 1; height: 16px; border-radius: 8px; background: var(--g-rocio); overflow: hidden; }
-.carril i { display: block; height: 100%; border-radius: 8px; background: var(--g-bandera); transition: width 0.4s; }
-.logrado .carril i { background: var(--g-calle); }
-.mio b { font-family: var(--g-titular); font-size: 30px; font-weight: 400; line-height: 1; }
+.carril { flex: 1; height: 18px; border: 2px solid var(--g-trazo); border-radius: 999px; background: var(--g-tarjeta); overflow: hidden; }
+.carril i { display: block; height: 100%; border-radius: 999px; background: var(--g-sol); transition: width 0.4s; }
+.logrado .carril i { background: var(--g-cesped); }
+.mio b { font-family: var(--g-titular); font-size: 28px; line-height: 1; }
 .mio small { color: var(--g-tinta-suave); font-size: 18px; }
 .marcha { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 600; }
 .logrado .marcha { color: var(--g-calle); }
@@ -220,6 +222,5 @@ function borrar(r: Pick<Reto, 'id' | 'nombre' | 'personal'>) {
 .insignias strong { font-weight: 600; line-height: 1.15; }
 .insignias small { font-size: 13px; line-height: 1.2; }
 .nota { margin-top: 10px; }
-.vacia { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .carril i { transition: none; } }
 </style>

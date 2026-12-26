@@ -11,6 +11,8 @@ import type { Liga } from '../logica/tipos'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 import BotonMas from '../components/BotonMas.vue'
+import DibujoSeccion from '../components/DibujoSeccion.vue'
+import EstadoVacio from '../components/EstadoVacio.vue'
 import { traerALaVista, type AccionMas } from '../utils/botonMas'
 
 const router = useRouter()
@@ -48,7 +50,7 @@ function guardar() {
 
 <template>
   <header class="g-cabecera">
-    <h1 class="g-titulo">Ligas</h1>
+    <h1 class="g-titulo"><DibujoSeccion cual="ligas" /> Ligas</h1>
   </header>
   <div class="g-pestanas competir" role="group" aria-label="Competir">
     <button aria-pressed="true"><IconoLinea nombre="copa" :lado="18" /> Ligas</button>
@@ -112,9 +114,7 @@ function guardar() {
     </button>
   </template>
 
-  <p v-else-if="!ficha" class="g-tarjeta vacia">
-    Una liga suma los puntos de varias partidas. Crea la primera y elígela al empezar a jugar.
-  </p>
+  <EstadoVacio v-else-if="!ficha" dibujo="ligas">Una liga suma los puntos de varias partidas. Crea la primera y elígela al empezar a jugar.</EstadoVacio>
   <BotonMas :acciones="mas" />
 </template>
 
@@ -126,8 +126,8 @@ function guardar() {
 .g-opciones { margin-top: 14px; }
 
 .tabla { margin-top: 14px; }
-.tabla h2 { display: flex; align-items: center; gap: 10px; font-family: var(--g-titular); font-size: 34px; font-weight: 400; line-height: 1.05; overflow-wrap: anywhere; }
-.marcha { margin: 4px 0 6px; color: var(--g-green); font-weight: 600; }
+.tabla h2 { display: flex; align-items: center; gap: 10px; font-family: var(--g-titular); font-size: 30px; line-height: 1.1; overflow-wrap: anywhere; }
+.marcha { margin: 4px 0 6px; color: var(--g-bosque); font-weight: 600; }
 .tabla .g-ayuda { margin-top: 12px; font-size: 14px; }
 
 .g-rotulo span { color: var(--g-bosque); }
@@ -138,6 +138,5 @@ function guardar() {
 .partidas strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .partidas small:not(.g-chip) { color: var(--g-tinta-suave); font-size: 15px; }
 .partidas svg { flex: none; color: var(--g-tinta-suave); }
-.vacia { margin-top: 20px; }
 .terminar { margin-top: 20px; }
 </style>
