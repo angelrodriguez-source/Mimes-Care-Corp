@@ -22,7 +22,8 @@ funcional: alcance y rondas en [10-MIMESGOLF-ALCANCE.md](10-MIMESGOLF-ALCANCE.md
 Ya publicado: motor de 34 formatos con varios juegos por partida, rediseno,
 pantalla de juego con confirmar hoyo y deshacer, perfil, peña con cara a cara,
 administracion de la lista de correos, campos por ubicacion, distancia al green,
-handicap amistoso, racha y palmares, y exportar los golpes a CSV.
+handicap amistoso, racha y palmares, exportar los golpes a CSV y el enlace para
+seguir una partida en directo sin cuenta (v21).
 
 Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
 estan corregidos, cada uno con su prueba: quien llega tarde ya no reabre los hoyos
@@ -31,6 +32,17 @@ borra lo que corrigio otro movil; recolocar equipos en una sola bola no pierde l
 tarjeta; cambiar el orden de salida no deshace las parejas; la ubicacion no pisa
 el campo elegido a mano; el perfil solo manda lo que se cambia; el apodo ya no se
 saca del correo; las plantillas no desbordan el perfil.
+
+Una segunda revision repaso esas correcciones y el enlace en directo. Arreglado:
+deshacer dos veces sobre la misma casilla (ahora compara lo que dejo cada paso, no
+una marca) y deshacer con el hoyo en duda (no elige por su cuenta); el handicap de
+campo de una partida de antes de los juegos vuelve a cambiar los golpes; el equipo
+que se forma tarde en una sola bola tambien recibe raya en lo jugado; un invitado no
+se confunde con un jugador de la lista que se llama igual; cambiar de recorrido al
+montar la partida no borra concursos ni final a ciegas. Del enlace: el grupo ve que
+una partida esta compartida y cualquiera de ella puede anularlo, queda en el
+historial quien la compartio, no sale lo que vale el punto, y los datos torcidos
+tapan de mas antes que ensenar de mas.
 
 - [ ] Volcado automatico de la base de datos en un sitio privado (ahora: copia manual desde «Yo»)
 - [ ] Quitar jugadores de una partida ya empezada (anadir ya se puede, desde «Mas»)
@@ -41,6 +53,15 @@ saca del correo; las plantillas no desbordan el perfil.
 - [ ] Con el nivel «completo» la salida se marca en la fila; penalidad y bunker siguen en el detalle
 - [ ] `golf_crear_invitado` no mira en el servidor si el nombre ya existe (la app reutiliza al
   que ya se llama asi; haria falta una migracion para cerrarlo tambien por la API)
+- [ ] Las rayas de quien llega tarde cuentan como hoyos jugados en «Numeros» (le bajan la
+  media de esa vuelta). Distinguirlas de «levanto la bola» pide guardar el motivo de la raya
+- [ ] El enlace en directo no caduca solo: vale hasta que alguien de la partida lo anula o
+  se borra la partida. El handicap de campo de cada jugador viaja con el (hace falta para
+  el marcador) y de el se puede deducir su indice de forma aproximada
+- [ ] Si la unica fila sin golpes de un hoyo esta en duda, «Confirmar hoyo» no hace nada y
+  no dice por que (el selector «¿Cual vale?» si esta a la vista)
+- [ ] Con plantillas muy grandes (8 jugadores, varios juegos) caben menos de 6 y las mas
+  antiguas se van sin avisar
 - [ ] «Que me juego» solo sale en el primer hoyo sin acabar: si el grupo se salta uno, no
   aparece en los siguientes hasta volver a el
 

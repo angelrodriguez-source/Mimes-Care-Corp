@@ -144,6 +144,20 @@ Solo anade: los moviles con la version anterior abierta siguen funcionando.
 `golf_yo()` devuelve tambien `nuevo` (aun no ha guardado su perfil) y el perfil. Los
 validadores usan jsonpath en modo `strict`: en modo laxo los filtros desenvuelven las listas.
 
+### Seguir una partida en directo (v21)
+
+Solo anade. `golf_partidas.enlace` (UUID al azar, unico; null mientras nadie lo pida).
+
+| Funcion | Que hace |
+|---------|----------|
+| `golf_compartir_partida(id, si)` | Devuelve el enlace de la partida, creandolo si no lo tenia; con `si` a false lo anula (con null falla: no se toca nada). Solo quien juega, quien la creo o el admin. Apunta en `golf_historial` quien la abrio o la cerro, sin el enlace |
+| `golf_ver_partida(enlace)` | **La unica funcion de golf abierta a `anon`.** Devuelve esa partida en solo lectura, dato a dato: campo, hoyos, juegos sin `valor`, de `ajustes` solo `tipo`, `ciegos` y `concursos`, apodo y color de sus jugadores (el color solo si es `#rrggbb`), sus golpes de ventaja en esa partida, y los golpes. Ni correos, ni indices, ni nadie mas del grupo. Con final a ciegas, los hoyos tapados no salen del servidor hasta cerrar (y si `ciegos` no es un numero, se tapa todo). Sin enlace valido devuelve null |
+| `golf_sincronizar` | Ademas: `compartida` en cada partida (si tiene enlace vivo). El enlace no baja nunca por aqui |
+
+Anular el enlace lo borra: el viejo deja de valer y, si se vuelve a compartir, es otro.
+Al borrar una partida, un disparador (`golf_partidas_sin_enlace`) le quita el enlace. La
+v21 tambien cierra el contador `golf_historial_id_seq` a `anon` y `authenticated`.
+
 La v15 (`_heartbeat`, `keepalive_ping()`) es el latido del keepalive. La v17 cierra
 `log_pm` y `create_starter_mime` y guarda solo el nombre de pila de Google.
 

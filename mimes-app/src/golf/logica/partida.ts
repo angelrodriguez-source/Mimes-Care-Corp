@@ -39,6 +39,14 @@ export function participante(alta: Alta, principal: Juego): Participante {
   }
 }
 
+/**
+ * El juego principal a efectos de dar golpes. En una partida de antes de los
+ * juegos, el «a mano» del juego que se deduce es el propio handicap de cada
+ * uno: no manda, o cambiarle el handicap de campo no cambiaria nada.
+ */
+export const principalParaGolpes = (partida: Partida): Juego =>
+  (partida.juegos?.length ? juegoPrincipal(partida) : { ...juegoPrincipal(partida), hcp: undefined })
+
 /** Los ajustes que valen para ese recorrido: sin concursos de otros hoyos ni un final a ciegas que lo tape entero */
 export function ajustesPara(ajustes: Ajustes, hoyos: Hoyo[]): Ajustes {
   const { ciegos, concursos, ...resto } = ajustes
@@ -136,9 +144,10 @@ export function cambiarJuegos(partida: Partida, juegos: Juego[]): { juegos: Jueg
     const g = partida.golpes[claveGolpe(id, h.n)]
     return g && (g.raya || g.golpes !== null)
   }).length
-  const conTarjeta = formatoDe(principal.formato).unaBola
-    ? { ...principal, bandos: principal.bandos?.map(b => [...b].sort((x, y) => hoyosDe(y) - hoyosDe(x))) }
-    : principal
+  const conTarjeta = (juego: Juego): Juego => (formatoDe(juego.formato).unaBola
+    ? { ...juego, bandos: juego.bandos?.map(b => [...b].sort((x, y) => hoyosDe(y) - hoyosDe(x))) }
+    : juego)
+  const nuevo = conTarjeta(principal)
 
   // Solo se toca lo que cambia por el juego: un handicap de antes de que hubiera juegos se queda como esta
   const antes = juegoPrincipal(partida)
@@ -146,10 +155,10 @@ export function cambiarJuegos(partida: Partida, juegos: Juego[]): { juegos: Jueg
   for (const j of partida.jugadores) {
     if (j.hcpCampo == null) continue
     const alta = { ...j, hcpCampo: j.hcpCampo }
-    const suyo = participante(alta, conTarjeta).hcp
+    const suyo = participante(alta, nuevo).hcp
     if (suyo !== participante(alta, antes).hcp && suyo !== j.hcp) hcp[j.id] = suyo
   }
-  return { juegos: [conTarjeta, ...resto], ...(Object.keys(hcp).length ? { hcp } : {}) }
+  return { juegos: [nuevo, ...resto.map(conTarjeta)], ...(Object.keys(hcp).length ? { hcp } : {}) }
 }
 
 /** Partida sin guardar, para ensenar los golpes de ventaja antes de empezar */

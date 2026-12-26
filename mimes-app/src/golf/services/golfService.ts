@@ -4,7 +4,7 @@
  */
 import { supabase } from '../../services/supabase'
 import { conLimite } from '../utils/conLimite'
-import type { Ajustes, Apunte, Campo, Extra, Juego, JugadorBasico, Liga, Participante, Partida, Perfil } from '../logica/tipos'
+import type { Ajustes, Apunte, Campo, Extra, Juego, JugadorBasico, Liga, Participante, Partida, PartidaVista, Perfil } from '../logica/tipos'
 
 export type Rol = 'admin' | 'jugador'
 
@@ -157,6 +157,11 @@ export const subirPartida = (partida: Omit<Partida, 'golpes'>) => llamar<null>('
 export const subirCambios = (id: string, cambios: CambiosPartida) => llamar<null>('golf_editar_partida', { p_id: id, p_cambios: cambios })
 export const subirGolpes = (id: string, dispositivo: string, golpes: HoyoSubido[]) =>
   llamar<RespuestaHoyo[]>('golf_apuntar', { p_partida: id, p_dispositivo: dispositivo, p_golpes: golpes })
+
+/** El enlace para seguir la partida desde fuera (se crea si no lo tenia); con `si` a false, lo anula */
+export const compartirPartida = (id: string, si = true) => llamar<string | null>('golf_compartir_partida', { p_id: id, p_si: si })
+/** Lo que ve quien tiene el enlace. null = ese enlace no vale (o ya no) */
+export const verPartida = (enlace: string) => llamar<PartidaVista | null>('golf_ver_partida', { p_enlace: enlace })
 
 /** Primer administrador, con el codigo de un solo uso */
 export async function estrenar(clave: string, apodo: string): Promise<{ res: 'ok' | 'sin_google' | 'no_vale' | 'error'; codigo?: string }> {

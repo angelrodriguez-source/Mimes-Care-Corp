@@ -26,6 +26,13 @@ const router = createRouter({
       meta: { golf: true },
     },
     {
+      // Seguir una partida con su enlace: sin cuenta y en solo lectura
+      path: '/ver/:enlace',
+      name: 'golf-ver',
+      component: () => import('../golf/views/EnDirectoView.vue'),
+      meta: { golf: true },
+    },
+    {
       path: '/golf',
       component: () => import('../golf/views/GolfLayout.vue'),
       meta: { golf: true, soloJugadores: true },

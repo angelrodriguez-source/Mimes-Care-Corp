@@ -72,7 +72,8 @@ function apodoProvisional() {
 
 async function guardar() {
   if (!ficha.value) return
-  if (!ficha.value.apodo.trim()) ficha.value.apodo = apodoProvisional()
+  // Solo al dar de alta: a quien ya tiene apodo no se le cambia por dejarlo en blanco
+  if (!ficha.value.id && !ficha.value.apodo.trim()) ficha.value.apodo = apodoProvisional()
   guardando.value = true
   errorFicha.value = (await guardarJugador(ficha.value)) ?? ''
   guardando.value = false

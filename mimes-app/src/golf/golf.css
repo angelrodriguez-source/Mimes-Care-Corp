@@ -101,6 +101,13 @@ body.es-golf {
 .g-boton.fuerte { background: var(--g-bandera); color: var(--g-bandera-tinta); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 8px 18px -8px rgb(255 90 54 / 80%); }
 .g-boton.fuerte:active { background: #f04a26; }
 .g-boton.ancho { width: 100%; }
+/* Desplegable de una tarjeta o un panel: «Hoyo a hoyo», «De dónde sale» */
+.g-desplegable { border-top: 1px solid var(--g-linea); }
+.g-desplegable > summary { display: flex; align-items: center; min-height: 46px; font-weight: 600; cursor: pointer; }
+.g-desplegable p { padding-bottom: 12px; color: var(--g-tinta-suave); font-size: 16px; line-height: 1.4; }
+.g-panel .g-desplegable { border-color: rgb(255 255 255 / 16%); }
+.g-panel .g-desplegable p { color: #d5e6da; }
+
 .g-boton.bajo { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 16px; }
 
 .g-enlace {

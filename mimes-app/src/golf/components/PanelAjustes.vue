@@ -4,8 +4,8 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
-import { comprobarJuego, formatoDe, juegoPrincipal, juegosDe } from '../logica/motor/catalogo'
-import { cambiarJuegos, comprobarJuegos, participante } from '../logica/partida'
+import { comprobarJuego, formatoDe, juegosDe } from '../logica/motor/catalogo'
+import { cambiarJuegos, comprobarJuegos, participante, principalParaGolpes } from '../logica/partida'
 import { handicapDeCampo } from '../logica/puntuacion'
 import { decimal, leerNumero } from '../logica/texto'
 import type { Ajustes, Juego, Partida } from '../logica/tipos'
@@ -48,7 +48,7 @@ function ponerHandicap(id: string, texto: string) {
   const hcpCampo = leerNumero(texto)
   const antes = props.partida.jugadores.find(j => j.id === id)
   if (hcpCampo == null || !antes) return
-  const nuevo = participante({ ...antes, hcpCampo }, juegoPrincipal(props.partida))
+  const nuevo = participante({ ...antes, hcpCampo }, principalParaGolpes(props.partida))
   store.editarPartida(props.partida.id, { hcpCampo: { [id]: nuevo.hcpCampo! }, hcp: { [id]: nuevo.hcp } })
 }
 
@@ -58,6 +58,7 @@ const MAX_JUGADORES = 12
 const disponibles = computed(() => store.datos.jugadores.filter(j => j.activo && !ids.value.includes(j.id)))
 const tarde = ref('')
 const invitado = ref('')
+const errorInvitado = ref(false)
 
 function anadir(id: string) {
   const jugador = store.datos.jugadores.find(j => j.id === id)
@@ -65,7 +66,7 @@ function anadir(id: string) {
   const campo = store.datos.campos.find(c => c.id === props.partida.campoId)
   const barra = campo?.barras.find(b => b.nombre === jugador.perfil?.barra) ?? campo?.barras[0]
   const hcpCampo = jugador.indice === null ? 0 : handicapDeCampo(jugador.indice, barra, campo?.hoyos ?? props.partida.hoyos, props.partida.hoyos.length)
-  const nuevo = participante({ id, indice: jugador.indice, barra: barra?.nombre ?? null, hcpCampo }, juegoPrincipal(props.partida))
+  const nuevo = participante({ id, indice: jugador.indice, barra: barra?.nombre ?? null, hcpCampo }, principalParaGolpes(props.partida))
   // Un juego de numero cerrado (un Wolf de cuatro) sigue con los que estaban
   const todos = [...ids.value, id]
   const adaptados = juegosDe(props.partida).map(j =>
@@ -75,7 +76,10 @@ function anadir(id: string) {
 }
 function anadirInvitado() {
   if (!invitado.value.trim()) return
-  anadir(store.crearInvitado(invitado.value).id)
+  const creado = store.crearInvitado(invitado.value)
+  errorInvitado.value = !creado
+  if (!creado) return
+  anadir(creado.id)
   invitado.value = ''
 }
 
@@ -118,6 +122,7 @@ function borrar() {
           <input v-model="invitado" class="g-control" maxlength="30" placeholder="O un invitado: su nombre" autocomplete="off" aria-label="Nombre del invitado" @keydown.enter.prevent="anadirInvitado" />
           <button type="button" class="g-boton claro bajo" @click="anadirInvitado">Añadir</button>
         </div>
+        <p v-if="errorInvitado" class="g-error" role="alert">Ya hay un jugador con ese nombre. Elígelo de la lista o añade una inicial.</p>
         <p class="g-ayuda">Entra en el hoyo por el que vais. Los anteriores le quedan sin jugar.</p>
       </div>
     </template>

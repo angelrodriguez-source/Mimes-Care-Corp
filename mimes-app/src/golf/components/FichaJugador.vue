@@ -1,16 +1,14 @@
 <script setup lang="ts">
 /** FichaJugador.vue — El disco con las iniciales de un jugador, o de varios si van en bando. */
 import { computed } from 'vue'
-import { usePartidasStore } from '../stores/partidasStore'
 import { colorDe, inicialesDe } from '../logica/texto'
+import { useJugadores } from '../utils/jugadores'
 
 const props = withDefaults(defineProps<{ ids: string | string[]; lado?: number }>(), { lado: 40 })
-const store = usePartidasStore()
+const jugadores = useJugadores()
 
-const fichas = computed(() => [props.ids].flat().slice(0, 4).map((id) => {
-  const jugador = store.datos.jugadores.find(j => j.id === id)
-  return { id, letras: inicialesDe(jugador?.apodo ?? '?'), color: colorDe(id, jugador?.perfil?.color) }
-}))
+const fichas = computed(() => [props.ids].flat().slice(0, 4).map(id => (
+  { id, letras: inicialesDe(jugadores.apodo(id)), color: colorDe(id, jugadores.color(id)) })))
 </script>
 
 <template>

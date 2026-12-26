@@ -180,11 +180,14 @@ function adelantar(id: string) {
 }
 
 const invitado = ref('')
+const errorInvitado = ref(false)
 function anadirInvitado() {
   if (!invitado.value.trim()) return
-  // Si ya hay alguien con ese nombre es ese: no se vuelve a crear
-  const { id } = store.crearInvitado(invitado.value)
-  if (!elegidos.value.includes(id)) alternar(id)
+  // Si ya hay un invitado con ese nombre es ese: no se vuelve a crear
+  const creado = store.crearInvitado(invitado.value)
+  errorInvitado.value = !creado
+  if (!creado) return
+  if (!elegidos.value.includes(creado.id)) alternar(creado.id)
   invitado.value = ''
 }
 
@@ -196,8 +199,6 @@ const ajustes = ref<Ajustes>(JSON.parse(JSON.stringify(plantilla?.ajustes ?? ant
 const conHcp = () => altas.value.map(a => ({ id: a.id, hcp: a.hcpCampo }))
 // Cambia quien juega: los juegos se adaptan (y los equipos se rehacen si hace falta)
 watch(elegidos, (_ahora, antes) => { juegos.value = ajustarJuegos(juegos.value, antes ?? [], conHcp()) }, { immediate: true })
-// Cambia el recorrido: fuera los concursos de otros hoyos y el final a ciegas que lo taparia entero
-watch(hoyos, (recorrido) => { ajustes.value = ajustesPara(ajustes.value, recorrido) })
 
 const fecha = ref(hoy())
 const ligas = computed(() => store.datos.ligas.filter(l => l.activa))
@@ -220,7 +221,7 @@ function guardarPlantilla() {
   if (!nombre) return
   const suya: Plantilla = {
     id: crypto.randomUUID(), nombre, campoId: campoId.value || null, recorrido: `${desde.value}:${cuantos.value}`,
-    jugadores: elegidos.value, juegos: juegos.value, ajustes: ajustes.value,
+    jugadores: elegidos.value, juegos: juegos.value, ajustes: ajustesPara(ajustes.value, hoyos.value),
   }
   const resto = plantillas.value.filter(p => p.nombre.toLowerCase() !== nombre.toLowerCase())
   const perfil = golf.identidad?.perfil
@@ -316,6 +317,7 @@ function empezar() {
       <input v-model="invitado" class="g-control" maxlength="30" placeholder="Viene alguien más: su nombre" autocomplete="off" aria-label="Nombre del invitado" @keydown.enter.prevent="anadirInvitado" />
       <button type="button" class="g-boton claro bajo" @click="anadirInvitado">Añadir</button>
     </div>
+    <p v-if="errorInvitado" class="g-error" role="alert">Ya hay un jugador con ese nombre. Elígelo de la lista o añade una inicial.</p>
     <ol v-if="altas.length" class="g-tarjeta altas">
       <li v-for="(a, i) in altas" :key="a.id">
         <button type="button" class="alta" :aria-expanded="editando === a.id" @click="editando = editando === a.id ? null : a.id">

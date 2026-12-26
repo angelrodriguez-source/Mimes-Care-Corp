@@ -1,22 +1,22 @@
 <script setup lang="ts">
 /** PanelTarjeta.vue — La tarjeta completa: hoyos en filas, jugadores (o equipos) en columnas. */
 import { computed } from 'vue'
-import { usePartidasStore } from '../stores/partidasStore'
 import { filasDe, formatoDe, juegoPrincipal, ventajaDe } from '../logica/motor/catalogo'
 import { lista, type ResultadoJuego } from '../logica/motor/nucleo'
 import { sumaPar } from '../logica/puntuacion'
 import { claveGolpe, type Hoyo, type Partida } from '../logica/tipos'
+import { useJugadores } from '../utils/jugadores'
 
 const props = defineProps<{ partida: Partida; resultados: Map<string, ResultadoJuego> }>()
-const store = usePartidasStore()
+const { apodo } = useJugadores()
 
 const principal = computed(() => juegoPrincipal(props.partida))
 const columnas = computed(() => {
-  const ventaja = ventajaDe(props.partida, principal.value, store.apodo)
+  const ventaja = ventajaDe(props.partida, principal.value, apodo)
   const resultado = props.resultados.get(principal.value.id)
   return filasDe(props.partida).map(f => ({
     ...f,
-    nombre: lista(f.miembros.map(store.apodo)),
+    nombre: lista(f.miembros.map(apodo)),
     recibe: ventaja.golpes.find(g => g.id === f.id)?.golpes ?? '',
     marcador: resultado?.filas.find(x => x.miembros.includes(f.id))?.marcador ?? '',
   }))

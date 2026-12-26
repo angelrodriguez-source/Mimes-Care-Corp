@@ -97,6 +97,24 @@ mes y cuando cambia el guion): consulta Overpass, limpia duplicados y minigolf, 
 - Sin catalogo (aun no generado, o sin red) todo sigue funcionando: se puede guardar como
   sitio del campo el punto donde esta el movil.
 
+## Seguir una partida en directo
+
+Desde «Marcador», quien juega pide un enlace («Que la sigan en directo») y lo manda por
+donde quiera. Quien lo abre (`#/ver/<enlace>`, `EnDirectoView`) ve el marcador de cada
+juego y la tarjeta, sin cuenta y sin poder tocar nada; se refresca solo cada 20 s
+mientras la partida esta en juego y la pantalla a la vista.
+
+- El enlace es un UUID al azar que da el servidor (hace falta cobertura para pedirlo).
+  Se puede anular: el viejo deja de valer. No se guarda en el movil: la app solo sabe,
+  por la sincronizacion, que la partida esta compartida (`compartida`), y lo ensena a
+  todos los de la partida para que cualquiera pueda anularlo.
+- La pantalla publica no usa el almacen de la app ni guarda nada en el movil. Los
+  nombres y colores le llegan con la partida y se reparten con `provide`
+  (`utils/jugadores.ts`); dentro de la app, `useJugadores()` los saca del grupo.
+- `MarcadorJuego` y `PanelTarjeta` son los mismos componentes en la app y en el enlace.
+- No se ensenan las cuentas (quien paga a quien) ni lo que vale el punto: el servidor
+  no lo manda.
+
 ## Trampas de Supabase
 
 - La API carga `safeupdate`: un DELETE o UPDATE sin WHERE falla, tambien dentro de una funcion.

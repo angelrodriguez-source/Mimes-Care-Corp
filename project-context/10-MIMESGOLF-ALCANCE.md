@@ -34,7 +34,7 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 1. Jugar antes que configurar → repetir la ultima partida en un toque, plantillas.
 2. Un golpe se anota una vez → motor unico.
 3. Sin cobertura → ya estaba (cola local); se mantiene para todo lo nuevo.
-4. Nadie se queda fuera → invitados + enlace publico de solo lectura (⏭).
+4. Nadie se queda fuera → invitados (✅) + enlace de solo lectura para seguirla en directo (✅).
 5. Reglas a la vista → cada juego explica resultado y desempate.
 6. Datos del jugador → copia JSON (✅), golpes en CSV (✅), PDF (⏭).
 

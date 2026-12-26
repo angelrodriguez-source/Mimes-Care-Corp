@@ -39,8 +39,8 @@ export interface Paso {
   cuando: number
   /** Lo que habia antes, por clave `jugador:hoyo` */
   antes: Record<string, Apunte>
-  /** La marca que dejo este movil en cada clave: si ya es otra, alguien lo ha cambiado despues */
-  despues?: Record<string, number>
+  /** Lo que dejo este paso en cada clave: si ya hay otra cosa, alguien lo ha cambiado despues */
+  dejado?: Record<string, Apunte>
 }
 
 interface Datos {
@@ -209,11 +209,14 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     encolar({ grupo: liga.id, tipo: 'liga', liga: copia(liga) })
   }
 
-  /** El invitado con ese nombre. Si ya hay alguien que se llama asi, es ese: dos iguales no se distinguen */
-  function crearInvitado(nombre: string): JugadorBasico {
+  /**
+   * El invitado con ese nombre: si ya existe, es ese. null = asi se llama un
+   * jugador de la lista, y dos iguales no se distinguirian en la tarjeta.
+   */
+  function crearInvitado(nombre: string): JugadorBasico | null {
     const igual = (apodo: string) => apodo.trim().toLowerCase() === nombre.trim().toLowerCase()
     const yaEsta = datos.value.jugadores.find(j => j.activo && igual(j.apodo))
-    if (yaEsta) return yaEsta
+    if (yaEsta) return yaEsta.invitado ? yaEsta : null
     const invitado = { id: crypto.randomUUID(), apodo: nombre.trim(), activo: true, indice: null, invitado: true }
     datos.value.jugadores.push(invitado)
     encolar({ grupo: invitado.id, tipo: 'invitado', apodo: invitado.apodo })
@@ -243,30 +246,44 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     }
     else if (cambios.estado) p.estado = cambios.estado
     if (cambios.ligaId !== undefined) p.ligaId = cambios.ligaId
-    const jugados = cambios.anadir?.length ? hoyosJugados(p) : []
+    // Las filas de la tarjeta cambian si llega alguien o se rehacen los juegos
+    const jugados = cambios.anadir?.length || cambios.juegos ? hoyosJugados(p) : []
+    const habia = new Set(filasDe(p).map(f => f.id))
     if (cambios.juegos) p.juegos = copia(cambios.juegos)
     if (cambios.ajustes) p.ajustes = copia(cambios.ajustes)
-    const tarde: string[] = []
     for (const nuevo of cambios.anadir ?? []) {
-      if (p.jugadores.some(j => j.id === nuevo.id)) continue
-      p.jugadores.push(copia(nuevo))
-      tarde.push(nuevo.id)
+      if (!p.jugadores.some(j => j.id === nuevo.id)) p.jugadores.push(copia(nuevo))
     }
     for (const j of p.jugadores) {
       j.hcp = cambios.hcp?.[j.id] ?? j.hcp
       j.hcpCampo = cambios.hcpCampo?.[j.id] ?? j.hcpCampo
     }
     encolar({ grupo: id, tipo: 'cambios', cambios: copia(cambios) })
-    // Quien llega tarde no ha jugado lo de antes: con raya, esos hoyos siguen acabados para todos
-    const conFila = filasDe(p).filter(f => tarde.includes(f.id))
-    for (const f of conFila) for (const hoyo of jugados) escribir(p, f.id, hoyo, { raya: true })
-    if (conFila.length && jugados.length) pedirGolpes(id)
+    // Una fila que llega tarde no ha jugado lo de antes: con raya, esos hoyos siguen acabados para todos
+    let rayas = 0
+    for (const f of jugados.length ? filasDe(p) : []) {
+      for (const hoyo of jugados) {
+        if (habia.has(f.id) || apuntado(p.golpes[claveGolpe(f.id, hoyo)])) continue
+        escribir(p, f.id, hoyo, { raya: true })
+        rayas++
+      }
+    }
+    if (rayas) pedirGolpes(id)
+  }
+
+  const apuntado = (g?: Golpe) => !!g && (g.raya || g.golpes !== null)
+
+  /** El servidor acaba de dar o anular el enlace de esa partida: se apunta sin esperar a la siguiente descarga */
+  function marcarCompartida(id: string, si: boolean) {
+    const p = datos.value.partidas[id]
+    if (!p) return
+    p.compartida = si
+    guardar()
   }
 
   /** Los hoyos que ya tienen apuntadas todas las filas de la tarjeta */
   function hoyosJugados(p: Partida): number[] {
     const filas = filasDe(p)
-    const apuntado = (g?: Golpe) => !!g && (g.raya || g.golpes !== null)
     return p.hoyos.filter(h => filas.every(f => apuntado(p.golpes[claveGolpe(f.id, h.n)]))).map(h => h.n)
   }
 
@@ -288,11 +305,11 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     const pasos = datos.value.pasos
     const ultimo = pasos.at(-1)
     const claves = Object.keys(antes)
-    const despues = Object.fromEntries(claves.map(clave => [clave, p.golpes[clave]?.marca ?? 0]))
+    const dejado = Object.fromEntries(claves.map(clave => [clave, apunteDe(p.golpes[clave] ?? SIN_APUNTAR)]))
     const sigue = ultimo && ultimo.partida === p.id && Date.now() - ultimo.cuando < MISMO_PASO_MS
       && claves.length === 1 && Object.keys(ultimo.antes).join() === claves[0]
-    if (sigue) Object.assign(ultimo, { cuando: Date.now(), despues })
-    else pasos.push({ partida: p.id, hoyo, cuando: Date.now(), antes, despues })
+    if (sigue) Object.assign(ultimo, { cuando: Date.now(), dejado })
+    else pasos.push({ partida: p.id, hoyo, cuando: Date.now(), antes, dejado })
     if (pasos.length > MAX_PASOS) pasos.splice(0, pasos.length - MAX_PASOS)
   }
 
@@ -323,8 +340,10 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     const [paso] = datos.value.pasos.splice(i, 1)
     let ajenos = 0
     for (const [clave, antes] of Object.entries(paso!.antes)) {
-      const mia = paso!.despues?.[clave]
-      if (mia !== undefined && (p.golpes[clave]?.marca ?? 0) !== mia) ajenos++
+      const hay = p.golpes[clave]
+      const mio = paso!.dejado?.[clave]
+      // Con una duda abierta, o con algo distinto de lo que dejo este paso, ya no es solo mio
+      if (hay?.conflicto || (mio && !iguales(hay ?? SIN_APUNTAR, mio))) ajenos++
       else escribir(p, clave.split(':')[0]!, paso!.hoyo, antes)
     }
     if (ajenos) avisoSuelto.value = AVISO_DESHACER
@@ -440,6 +459,8 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
         const i = datos.value.cola.findIndex(o => JSON.stringify(o) === texto)
         const quedan = op.tipo === 'golpes' && hoyosPorSubir(datos.value.partidas[op.grupo]).length > 0
         if (i >= 0 && !quedan) datos.value.cola.splice(i, 1)
+        // Los golpes de quien acaba de entrar esperaban a su alta
+        if (op.tipo === 'cambios' && op.cambios.anadir?.length && hoyosPorSubir(datos.value.partidas[op.grupo]).length) pedirGolpes(op.grupo)
       }
       guardar()
     }
@@ -498,7 +519,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
         if (g.conflicto && suyo) g.conflicto = { ...apunteDe(suyo), version: suyo.version, por: autores[clave]! }
         suyos[clave] = g
       }
-      d.partidas[id] = { ...(mia && cambiada ? mia : { ...cabecera, estado }), golpes: suyos }
+      d.partidas[id] = { ...(mia && cambiada ? { ...mia, compartida: cabecera.compartida } : { ...cabecera, estado }), golpes: suyos }
     }
     d.desde = new Date(Date.parse(n.ahora) - SOLAPE_MS).toISOString()
   }
@@ -564,7 +585,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
 
   return {
     datos, partidas, enJuego, pendientes, dudasDe, sincronizando, fallo, sinEspacio, avisoSuelto,
-    apodo, guardarCampo, marcarGreen, guardarPerfil, guardarLiga, crearInvitado, crearPartida, editarPartida,
+    apodo, guardarCampo, marcarGreen, guardarPerfil, guardarLiga, crearInvitado, crearPartida, editarPartida, marcarCompartida,
     apuntar, apuntarHoyo, pasosDe, deshacer, resolver,
     sincronizar, reintentar, descartar, exportar,
   }

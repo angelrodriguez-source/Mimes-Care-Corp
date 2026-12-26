@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { calcularJuego, filasDe } from '../logica/motor/catalogo'
-import { ajustarJuegos, ajustesPara, cambiarJuegos, montarPartida, participante } from '../logica/partida'
+import { ajustarJuegos, ajustesPara, cambiarJuegos, montarPartida, participante, principalParaGolpes } from '../logica/partida'
 import { pesoEnServidor, plantillasQueCaben, TOPE_PERFIL } from '../logica/perfil'
 import { describirApunte } from '../logica/texto'
 import type { Campo, Juego, Plantilla } from '../logica/tipos'
@@ -20,6 +20,20 @@ describe('participante', () => {
     expect(participante(alta('ana', 20), { id: 'j1', formato: 'golpes', pct: 100, hcp: { ana: 14 } }).hcp).toBe(14)
     // En un juego que no es individual, lo puesto a mano es cosa de ese juego
     expect(participante(alta('ana', 20), { id: 'j1', formato: 'skins', hcp: { ana: 14 } }).hcp).toBe(19)
+  })
+})
+
+describe('principalParaGolpes', () => {
+  it('en una partida de antes de los juegos, cambiar el handicap de campo cambia los golpes', () => {
+    const antigua = partidaDe({ jugadores: { ana: 10 }, tarjetas: { ana: [4] } })
+    delete antigua.juegos
+    antigua.porcentaje = 100
+    expect(participante({ ...alta('ana', 18) }, principalParaGolpes(antigua)).hcp).toBe(18)
+  })
+
+  it('con juegos, lo puesto a mano en el principal sigue mandando', () => {
+    const p = partidaDe({ jugadores: { ana: 10 }, tarjetas: { ana: [4] }, juegos: [{ id: 'j1', formato: 'golpes', pct: 100, hcp: { ana: 14 } }] })
+    expect(participante(alta('ana', 18), principalParaGolpes(p)).hcp).toBe(14)
   })
 })
 
@@ -73,6 +87,12 @@ describe('cambiarJuegos', () => {
     expect(filasDe(despues).map(f => f.id)).toEqual(['a', 'c'])
     expect(calcularJuego(despues, juegos[0]!, apodo).filas.map(f => f.marcador)).toEqual(
       calcularJuego(empezada, empezada.juegos![0]!, apodo).filas.map(f => f.marcador))
+  })
+
+  it('con dos juegos de una sola bola, la tarjeta manda en los dos', () => {
+    const otro = (bandos: string[][]): Juego => ({ id: 'j2', formato: 'scramble', pct: 100, bandos })
+    const { juegos } = cambiarJuegos(empezada, [scramble([['b', 'a'], ['c', 'd']]), otro([['b', 'a'], ['d', 'c']])])
+    expect(juegos.map(j => j.bandos)).toEqual([[['a', 'b'], ['c', 'd']], [['a', 'b'], ['c', 'd']]])
   })
 
   it('si de verdad cambian los equipos, cada tarjeta se queda con el equipo de quien la llevaba', () => {

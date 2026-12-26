@@ -21,6 +21,7 @@ Hash mode (`createWebHashHistory`) para compatibilidad con GitHub Pages.
 | `/` | portada | golf/PortadaView | No | Portada de MimesGolf, con acceso a Mimes abajo |
 | `/golf` | golf-inicio | golf/InicioView | Lista de jugadores | Inicio de MimesGolf |
 | `/estreno/:codigo?` | estreno | golf/EstrenoView | No | Alta del primer administrador |
+| `/ver/:enlace` | golf-ver | golf/EnDirectoView | No | Seguir una partida con su enlace, en solo lectura |
 | `/golf/nueva` | golf-nueva | golf/NuevaPartidaView | Lista de jugadores | Empezar una partida |
 | `/golf/partida/:id` | golf-partida | golf/PartidaView | Lista de jugadores | Apuntar, resultado y tarjeta |
 | `/golf/campo/:id?` | golf-campo | golf/CampoView | Lista de jugadores | Crear o corregir un campo |

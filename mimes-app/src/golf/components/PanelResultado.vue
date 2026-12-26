@@ -3,34 +3,25 @@
 import { computed, ref } from 'vue'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
-import { filasDe, formatoDe, hoyosVisibles, juegosDe, ventajaDe } from '../logica/motor/catalogo'
-import { lista, type ResultadoJuego } from '../logica/motor/nucleo'
+import { filasDe, hoyosVisibles, juegosDe } from '../logica/motor/catalogo'
+import type { ResultadoJuego } from '../logica/motor/nucleo'
 import { concursosDe, type Cuentas } from '../logica/motor/reparto'
 import { conUnidad, resumenParaCompartir } from '../logica/texto'
 import { claveGolpe, type Partida } from '../logica/tipos'
+import EnlaceDirecto from './EnlaceDirecto.vue'
 import FichaJugador from './FichaJugador.vue'
 import IconoLinea from './IconoLinea.vue'
+import MarcadorJuego from './MarcadorJuego.vue'
 
 const props = defineProps<{ partida: Partida; resultados: Map<string, ResultadoJuego>; cuentas: Cuentas }>()
 const golf = useGolfStore()
 const store = usePartidasStore()
 
 const unidad = computed(() => props.partida.ajustes?.unidad || 'puntos')
-const nombreDe = (ids: string[]) => lista(ids.map(store.apodo))
 
 const paneles = computed(() => juegosDe(props.partida).flatMap((juego) => {
-  const r = props.resultados.get(juego.id)
-  if (!r) return []
-  const formato = formatoDe(juego.formato)
-  const ventaja = ventajaDe(props.partida, juego, store.apodo)
-  const golpes = ventaja.golpes.filter(g => g.golpes).map(g => `${g.nombre} ${g.golpes > 0 ? `recibe ${g.golpes}` : `da ${-g.golpes}`}`)
-  return [{
-    juego, formato, r,
-    hoyos: props.partida.hoyos.flatMap(h => (r.hoyos[h.n] ? [{ n: h.n, texto: r.hoyos[h.n]! }] : [])),
-    ventaja: ventaja.recomendado === 0 && juego.pct === undefined
-      ? ventaja.explica
-      : `Hándicap al ${ventaja.pct} %. ${golpes.length ? `${lista(golpes)}.` : 'Nadie recibe golpes.'} ${ventaja.explica}`,
-  }]
+  const resultado = props.resultados.get(juego.id)
+  return resultado ? [{ juego, resultado }] : []
 }))
 
 const ocultos = computed(() => {
@@ -51,7 +42,7 @@ const faltan = computed(() => {
   }).length, 0)
 })
 const dudas = computed(() => store.dudasDe(props.partida))
-const avisos = computed(() => paneles.value.flatMap(p => (p.r.pendiente ? [p.r.pendiente] : [])))
+const avisos = computed(() => paneles.value.flatMap(p => (p.resultado.pendiente ? [p.resultado.pendiente] : [])))
 const miId = computed(() => golf.identidad?.id)
 const puedeCambiar = computed(() => golf.esAdmin || props.partida.creadaPor === miId.value || props.partida.jugadores.some(j => j.id === miId.value))
 
@@ -77,35 +68,7 @@ async function compartir() {
 <template>
   <p v-if="ocultos" class="ciegos"><IconoLinea nombre="ciego" :lado="20" /> Final a ciegas: {{ ocultos === 1 ? 'el último hoyo no se ve' : `los últimos ${ocultos} hoyos no se ven` }} hasta cerrar.</p>
 
-  <section v-for="(p, i) in paneles" :key="p.juego.id" class="juego" :class="i ? 'g-tarjeta' : 'g-panel'" :aria-label="p.formato.nombre">
-    <header>
-      <h2>{{ p.formato.nombre }}</h2>
-      <span v-if="p.juego.valor" class="g-chip" :class="{ oscuro: !i }">{{ conUnidad(p.juego.valor, unidad) }} el punto</span>
-    </header>
-    <p class="estado">{{ p.r.estado }}</p>
-    <ol class="g-lista">
-      <li v-for="f in p.r.filas" :key="f.id" class="g-fila">
-        <span class="g-puesto">{{ f.puesto ?? '–' }}</span>
-        <FichaJugador :ids="f.miembros" :lado="36" />
-        <span class="g-crece">
-          <strong>{{ nombreDe(f.miembros) }}</strong>
-          <small v-if="f.detalle">{{ f.detalle }}</small>
-        </span>
-        <span class="g-cifra">{{ f.marcador }}</span>
-      </li>
-    </ol>
-    <details v-if="p.hoyos.length">
-      <summary>Hoyo a hoyo</summary>
-      <ol class="hoyos">
-        <li v-for="h in p.hoyos" :key="h.n"><b>{{ h.n }}</b> {{ h.texto }}</li>
-      </ol>
-    </details>
-    <details>
-      <summary>Reglas y hándicap</summary>
-      <p>{{ p.formato.reglas }}</p>
-      <p>{{ p.ventaja }}</p>
-    </details>
-  </section>
+  <MarcadorJuego v-for="(p, i) in paneles" :key="p.juego.id" :partida="partida" :juego="p.juego" :resultado="p.resultado" :principal="!i" />
 
   <section v-if="concursos.length" class="g-tarjeta bloque" aria-label="Concursos">
     <h2 class="g-rotulo">Concursos</h2>
@@ -130,7 +93,7 @@ async function compartir() {
         </li>
       </ul>
       <p class="g-ayuda">{{ partida.estado === 'cerrada' ? 'Con los menos pagos posibles.' : 'Así quedaría si acabara ahora.' }} La app solo lleva la cuenta.</p>
-      <details>
+      <details class="g-desplegable">
         <summary>De dónde sale</summary>
         <p>Balance: {{ balance.map(([id, s]) => `${store.apodo(id)} ${s > 0 ? '+' : ''}${conUnidad(s, unidad)}`).join(' · ') }}</p>
         <p v-for="j in cuentas.porJuego" :key="j.juego">
@@ -154,33 +117,13 @@ async function compartir() {
       <button v-else class="g-boton claro ancho" @click="store.editarPartida(partida.id, { estado: 'en_juego' })"><IconoLinea nombre="lapiz" /> Reabrir para corregir</button>
     </template>
     <button class="g-boton claro ancho" @click="compartir"><IconoLinea nombre="compartir" /> {{ copiado ? 'Resultado copiado' : 'Compartir resultado' }}</button>
+    <EnlaceDirecto v-if="puedeCambiar" :partida="partida" />
   </div>
 </template>
 
 <style scoped>
 .ciegos { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--g-aviso); font-size: 15px; }
-.juego, .bloque { margin-top: 12px; }
-.juego { padding-bottom: 6px; }
-.juego header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.juego h2 { font-family: var(--g-titular); font-size: 30px; line-height: 1; }
-.estado { margin: 4px 0 6px; font-weight: 600; }
-.g-panel .estado { color: var(--g-green); }
-.g-tarjeta .estado { color: var(--g-bosque); }
-.g-fila { gap: 10px; min-height: 58px; padding: 8px 0; }
-.g-panel .g-puesto { color: #fff; }
-
-details { border-top: 1px solid var(--g-linea); }
-.g-panel details { border-color: rgb(255 255 255 / 16%); }
-summary { display: flex; align-items: center; min-height: 46px; font-weight: 600; cursor: pointer; }
-details p { padding-bottom: 12px; font-size: 16px; line-height: 1.4; }
-.g-tarjeta details p, .hoyos { color: var(--g-tinta-suave); }
-.g-panel details p, .g-panel .hoyos { color: #d5e6da; }
-.hoyos { display: grid; gap: 6px; padding-bottom: 12px; list-style: none; font-size: 16px; line-height: 1.3; }
-.hoyos li { display: grid; grid-template-columns: 28px 1fr; }
-.hoyos b { font-family: var(--g-titular); font-size: 20px; line-height: 1.05; color: var(--g-tinta); }
-.g-panel .hoyos b { color: #fff; }
-
-.bloque { padding-top: 14px; }
+.bloque { margin-top: 12px; padding-top: 14px; }
 .bloque .g-rotulo { margin-top: 0; }
 .ganador { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
 .pagos { display: grid; gap: 10px; margin: 4px 0 10px; list-style: none; }

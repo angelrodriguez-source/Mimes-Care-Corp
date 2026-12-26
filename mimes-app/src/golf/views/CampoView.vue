@@ -145,7 +145,7 @@ function guardar() {
         </li>
       </ul>
       <button v-if="aqui && hallados.length" type="button" class="g-enlace ninguno" @click="usarAqui">No es ninguno: guardar el sitio donde estoy</button>
-      <p v-else-if="buscado.trim() || aqui" class="g-ayuda">{{ catalogo.length ? 'No aparece. Escribe el nombre abajo y listo.' : 'Guardado el sitio donde estás.' }}</p>
+      <p v-if="!hallados.length && (buscado.trim() || aqui)" class="g-ayuda">{{ catalogo.length ? 'No aparece. Escribe el nombre abajo y listo.' : 'Guardado el sitio donde estás.' }}</p>
       <p v-if="catalogo.length" class="g-ayuda fuente">
         Campos: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Tu ubicación no sale del móvil.
       </p>

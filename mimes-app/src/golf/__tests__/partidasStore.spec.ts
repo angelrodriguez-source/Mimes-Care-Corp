@@ -128,6 +128,13 @@ describe('varios moviles', () => {
     return { store, id }
   }
 
+  it('deshacer con el hoyo en duda no elige por su cuenta: lo del otro movil se queda', async () => {
+    const { store, id } = await conConflicto()
+    store.deshacer(id)
+    expect(store.datos.partidas[id]!.golpes['j1:1']).toMatchObject({ golpes: 5, conflicto: { golpes: 7 } })
+    expect(store.avisoSuelto).toBe('deshacer')
+  })
+
   it('si apuntan distinto no pisa a nadie: pregunta', async () => {
     const { store, id } = await conConflicto()
     expect(store.datos.partidas[id]!.golpes['j1:1']).toMatchObject({ golpes: 5, conflicto: { golpes: 7, por: 'Luis' } })
@@ -338,6 +345,30 @@ describe('deshacer', () => {
     expect(store.avisoSuelto).toBe('deshacer')
   })
 
+  it('dos cambios separados en la misma casilla se deshacen uno detras de otro', () => {
+    const { store, id } = conPartida()
+    store.apuntar(id, 'j1', 1, { golpes: 5 })
+    vi.advanceTimersByTime(60_000)
+    store.apuntar(id, 'j1', 1, { golpes: 6 })
+    expect(store.pasosDe(id)).toHaveLength(2)
+    store.deshacer(id)
+    expect(store.datos.partidas[id]!.golpes['j1:1']!.golpes).toBe(5)
+    store.deshacer(id)
+    expect(store.datos.partidas[id]!.golpes['j1:1']!.golpes).toBeNull()
+    expect(store.avisoSuelto).toBeNull()
+  })
+
+  it('tocar a uno y luego confirmar el hoyo se deshace en dos pasos, sin culpar a nadie', () => {
+    const { store, id } = conPartida()
+    store.apuntar(id, 'j1', 1, { golpes: 6 })
+    store.apuntarHoyo(id, 1, { j1: { putts: 2 }, j2: { golpes: 4 } })
+    store.deshacer(id)
+    expect(store.datos.partidas[id]!.golpes['j1:1']).toMatchObject({ golpes: 6, putts: null })
+    store.deshacer(id)
+    expect(store.datos.partidas[id]!.golpes['j1:1']!.golpes).toBeNull()
+    expect(store.avisoSuelto).toBeNull()
+  })
+
   it('lo deshecho tambien sube', async () => {
     const { store, id } = conPartida()
     s.descargar.mockImplementation(async () => ({ datos: { ...NADA, partidas: [comoServidor(store, id)] }, fallo: null }))
@@ -381,6 +412,50 @@ describe('ajustes sueltos', () => {
     const [antes, despues] = s.subirGolpes.mock.calls.map(c => (c[2] as Lote).map(g => g.jugador))
     expect([antes, despues]).toEqual([['j1', 'j1', 'j1'], ['j2', 'j2', 'j2']])
     expect(store.pendientes).toBe(0)
+  })
+
+  it('en una sola bola, el equipo que se forma tarde tambien recibe raya en lo ya jugado', () => {
+    const store = abrir()
+    const scramble = (bandos: string[][]) => [{ id: 'g1', formato: 'scramble', bandos }]
+    const id = store.crearPartida({
+      campoId: null, campo: 'Prueba', fecha: '2026-12-26', hoyos: HOYOS, modalidad: 'stableford', porcentaje: 100, ligaId: null,
+      jugadores: ['j1', 'j2'].map(j => ({ id: j, indice: null, barra: null, hcp: 0 })), juegos: scramble([['j1', 'j2']]),
+    })
+    store.apuntar(id, 'j1', 1, { golpes: 4 })
+    store.apuntar(id, 'j1', 2, { golpes: 5 })
+    // Llegan dos, aun sin equipo: no tienen fila en la tarjeta
+    store.editarPartida(id, { anadir: ['j3', 'j4'].map(j => ({ id: j, indice: null, barra: null, hcp: 0 })) })
+    expect(store.datos.partidas[id]!.golpes['j3:1']).toBeUndefined()
+    // Al hacerles equipo, lo jugado sigue acabado; quien ya llevaba tarjeta no se toca
+    store.editarPartida(id, { juegos: scramble([['j1', 'j2'], ['j3', 'j4']]) })
+    const { golpes } = store.datos.partidas[id]!
+    expect([1, 2, 3].map(n => golpes[`j3:${n}`]?.raya ?? false)).toEqual([true, true, false])
+    expect([golpes['j1:1']!.golpes, golpes['j1:1']!.raya, golpes['j4:1']]).toEqual([4, false, undefined])
+  })
+
+  it('que una partida esta compartida lo dice el servidor, y se apunta al momento al pedir o anular el enlace', async () => {
+    const { store, id } = conPartida()
+    s.descargar.mockImplementation(async () => ({ datos: { ...NADA, partidas: [comoServidor(store, id, { compartida: true })] }, fallo: null }))
+    await store.sincronizar()
+    expect(store.datos.partidas[id]!.compartida).toBe(true)
+    store.marcarCompartida(id, false)
+    expect(store.datos.partidas[id]!.compartida).toBe(false)
+    // Con un cambio mio aun por subir se conserva mi cabecera, pero no lo que solo sabe el servidor
+    s.subirCambios.mockResolvedValue(rechazo('GF003'))
+    store.editarPartida(id, { ligaId: null })
+    await store.sincronizar()
+    expect(store.datos.partidas[id]!.compartida).toBe(true)
+  })
+
+  it('un invitado no se confunde con un jugador de la lista que se llama igual', async () => {
+    const store = abrir()
+    s.descargar.mockResolvedValue({ datos: { ...NADA, jugadores: [{ id: 'j9', apodo: 'Luis', activo: true, indice: 12 }] }, fallo: null })
+    await store.sincronizar()
+    expect(store.crearInvitado(' luis ')).toBeNull()
+    const primo = store.crearInvitado('Primo')!
+    expect(primo.invitado).toBe(true)
+    // El mismo invitado otra vez es el mismo, no otro
+    expect(store.crearInvitado('primo')!.id).toBe(primo.id)
   })
 
   it('lo que el servidor sabe de mi llega a mi identidad, con lo mio pendiente encima', async () => {

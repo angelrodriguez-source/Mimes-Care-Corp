@@ -172,8 +172,24 @@ export interface Partida {
   /** Sin juegos = partida antigua: vale `modalidad` */
   juegos?: Juego[]
   ajustes?: Ajustes
+  /** Hay un enlace vivo para seguirla desde fuera. Lo dice el servidor; el enlace no se guarda en el movil */
+  compartida?: boolean
   /** Por clave `${jugador}:${hoyo}` */
   golpes: Record<string, Golpe>
+}
+
+/**
+ * Lo que recibe quien sigue una partida con su enlace, sin ser del grupo:
+ * esa partida y nada mas (ni correos, ni indices, ni otros jugadores, ni lo
+ * que vale el punto). Van los golpes de ventaja de cada uno en esa partida,
+ * que hacen falta para calcular el marcador.
+ */
+export interface PartidaVista extends Pick<Partida, 'campo' | 'fecha' | 'hoyos' | 'modalidad' | 'porcentaje' | 'estado'> {
+  ahora: string
+  juegos: Juego[] | null
+  ajustes: Ajustes | null
+  jugadores: { id: string; apodo: string; color: string | null; hcp: number; hcpCampo: number | null }[]
+  golpes: { jugador: string; hoyo: number; golpes: number | null; raya: boolean; putts: number | null; extra: Extra | null }[]
 }
 
 export const claveGolpe = (jugador: string, hoyo: number) => `${jugador}:${hoyo}`
