@@ -60,15 +60,20 @@ function guardar() {
   const repetido = otroApodo && store.datos.jugadores.some(j => j.id !== yo.value.id && j.activo && j.apodo.trim().toLowerCase() === nombre.toLowerCase())
   if (repetido) return void (error.value = 'Ese apodo ya lo usa otro jugador. Añade una inicial para distinguiros.')
 
+  // La licencia se guarda como en el carne: letras y cifras, sin espacios ni guiones
+  const licencia = (perfil.value.licencia ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+  if (licencia && !/^[A-Z0-9]{6,12}$/.test(licencia)) return void (error.value = 'Revisa la licencia: son entre 6 y 12 letras y cifras, como en tu carné.')
+
   error.value = ''
   const { color: suColor, barra, detalle, lema } = perfil.value
   store.guardarPerfil({
     ...(otroApodo ? { apodo: nombre } : {}),
     ...(indice.value.trim() !== alAbrir.indice ? { indice: numero ?? null } : {}),
     // Las plantillas no se tocan aqui: van las que haya ahora, vengan de donde vengan
-    perfil: { ...yo.value.perfil, color: suColor, barra, detalle, lema: lema?.trim() || undefined },
+    perfil: { ...yo.value.perfil, color: suColor, barra, detalle, lema: lema?.trim() || undefined, licencia: licencia || undefined },
   })
   Object.assign(alAbrir, { apodo: nombre, indice: indice.value.trim() })
+  perfil.value.licencia = licencia || undefined
   guardado.value = true
   if (bienvenida) void router.replace({ name: 'golf-inicio' })
 }
@@ -118,6 +123,11 @@ async function salir() {
       <input v-model="indice" class="g-control" inputmode="decimal" placeholder="Sin índice" autocomplete="off" @input="guardado = false" />
     </label>
     <p class="g-ayuda">El tuyo de la federación, o el que uséis entre vosotros. Con él se calculan los golpes en cada campo.</p>
+    <label class="g-dato">
+      Licencia federativa
+      <input v-model="perfil.licencia" class="g-control" maxlength="14" placeholder="Opcional" autocomplete="off" autocapitalize="characters" spellcheck="false" @input="guardado = false" />
+    </label>
+    <p class="g-ayuda">La de tu carné de la federación. La ve la peña, nadie más.</p>
 
     <label v-if="barras.length" class="g-dato">
       Barras desde las que sueles salir

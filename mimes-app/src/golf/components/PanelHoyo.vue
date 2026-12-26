@@ -5,6 +5,9 @@
  * Cada fila sale con el par propuesto: se toca + o − solo para quien no lo
  * ha hecho y "Confirmar hoyo" apunta a todos de una vez. Encima se dice que
  * hay en juego en este hoyo y, al confirmar, quien se ha llevado que.
+ *
+ * En una partida a distancia cada uno juega cuando puede: solo se ven (y se
+ * confirman) las filas de quien se esta apuntando, que de entrada es uno mismo.
  */
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useGolfStore } from '../stores/golfStore'
@@ -14,6 +17,7 @@ import { loboDe } from '../logica/motor/formatos/alianzas'
 import { nombreResultado } from '../logica/motor/formatos/comun'
 import { lista, type ResultadoJuego } from '../logica/motor/nucleo'
 import { CONCURSOS } from '../logica/motor/reparto'
+import { esADistancia } from '../logica/partida'
 import { describirApunte } from '../logica/texto'
 import { apunteDeTiros, cogioCalle, escribirTiros, leerTiros, resumenDe, type Tiro } from '../logica/tiros'
 import { claveGolpe, limpiarExtra, SIN_APUNTAR, type Apunte, type Extra, type Golpe, type Partida, type Salida } from '../logica/tipos'
@@ -37,7 +41,21 @@ const PUTTS_PROPUESTOS = 2
 
 const juegos = computed(() => juegosDe(props.partida))
 const principal = computed(() => juegoPrincipal(props.partida))
-const filas = computed(() => filasDe(props.partida))
+const todas = computed(() => filasDe(props.partida))
+
+// ---------- A distancia: a quien se apunta ----------
+
+const aDistancia = computed(() => esADistancia(props.partida))
+const miFila = computed(() => todas.value.find(f => f.miembros.includes(golf.identidad?.id ?? ''))?.id)
+/** Elegidos a mano; null = lo de entrada (uno mismo, o nadie si no juega) */
+const apuntoA = ref<string[] | null>(null)
+const elegidas = computed(() => apuntoA.value ?? (miFila.value ? [miFila.value] : []))
+function cambiarA(id: string) {
+  const quedan = elegidas.value.includes(id) ? elegidas.value.filter(x => x !== id) : [...elegidas.value, id]
+  apuntoA.value = quedan
+}
+/** Las filas que se apuntan y se confirman aqui: juntos, todas */
+const filas = computed(() => (aDistancia.value ? todas.value.filter(f => elegidas.value.includes(f.id)) : todas.value))
 const pide = computed(() => pideLaPartida(props.partida))
 // Los golpes de ventaja que se ensenan son los del juego principal
 const ctx = computed(() => contextoDe(props.partida, principal.value, store.apodo, undefined))
@@ -48,7 +66,8 @@ const apuntado = (jugador: string, hoyo: number) => {
   const g = golpe(jugador, hoyo)
   return g.raya || g.golpes !== null
 }
-const completo = (hoyo: number) => filas.value.every(f => apuntado(f.id, hoyo))
+// (sin nadie a quien apuntar no hay nada hecho: [].every() diria que si)
+const completo = (hoyo: number) => filas.value.length > 0 && filas.value.every(f => apuntado(f.id, hoyo))
 const conConflicto = (hoyo: number) => props.partida.jugadores.some(j => golpe(j.id, hoyo).conflicto)
 
 // ---------- Hoyo a la vista ----------
@@ -81,9 +100,13 @@ onMounted(centrar)
 
 const nombreDe = (ids: string[]) => lista(ids.map(store.apodo))
 
+/** Lo que se ve en este hoyo: lo que se apunta, mas quien tenga aqui una duda que aclarar */
+const visibles = computed(() => (aDistancia.value
+  ? todas.value.filter(f => elegidas.value.includes(f.id) || !!golpe(f.id, hoyo.value.n).conflicto)
+  : todas.value))
 const tabla = computed(() => {
   const r = props.resultados.get(principal.value.id)
-  return filas.value.map((f) => {
+  return visibles.value.map((f) => {
     const g = golpe(f.id, hoyo.value.n)
     const recibe = ctx.value.recibe(f.id, hoyo.value)
     const total = r?.filas.find(x => x.id === f.id)
@@ -207,9 +230,11 @@ const borrones = computed(() => {
 // ---------- Que me juego / que ha pasado ----------
 
 const esElSiguiente = computed(() => indice.value === primeroSinAcabar())
+const loHanJugadoTodos = computed(() => todas.value.every(f => apuntado(f.id, hoyo.value.n)))
 const titulares = computed(() => {
-  const hecho = completo(hoyo.value.n)
-  if (!hecho && !esElSiguiente.value) return []
+  // Lo que ha pasado se sabe cuando lo han jugado todos; a distancia no hay «siguiente» comun
+  const hecho = loHanJugadoTodos.value
+  if (!hecho && (aDistancia.value || !esElSiguiente.value)) return []
   return juegos.value.flatMap((j) => {
     const r = props.resultados.get(j.id)
     const texto = hecho ? r?.hoyos[hoyo.value.n] : r?.siguiente
@@ -228,11 +253,21 @@ const resumen = computed(() => {
   })
 })
 
+/** A distancia, lo que llevan en este hoyo los que no se estan apuntando aqui */
+const losDemas = computed(() => (aDistancia.value ? todas.value.filter(f => !elegidas.value.includes(f.id)) : []).map((f) => {
+  const g = golpe(f.id, hoyo.value.n)
+  return `${nombreDe(f.miembros)} ${g.raya ? 'raya' : g.golpes ?? '—'}`
+}))
+// Al cambiar a quien se apunta, se va a su primer hoyo sin hacer
+watch(elegidas, () => { if (aDistancia.value) ir(Math.max(0, primeroSinAcabar())) })
+
 // ---------- Confirmar y pasar ----------
 
 function confirmar() {
   const n = hoyo.value.n
-  if (lobo.value && !lobo.value.eleccion && avisoLobo.value !== n) {
+  // (a distancia solo se le pide al lobo, o a quien le este apuntando)
+  const loboAqui = lobo.value && filas.value.some(f => f.miembros.includes(lobo.value!.quien))
+  if (loboAqui && !lobo.value!.eleccion && avisoLobo.value !== n) {
     avisoLobo.value = n
     return panelLobo.value?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }
@@ -320,8 +355,8 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
   <DistanciaGreen v-if="partida.estado === 'en_juego'" :campo-id="partida.campoId" :hoyo="hoyo.n" />
   <AlbumMomentos :partida="partida" :hoyo="hoyo.n" puede-anadir />
 
-  <section v-if="titulares.length" class="g-panel juego" :aria-label="completo(hoyo.n) ? 'Qué ha pasado' : 'Qué me juego'">
-    <h3 class="g-rotulo">{{ completo(hoyo.n) ? 'Qué ha pasado' : 'Qué me juego' }}</h3>
+  <section v-if="titulares.length" class="g-panel juego" :aria-label="loHanJugadoTodos ? 'Qué ha pasado' : 'Qué me juego'">
+    <h3 class="g-rotulo">{{ loHanJugadoTodos ? 'Qué ha pasado' : 'Qué me juego' }}</h3>
     <p v-for="t in titulares" :key="t.id"><strong>{{ t.nombre }}</strong> {{ t.texto }}</p>
   </section>
 
@@ -339,6 +374,13 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
       <button v-for="j in partida.jugadores" :key="j.id" :aria-pressed="p.ganador === j.id" @click="p.dar(p.ganador === j.id ? null : j.id)">{{ store.apodo(j.id) }}</button>
     </div>
   </section>
+
+  <div v-if="aDistancia" class="apunto" role="group" aria-label="A quién apuntas">
+    <span>{{ filas.length ? 'Apuntas a' : 'Elige a quién apuntas' }}</span>
+    <button v-for="f in todas" :key="f.id" class="g-chip marca" :aria-pressed="elegidas.includes(f.id)" @click="cambiarA(f.id)">
+      {{ nombreDe(f.miembros) }}{{ f.id === miFila ? ' (tú)' : '' }}
+    </button>
+  </div>
 
   <ul class="filas">
     <li v-for="f in tabla" :key="f.id" class="g-tarjeta fila" :aria-label="f.nombre">
@@ -404,14 +446,15 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 
   <div class="pasar">
     <button class="g-boton claro" :disabled="indice === 0" aria-label="Hoyo anterior" @click="ir(indice - 1)"><IconoLinea nombre="atras" /></button>
-    <button v-if="!completo(hoyo.n) || tocado" class="g-boton fuerte" @click="confirmar"><IconoLinea nombre="hecho" /> Confirmar hoyo</button>
+    <button v-if="!completo(hoyo.n) || tocado" class="g-boton fuerte" :disabled="!filas.length" @click="confirmar"><IconoLinea nombre="hecho" /> Confirmar hoyo</button>
     <button v-else-if="todoApuntado || ultimo" class="g-boton" @click="emit('terminar')">Ver el marcador</button>
     <button v-else class="g-boton" @click="ir(indice + 1)">Hoyo {{ partida.hoyos[indice + 1]!.n }} <IconoLinea nombre="adelante" /></button>
   </div>
   <p v-if="avisoTiros?.hoyo === hoyo.n && !completo(hoyo.n)" class="g-error nota" role="alert">
     Falta acabar el golpe a golpe de {{ avisoTiros.quienes }}, o poner su total. Si confirmas otra vez, se queda sin apuntar y el hoyo vuelve al final.
   </p>
-  <p v-else-if="!completo(hoyo.n)" class="g-ayuda nota">A quien no toques se le apunta el par.</p>
+  <p v-else-if="!completo(hoyo.n)" class="g-ayuda nota">{{ aDistancia ? 'Solo se apunta a quien ves aquí: los demás llevan su ritmo.' : 'A quien no toques se le apunta el par.' }}</p>
+  <p v-if="losDemas.length" class="g-ayuda nota demas">En este hoyo: {{ losDemas.join(' · ') }}</p>
 
   <HojaInferior v-model="hojaAbierta" :titulo="enHoja ? `${enHoja.nombre}, hoyo ${hoyo.n}` : ''">
     <template v-if="enHoja">
@@ -510,6 +553,7 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 .pide h3 { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; }
 .pide h3 small { color: var(--g-tinta-suave); font-size: 14px; font-weight: 400; }
 
+.apunto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 14px; color: var(--g-tinta-suave); font-size: 15px; }
 .filas { display: grid; gap: 8px; margin-top: 10px; list-style: none; }
 .fila { padding: 10px 12px 10px 10px; }
 .arriba { display: flex; align-items: center; gap: 8px; }
@@ -552,6 +596,7 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 /* En el primer hoyo no hay a donde volver: el hueco se queda, sin boton a medio ver */
 .pasar .claro:disabled { visibility: hidden; }
 .nota { margin-top: 8px; text-align: center; }
+.demas { font-variant-numeric: tabular-nums; }
 
 .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 10px; }
 .numeros button {

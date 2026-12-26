@@ -46,6 +46,8 @@ export interface Perfil {
   /** Barras desde las que suele salir */
   barra?: string
   lema?: string
+  /** Numero de licencia federativa, tal como viene en el carne (letras y cifras, sin espacios) */
+  licencia?: string
   /** Cuanto detalle apunta de cada hoyo */
   detalle?: 'rapido' | 'normal' | 'completo'
   plantillas?: Plantilla[]
@@ -187,6 +189,12 @@ export interface Ajustes {
   unidad?: string
   /** Concursos por hoyo: { 3: ['cerca'], 12: ['largo'] } */
   concursos?: Record<string, string[]>
+  /** En pausa desde ese momento: sigue abierta, pero nadie la esta jugando */
+  pausa?: string
+  /** A distancia: cada uno juega sus hoyos cuando puede, y solo se apunta lo de quien juega */
+  aDistancia?: boolean
+  /** A distancia: ultimo dia para jugarla (AAAA-MM-DD). Solo informa: no la cierra */
+  hasta?: string
 }
 
 export interface Partida {

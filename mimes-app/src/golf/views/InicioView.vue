@@ -4,10 +4,10 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
-import { calcularJuego, filasDe, formatoDe, juegoPrincipal, juegosDe } from '../logica/motor/catalogo'
-import { repetir } from '../logica/partida'
+import { calcularJuego, formatoDe, juegoPrincipal, juegosDe } from '../logica/motor/catalogo'
+import { avanceDe, enMarcha, enPausa, esADistancia, hoyosCompletos, puedeTocar, repetir } from '../logica/partida'
 import { fechaCorta, hoy } from '../logica/texto'
-import { claveGolpe, type Partida } from '../logica/tipos'
+import type { Partida } from '../logica/tipos'
 import AvisoRechazo from '../components/AvisoRechazo.vue'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
@@ -28,19 +28,31 @@ const estado = computed(() => {
 
 /** Lo que se ensena de una partida en las listas */
 function fichaDe(p: Partida) {
-  const filas = filasDe(p)
-  const hechos = p.hoyos.filter(h => filas.every((f) => {
-    const g = p.golpes[claveGolpe(f.id, h.n)]
-    return g?.raya || (g?.golpes ?? null) !== null
-  })).length
   return {
-    p, hechos,
+    p, hechos: hoyosCompletos(p),
     juegos: juegosDe(p).map(j => formatoDe(j.formato).nombre),
     marcha: calcularJuego(p, juegoPrincipal(p), store.apodo).estado,
     ids: p.jugadores.map(j => j.id),
   }
 }
-const enJuego = computed(() => store.enJuego.map(fichaDe))
+const enJuego = computed(() => store.enJuego.filter(enMarcha).map(fichaDe))
+const enPausaAhora = computed(() => store.enJuego.filter(enPausa).map(p => ({ ...fichaDe(p), mia: puedeTocar(p, miId.value, golf.esAdmin) })))
+/** A distancia: por donde va cada uno, y lo que le queda a quien mira */
+const aDistancia = computed(() => store.enJuego.filter(p => esADistancia(p) && !enPausa(p)).map((p) => {
+  const avance = avanceDe(p)
+  const mio = avance.find(f => f.miembros.includes(miId.value ?? ''))
+  const total = p.hoyos.length
+  return {
+    ...fichaDe(p), total,
+    avance: avance.map(f => ({ id: f.id, miembros: f.miembros, hechos: f.hechos })),
+    loMio: !mio ? '' : mio.hechos === total ? 'Ya has hecho todos tus hoyos' : mio.hechos ? `Llevas ${mio.hechos} de ${total}: te toca el siguiente` : 'Aún no has empezado',
+    vencida: !!p.ajustes?.hasta && p.ajustes.hasta < hoy(),
+  }
+}))
+function reanudar(id: string) {
+  store.pausar(id, false)
+  void router.push({ name: 'golf-partida', params: { id } })
+}
 const cerradas = computed(() => store.partidas.filter(p => p.estado === 'cerrada'))
 const recientes = computed(() => cerradas.value.slice(0, mostrar.value).map(fichaDe))
 const conDudas = computed(() => store.partidas.filter(p => store.dudasDe(p)))
@@ -96,12 +108,31 @@ const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
     </span>
   </RouterLink>
 
+  <RouterLink v-for="f in aDistancia" :key="f.p.id" :to="{ name: 'golf-partida', params: { id: f.p.id } }" class="g-tarjeta distancia">
+    <span class="g-rotulo">A distancia</span>
+    <strong>{{ f.p.campo }}</strong>
+    <small v-if="f.p.ajustes?.hasta" :class="{ vencida: f.vencida }">{{ f.vencida ? 'Plazo cumplido el' : 'Hasta el' }} {{ fechaCorta(f.p.ajustes.hasta) }}</small>
+    <span v-if="f.loMio" class="marcha">{{ f.loMio }}</span>
+    <span class="avance">
+      <span v-for="a in f.avance" :key="a.id"><FichaJugador :ids="a.miembros" :lado="26" /> {{ a.hechos }}/{{ f.total }}</span>
+    </span>
+  </RouterLink>
+
+  <div v-for="f in enPausaAhora" :key="f.p.id" class="g-tarjeta pausada">
+    <RouterLink :to="{ name: 'golf-partida', params: { id: f.p.id } }">
+      <span class="g-rotulo">En pausa</span>
+      <strong>{{ f.p.campo }}</strong>
+      <small>{{ f.hechos }} de {{ f.p.hoyos.length }} hoyos · {{ fechaCorta(f.p.fecha) }}</small>
+    </RouterLink>
+    <button v-if="f.mia" class="g-boton bajo" @click="reanudar(f.p.id)"><IconoLinea nombre="reanudar" :lado="18" /> Reanudar</button>
+  </div>
+
   <div class="empezar">
-    <button v-if="otraVez && !enJuego.length" class="g-boton fuerte repetir" @click="repetirUltima">
+    <button v-if="otraVez && !store.enJuego.length" class="g-boton fuerte repetir" @click="repetirUltima">
       <IconoLinea nombre="rayo" />
       <span><strong>Repetir la última</strong><small>{{ resumenUltima }}</small></span>
     </button>
-    <RouterLink :to="{ name: 'golf-nueva' }" class="g-boton ancho" :class="{ claro: enJuego.length || otraVez }"><IconoLinea nombre="mas" /> Nueva partida</RouterLink>
+    <RouterLink :to="{ name: 'golf-nueva' }" class="g-boton ancho" :class="{ claro: store.enJuego.length || otraVez }"><IconoLinea nombre="mas" /> Nueva partida</RouterLink>
   </div>
 
   <template v-if="plantillas.length">
@@ -160,6 +191,19 @@ const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
 .en-juego .g-rotulo span { color: #c5dccd; letter-spacing: 0.04em; }
 .en-juego strong { margin: 10px 0 2px; font-family: var(--g-titular); font-size: 36px; line-height: 1.02; overflow-wrap: anywhere; }
 .marcha { display: block; font-weight: 600; }
+/* A distancia y en pausa: abiertas, pero no hay nadie esperando el hoyo */
+.distancia, .pausada { display: block; margin-top: 12px; color: var(--g-tinta); text-decoration: none; }
+.distancia > *, .pausada a > * { display: block; }
+.distancia .g-rotulo, .pausada .g-rotulo { display: flex; margin: 0 0 6px; }
+.distancia strong, .pausada strong { font-family: var(--g-titular); font-size: 26px; line-height: 1.05; overflow-wrap: anywhere; }
+.distancia .marcha { margin-top: 2px; color: var(--g-calle); }
+.distancia .avance { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; color: var(--g-tinta-suave); font-variant-numeric: tabular-nums; }
+.distancia .avance span { display: flex; align-items: center; gap: 6px; }
+.pausada { display: flex; align-items: center; gap: 12px; }
+.pausada a { flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.distancia small, .pausada small { color: var(--g-tinta-suave); }
+.distancia small.vencida { color: var(--g-error); }
+.pausada .g-boton { flex: none; }
 .en-juego .marcha { color: var(--g-green); }
 .abajo { display: flex !important; align-items: center; gap: 8px; margin-top: 12px; }
 .mas { font-size: 14px; font-weight: 600; }

@@ -1,5 +1,6 @@
 /** exportar.ts — Los golpes en una tabla que abre cualquier hoja de calculo. */
 import { filasDe, formatoDe, juegoPrincipal } from './motor/catalogo'
+import { enPausa, esADistancia } from './partida'
 import { claveGolpe, type Partida } from './tipos'
 
 const COLUMNAS = [
@@ -24,7 +25,7 @@ export function golpesEnCsv(partidas: Partida[], apodo: (id: string) => string):
   const ordenadas = [...partidas].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.creadaEn.localeCompare(a.creadaEn))
   for (const p of ordenadas) {
     const juego = formatoDe(juegoPrincipal(p).formato).nombre
-    const estado = p.estado === 'cerrada' ? 'Cerrada' : 'En juego'
+    const estado = p.estado === 'cerrada' ? 'Cerrada' : enPausa(p) ? 'En pausa' : esADistancia(p) ? 'A distancia' : 'En juego'
     // En una sola bola la tarjeta es del bando: una fila con los dos nombres
     for (const lado of filasDe(p)) {
       const solo = lado.miembros.length === 1 ? p.jugadores.find(j => j.id === lado.id) : undefined

@@ -2,7 +2,8 @@
 
 App privada para un grupo de amigos: apuntar las partidas de golf que juegan
 juntos, montar ligas y guardar el detalle de los golpes. Sin uso comercial.
-Es la portada del sitio; Mimes Care Corp queda como acceso secundario, abajo.
+Es la portada del sitio. Mimes Care Corp sigue en su direccion (`#/login`), pero la
+portada no lo anuncia por ahora (`ENSENAR_MIMES` en `PortadaView.vue`).
 
 El plan paso una revision adversarial doble (seguridad y producto) el
 2026-12-25. Lo que cambio por ella esta marcado con [R].
@@ -115,6 +116,38 @@ mes y cuando cambia el guion): consulta Overpass, limpia duplicados y minigolf, 
 - **Retos** (`logica/retos.ts`): el servidor guarda la definicion; el progreso y las
   insignias se calculan en el movil con las partidas cerradas.
 - Las fotos solo las ve el grupo: no salen por el enlace en directo.
+
+## Terminar, pausa y partidas a distancia
+
+Nada de esto toca la base de datos: va en `ajustes` de la partida (JSONB libre), y el
+estado sigue siendo `en_juego` o `cerrada`. Una version vieja de la app ignora las claves
+que no conoce. Toda la logica esta en `logica/partida.ts` (`enPausa`, `esADistancia`,
+`enMarcha`, `avanceDe`, `casillasQueFaltan`, `ajustesHeredados`).
+
+- **Terminar** (`TerminarPartida.vue`): boton fijo en la cabecera de la partida abierta.
+  Abre una hoja que dice cuanto falta y ofrece terminar con lo jugado, dejarla en pausa
+  o seguir. Con todos los hoyos apuntados sale ademas un aviso con el boton directo.
+- **Pausa** (`ajustes.pausa`, la fecha en que se paro): la partida sigue abierta pero no
+  cuenta como «en juego»: no se apunta, no sale arriba en el inicio y no acelera la
+  sincronizacion. La reanuda cualquiera de la partida. Al terminarla se quita la marca.
+- **A distancia** (`ajustes.aDistancia`, y `ajustes.hasta` como plazo que solo informa):
+  cada uno juega sus hoyos cuando puede. `PanelHoyo` solo enseña y confirma las filas de
+  quien se esta apuntando (uno mismo de entrada; se puede elegir a otros), de modo que
+  confirmar no rellena el par de nadie mas; quien se une tarde no recibe rayas. Se ve por
+  donde va cada uno en la partida y en el inicio. No se pausa: ya va al ritmo de cada uno.
+- Una partida nueva hereda de la anterior si era a distancia, pero no su pausa ni su plazo.
+- Con solo partidas a distancia o en pausa abiertas, la app mira el servidor cada dos
+  minutos en vez de cada veinte segundos (`GolfLayout`).
+- El enlace en directo no dice nada de pausa ni de distancia (el servidor solo saca
+  `tipo`, `ciegos` y `concursos` de los ajustes).
+
+## Licencia federativa
+
+El perfil guarda, si se quiere, el numero de licencia (`perfil.licencia`, letras y cifras).
+No se consulta a la federacion: su buscador de handicap no tiene acceso publico documentado
+y rechaza las peticiones que no salen de su propia web, asi que traer los datos exigiria
+saltarse ese bloqueo. El indice se sigue metiendo a mano. Si algun dia hay un acceso
+oficial, el sitio para engancharlo es `golfService.ts` mas una funcion en el servidor.
 
 ## Guia de uso
 

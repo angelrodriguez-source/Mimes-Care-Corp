@@ -28,6 +28,12 @@ para cualquier jugador, fotos unidas al hoyo (album de la partida y mural del gr
 retos e insignias, y la guia de uso (`#/guia`) convertida en un recorrido de ejemplo
 dentro de la app de verdad, que se toca y no guarda nada.
 
+Despues de la v22, sin tocar la base de datos: boton «Terminar» siempre a la vista en la
+partida (terminar, pausa o seguir), partidas en pausa, partidas a distancia (cada uno
+juega sus hoyos cuando puede), licencia federativa en el perfil, logo nuevo (bola de golf
+y jarra) y el acceso a Mimes Care Corp oculto en la portada. Detalle en
+[09-MIMESGOLF.md](09-MIMESGOLF.md).
+
 Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
 estan corregidos, cada uno con su prueba: quien llega tarde ya no reabre los hoyos
 jugados (se le apunta raya) y sus golpes esperan a que suba su alta; deshacer no
@@ -75,6 +81,19 @@ rechazada por falta de sitio se puede reintentar.
 - [ ] Una foto borrada puede volver si el movil que la subio reintenta la subida justo
   despues (la subida repetida no sabe que se borro). Y si se quita mientras sube, se
   cierra la app y la subida habia llegado, se queda en el servidor hasta quitarla a mano
+- [ ] Pausa y «a distancia» viajan dentro de `ajustes`, que se sustituye entero: si un movil
+  con la partida sin actualizar reanuda o termina, pisa lo que otro haya cambiado en los
+  ajustes mientras tanto. Cerrarlo bien pide que el servidor mezcle esas claves (migracion)
+- [ ] Un movil con la app sin actualizar no sabe de pausa ni de distancia: en una partida a
+  distancia enseña todas las filas y «Confirmar hoyo» le pone el par a todos
+- [ ] Al terminar una partida a distancia, los hoyos que uno no jugo y otros si le cuentan
+  como raya (la hoja de «Terminar» lo avisa con nombres). Los juegos que encadenan hoyos
+  (skins, match play) solo cuentan los que han jugado todos, asi que el marcador se mueve
+  hacia atras segun se rellenan
+- [ ] A distancia, a quien se apunta se elige cada vez que se entra en «Apuntar» (no se recuerda)
+- [ ] Cambiar una partida empezada entre «juntos» y «a distancia» no pide confirmacion
+- [ ] La licencia federativa solo la pone cada uno en su perfil; el admin la ve pero no la edita
+- [ ] Chat de la peña y mensajes entre jugadores (apuntado en `IDEAS.md`)
 - [ ] Los topes de fotos y retos se miran sin bloqueo: dos subidas a la vez pueden pasarse por una
 - [ ] No se ha podido probar contra el Supabase de verdad que acepte una foto entera
   (unos 450 KB por llamada): si falla, sale como corte de red y se reintenta cada vez mas tarde

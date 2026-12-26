@@ -125,6 +125,7 @@ async function alternarActivo(j: Jugador) {
         <div class="datos">
           <strong>{{ j.apodo }} <IconoLinea v-if="j.rol === 'admin'" nombre="escudo" :lado="16" /></strong>
           <span v-if="j.email" class="correo">{{ j.email }}</span>
+          <span v-if="j.perfil?.licencia" class="correo">Licencia {{ j.perfil.licencia }}</span>
           <span class="g-chip" :class="SITUACIONES[j.situacion].clase">
             {{ SITUACIONES[j.situacion].texto }}<template v-if="j.situacion === 'dentro' && j.visto_en">, {{ hace(j.visto_en) }}</template>
           </span>

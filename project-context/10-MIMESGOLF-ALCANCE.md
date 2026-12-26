@@ -72,7 +72,7 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 
 ### Handicap
 - ✅ Porcentajes WHS por formato, visibles y editables
-- ✖ Oficial RFEG (sin acuerdo ni acceso; se mete a mano)
+- ✖ Oficial RFEG (sin acuerdo ni acceso; se mete a mano). El perfil guarda la licencia, sin consulta automatica
 - ✅ Amistoso (`logica/handicap.ts`): mejores de las ultimas 20 vueltas de 18 hoyos, con
   doble bogey neto y la tabla del sistema mundial; se ve en «Numeros» y se puede usar
   como indice · ⏭ de grupo

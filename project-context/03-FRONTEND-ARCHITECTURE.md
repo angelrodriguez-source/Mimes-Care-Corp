@@ -18,7 +18,7 @@ Hash mode (`createWebHashHistory`) para compatibilidad con GitHub Pages.
 
 | Ruta | Nombre | Vista | Protegida | Descripcion |
 |------|--------|-------|-----------|-------------|
-| `/` | portada | golf/PortadaView | No | Portada de MimesGolf, con acceso a Mimes abajo |
+| `/` | portada | golf/PortadaView | No | Portada de MimesGolf (el acceso a Mimes esta oculto por ahora) |
 | `/golf` | golf-inicio | golf/InicioView | Lista de jugadores | Inicio de MimesGolf |
 | `/estreno/:codigo?` | estreno | golf/EstrenoView | No | Alta del primer administrador |
 | `/guia` | golf-guia | golf/GuiaView | No | Como se usa: lanza el recorrido de ejemplo dentro de la app |

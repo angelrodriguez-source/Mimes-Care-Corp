@@ -9,6 +9,8 @@ const TRAZOS = {
   grupo: [circulo(9, 8, 3), 'M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5', 'M16 5.2a3 3 0 0 1 0 5.6', 'M17.5 15.2c2.1.5 3.5 2 3.5 4.8'],
   persona: [circulo(12, 8, 4), 'M4 21c0-4 3.6-6 8-6s8 2 8 6'],
   mas: ['M12 5v14', 'M5 12h14'],
+  pausa: ['M9 5v14', 'M15 5v14'],
+  reanudar: ['M8 5l11 7-11 7z'],
   menos: ['M5 12h14'],
   atras: ['M15 5l-7 7 7 7'],
   adelante: ['M9 5l7 7-7 7'],

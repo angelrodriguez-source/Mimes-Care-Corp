@@ -18,6 +18,7 @@ import {
   type Apunte, type Campo, type Golpe, type JugadorBasico, type Liga, type Partida, type Punto, type Reto,
 } from '../logica/tipos'
 import { filasDe } from '../logica/motor/catalogo'
+import { enMarcha as estaEnMarcha, enPausa, esADistancia } from '../logica/partida'
 import { useFotosStore } from './fotosStore'
 import { almacen } from '../guia/modo'
 import { useGolfStore } from './golfStore'
@@ -148,6 +149,8 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   const partidas = computed(() => Object.values(datos.value.partidas)
     .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.creadaEn.localeCompare(a.creadaEn)))
   const enJuego = computed(() => partidas.value.filter(p => p.estado === 'en_juego'))
+  /** Las que se estan jugando ahora, todos juntos: ni en pausa ni a distancia */
+  const enMarcha = computed(() => enJuego.value.filter(estaEnMarcha))
   const golpesCon = (p: Partida, marca: 'sucio' | 'conflicto') => Object.values(p.golpes).filter(g => g[marca]).length
   /** Hoyos en los que este movil y otro no coinciden */
   const dudasDe = (p: Partida) => golpesCon(p, 'conflicto')
@@ -281,7 +284,8 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     else if (cambios.estado) p.estado = cambios.estado
     if (cambios.ligaId !== undefined) p.ligaId = cambios.ligaId
     // Las filas de la tarjeta cambian si llega alguien o se rehacen los juegos
-    const jugados = cambios.anadir?.length || cambios.juegos ? hoyosJugados(p) : []
+    // (a distancia cada uno lleva su ritmo: quien llega no tiene nada «ya jugado» por los demas)
+    const jugados = (cambios.anadir?.length || cambios.juegos) && !esADistancia(p) ? hoyosJugados(p) : []
     const habia = new Set(filasDe(p).map(f => f.id))
     if (cambios.juegos) p.juegos = copia(cambios.juegos)
     if (cambios.ajustes) p.ajustes = copia(cambios.ajustes)
@@ -306,6 +310,30 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   }
 
   const apuntado = (g?: Golpe) => !!g && (g.raya || g.golpes !== null)
+
+  /** Deja en pausa una partida abierta, o la retoma */
+  function pausar(id: string, si: boolean) {
+    const p = datos.value.partidas[id]
+    if (!p || p.estado !== 'en_juego' || enPausa(p) === si) return
+    const { pausa: _pausa, ...resto } = p.ajustes ?? {}
+    editarPartida(id, { ajustes: si ? { ...resto, pausa: new Date().toISOString() } : resto })
+  }
+
+  /** Reabre una cerrada para corregirla. Vuelve en juego: sin una pausa que se quedara atras */
+  function reabrir(id: string) {
+    const p = datos.value.partidas[id]
+    if (!p || p.estado !== 'cerrada') return
+    const { pausa, ...resto } = p.ajustes ?? {}
+    editarPartida(id, pausa ? { estado: 'en_juego', ajustes: resto } : { estado: 'en_juego' })
+  }
+
+  /** Da la partida por acabada con lo jugado. Cerrada ya no esta en pausa */
+  function terminar(id: string) {
+    const p = datos.value.partidas[id]
+    if (!p || p.estado !== 'en_juego') return
+    const { pausa, ...resto } = p.ajustes ?? {}
+    editarPartida(id, pausa ? { estado: 'cerrada', ajustes: resto } : { estado: 'cerrada' })
+  }
 
   /** El servidor acaba de dar o anular el enlace de esa partida: se apunta sin esperar a la siguiente descarga */
   function marcarCompartida(id: string, si: boolean) {
@@ -631,8 +659,8 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   }
 
   return {
-    datos, partidas, enJuego, pendientes, dudasDe, sincronizando, fallo, sinEspacio, avisoSuelto,
-    apodo, guardarCampo, marcarGreen, guardarPerfil, ponerFoto, guardarLiga, guardarReto, borrarReto, crearInvitado, crearPartida, editarPartida, marcarCompartida,
+    datos, partidas, enJuego, enMarcha, pendientes, dudasDe, sincronizando, fallo, sinEspacio, avisoSuelto,
+    apodo, guardarCampo, marcarGreen, guardarPerfil, ponerFoto, guardarLiga, guardarReto, borrarReto, crearInvitado, crearPartida, editarPartida, pausar, terminar, reabrir, marcarCompartida,
     apuntar, apuntarHoyo, pasosDe, deshacer, resolver,
     sincronizar, reintentar, descartar, exportar,
   }

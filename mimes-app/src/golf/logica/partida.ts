@@ -1,5 +1,5 @@
 /** partida.ts — Montar una partida nueva, o repetir una que ya se jugo. Puro. */
-import { bandosIniciales, comprobarJuego, comprobarMezcla, formatoDe, juegoPrincipal, juegosDe } from './motor/catalogo'
+import { bandosIniciales, comprobarJuego, comprobarMezcla, filasDe, formatoDe, juegoPrincipal, juegosDe } from './motor/catalogo'
 import { redondear } from './motor/nucleo'
 import { handicapDeCampo } from './puntuacion'
 import { claveGolpe, type Ajustes, type Campo, type Hoyo, type Juego, type JugadorBasico, type Participante, type Partida } from './tipos'
@@ -47,9 +47,38 @@ export function participante(alta: Alta, principal: Juego): Participante {
 export const principalParaGolpes = (partida: Partida): Juego =>
   (partida.juegos?.length ? juegoPrincipal(partida) : { ...juegoPrincipal(partida), hcp: undefined })
 
+// ---------- Como va una partida abierta ----------
+
+export const enPausa = (partida: Partida): boolean => partida.estado === 'en_juego' && !!partida.ajustes?.pausa
+export const esADistancia = (partida: Partida): boolean => !!partida.ajustes?.aDistancia
+/** Se esta jugando ahora mismo, todos juntos: es la que pide mirar a cada poco lo que apuntan los demas */
+export const enMarcha = (partida: Partida): boolean => partida.estado === 'en_juego' && !enPausa(partida) && !esADistancia(partida)
+
+const hecho = (partida: Partida, fila: string, hoyo: number) => {
+  const g = partida.golpes[claveGolpe(fila, hoyo)]
+  return !!g && (g.raya || g.golpes !== null)
+}
+/** Cuantos hoyos lleva apuntados cada fila de la tarjeta */
+export const avanceDe = (partida: Partida): { id: string; miembros: string[]; hechos: number }[] =>
+  filasDe(partida).map(f => ({ ...f, hechos: partida.hoyos.filter(h => hecho(partida, f.id, h.n)).length }))
+/** Casillas (jugador y hoyo) que quedan por apuntar */
+export const casillasQueFaltan = (partida: Partida): number =>
+  avanceDe(partida).reduce((n, f) => n + partida.hoyos.length - f.hechos, 0)
+/** Hoyos que tienen apuntados todos */
+export const hoyosCompletos = (partida: Partida): number => {
+  const filas = filasDe(partida)
+  return partida.hoyos.filter(h => filas.every(f => hecho(partida, f.id, h.n))).length
+}
+
+/** Lo que una partida nueva hereda de otra: ni su pausa ni su plazo */
+export function ajustesHeredados(ajustes: Ajustes | undefined): Ajustes {
+  const { pausa: _pausa, hasta: _hasta, ...resto } = ajustes ?? {}
+  return resto
+}
+
 /** Los ajustes que valen para ese recorrido: sin concursos de otros hoyos ni un final a ciegas que lo tape entero */
 export function ajustesPara(ajustes: Ajustes, hoyos: Hoyo[]): Ajustes {
-  const { ciegos, concursos, ...resto } = ajustes
+  const { ciegos, concursos, pausa: _pausa, ...resto } = ajustes
   const suyos = Object.entries(concursos ?? {}).filter(([n]) => hoyos.some(h => h.n === Number(n)))
   return {
     ...resto,
@@ -186,5 +215,10 @@ export function repetir(partida: Partida, campo: Campo | undefined, jugadores: J
   })
   const juegos = juegosDe(partida).map(j => adaptarJuego(j, ids))
   if (comprobarJuegos(juegos, ids)) return null
-  return montarPartida({ campo, hoyos, fecha, ligaId: partida.ligaId, altas, juegos, ajustes: partida.ajustes ?? {} })
+  return montarPartida({ campo, hoyos, fecha, ligaId: partida.ligaId, altas, juegos, ajustes: ajustesHeredados(partida.ajustes) })
 }
+
+/** Quien puede cambiar una partida: el admin, quien la creo y quien juega en ella */
+export const puedeTocar = (p: Partida, yo: string | undefined, admin: boolean) =>
+  admin || (!!yo && (p.creadaPor === yo || p.jugadores.some(j => j.id === yo)))
+

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { calcularJuego, filasDe } from '../logica/motor/catalogo'
-import { ajustarJuegos, ajustesPara, cambiarJuegos, montarPartida, participante, principalParaGolpes } from '../logica/partida'
+import {
+  ajustarJuegos, ajustesHeredados, ajustesPara, avanceDe, cambiarJuegos, casillasQueFaltan, enMarcha, enPausa, esADistancia,
+  hoyosCompletos, montarPartida, participante, principalParaGolpes, puedeTocar, repetir,
+} from '../logica/partida'
 import { pesoEnServidor, plantillasQueCaben, TOPE_PERFIL } from '../logica/perfil'
 import { describirApunte } from '../logica/texto'
 import type { Campo, Juego, Plantilla } from '../logica/tipos'
@@ -125,6 +128,44 @@ describe('cambiarJuegos', () => {
     p.jugadores = [{ id: 'ana', indice: 20, barra: null, hcp: 17 }]
     const juegos: Juego[] = [{ id: 'j1', formato: 'stableford', pct: 100 }, { id: 'j2', formato: 'skins' }]
     expect(cambiarJuegos(p, juegos)).toEqual({ juegos })
+  })
+})
+
+describe('como va una partida abierta', () => {
+  const p = () => partidaDe({ jugadores: { ana: 10, luis: 20 }, tarjetas: { ana: [4, 5, 'raya'], luis: [4] } })
+
+  it('en pausa o a distancia sigue abierta, pero no se esta jugando ahora', () => {
+    const normal = p()
+    expect([enMarcha(normal), enPausa(normal), esADistancia(normal)]).toEqual([true, false, false])
+    const pausada = { ...p(), ajustes: { pausa: '2026-12-26T10:00:00Z' } }
+    expect([enMarcha(pausada), enPausa(pausada)]).toEqual([false, true])
+    const lejos = { ...p(), ajustes: { aDistancia: true } }
+    expect([enMarcha(lejos), enPausa(lejos), esADistancia(lejos)]).toEqual([false, false, true])
+    // Cerrada ya no esta en pausa, diga lo que diga un ajuste que se quedo atras
+    expect(enPausa({ ...pausada, estado: 'cerrada' })).toBe(false)
+  })
+
+  it('cuenta lo que lleva cada uno, los hoyos que tienen todos y lo que falta', () => {
+    const partida = p()
+    expect(avanceDe(partida).map(f => [f.id, f.hechos])).toEqual([['ana', 3], ['luis', 1]])
+    expect(hoyosCompletos(partida)).toBe(1)
+    expect(casillasQueFaltan(partida)).toBe(2 * partida.hoyos.length - 4)
+  })
+
+  it('la tocan el admin, quien la creo y quien juega; nadie mas', () => {
+    const partida = { ...p(), creadaPor: 'eva' }
+    expect(['ana', 'eva', 'otro', undefined].map(yo => puedeTocar(partida, yo, false))).toEqual([true, true, false, false])
+    expect(puedeTocar(partida, 'otro', true)).toBe(true)
+  })
+
+  it('una partida nueva no hereda la pausa ni el plazo de otra, pero si que es a distancia', () => {
+    expect(ajustesHeredados({ pausa: 'x', hasta: '2027-01-15', aDistancia: true, unidad: '€' })).toEqual({ aDistancia: true, unidad: '€' })
+    expect(ajustesHeredados(undefined)).toEqual({})
+    // El plazo que se pone al crearla si se guarda; una pausa no tiene sentido antes de empezar
+    expect(ajustesPara({ pausa: 'x', hasta: '2027-01-15', aDistancia: true }, campo.hoyos)).toEqual({ hasta: '2027-01-15', aDistancia: true })
+    const vieja = { ...p(), campoId: campo.id, ajustes: { pausa: 'x', hasta: '2026-01-01', aDistancia: true } }
+    const jugadores = ['ana', 'luis'].map(id => ({ id, apodo: id, activo: true, indice: 10 }))
+    expect(repetir(vieja, campo, jugadores, '2026-12-27')?.ajustes).toEqual({ aDistancia: true })
   })
 })
 

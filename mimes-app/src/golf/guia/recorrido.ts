@@ -78,6 +78,13 @@ export const PASOS: PasoGuia[] = [
     foco: pestana('resultado'),
   },
   {
+    titulo: 'Terminar o dejarla para luego',
+    texto: '«Terminar» está siempre arriba: cierra la partida con lo jugado o la deja en pausa para seguir otro día. Y al crearla puedes elegir «A distancia»: cada uno juega sus hoyos cuando puede y apunta solo lo suyo.',
+    ruta: partida,
+    foco: '[data-guia="terminar"]',
+    prueba: 'toca «Terminar» y mira las opciones. Con «Seguir jugando» no cambia nada.',
+  },
+  {
     titulo: 'La tarjeta',
     texto: 'La de siempre: hoyo a hoyo y jugador a jugador, con sus totales.',
     ruta: partida,

@@ -10,6 +10,7 @@ import { handicapDeCampo } from '../logica/puntuacion'
 import { decimal, leerNumero } from '../logica/texto'
 import type { Ajustes, Juego, Partida } from '../logica/tipos'
 import EditorAjustes from './EditorAjustes.vue'
+import ElegirRitmo from './ElegirRitmo.vue'
 import EditorJuegos from './EditorJuegos.vue'
 import FichaJugador from './FichaJugador.vue'
 import IconoLinea from './IconoLinea.vue'
@@ -127,7 +128,7 @@ function borrar() {
           <button type="button" class="g-boton claro bajo" @click="anadirInvitado">Añadir</button>
         </div>
         <p v-if="errorInvitado" class="g-error" role="alert">Ya hay un jugador con ese nombre. Elígelo de la lista o añade una inicial.</p>
-        <p class="g-ayuda">Entra en el hoyo por el que vais. Los anteriores le quedan sin jugar.</p>
+        <p class="g-ayuda">{{ partida.ajustes?.aDistancia ? 'Entra y juega sus hoyos cuando pueda, como los demás.' : 'Entra en el hoyo por el que vais. Los anteriores le quedan sin jugar.' }}</p>
       </div>
     </template>
 
@@ -143,6 +144,7 @@ function borrar() {
           <option v-for="l in store.datos.ligas.filter(l => l.activa || l.id === partida.ligaId)" :key="l.id" :value="l.id">{{ l.nombre }}</option>
         </select>
       </label>
+      <ElegirRitmo v-model="ajustes" />
       <EditorAjustes v-model="ajustes" :hoyos="partida.hoyos" />
     </div>
   </template>

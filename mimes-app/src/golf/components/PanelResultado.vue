@@ -1,13 +1,14 @@
 <script setup lang="ts">
-/** PanelResultado.vue — El marcador: un panel por juego, las cuentas y cerrar la partida. */
+/** PanelResultado.vue — El marcador: un panel por juego, las cuentas y terminar la partida. */
 import { computed, ref } from 'vue'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
-import { filasDe, hoyosVisibles, juegosDe } from '../logica/motor/catalogo'
+import { hoyosVisibles, juegosDe } from '../logica/motor/catalogo'
+import { casillasQueFaltan, puedeTocar } from '../logica/partida'
 import type { ResultadoJuego } from '../logica/motor/nucleo'
 import { concursosDe, type Cuentas } from '../logica/motor/reparto'
 import { conUnidad, resumenParaCompartir } from '../logica/texto'
-import { claveGolpe, type Partida } from '../logica/tipos'
+import type { Partida } from '../logica/tipos'
 import EnlaceDirecto from './EnlaceDirecto.vue'
 import FichaJugador from './FichaJugador.vue'
 import IconoLinea from './IconoLinea.vue'
@@ -34,22 +35,16 @@ const balance = computed(() => [...props.cuentas.saldos].filter(([, s]) => s).so
 
 // ---------- Cerrar ----------
 
-const faltan = computed(() => {
-  const filas = filasDe(props.partida)
-  return props.partida.hoyos.reduce((n, h) => n + filas.filter((f) => {
-    const g = props.partida.golpes[claveGolpe(f.id, h.n)]
-    return !g?.raya && (g?.golpes ?? null) === null
-  }).length, 0)
-})
+const faltan = computed(() => casillasQueFaltan(props.partida))
 const dudas = computed(() => store.dudasDe(props.partida))
 const avisos = computed(() => paneles.value.flatMap(p => (p.resultado.pendiente ? [p.resultado.pendiente] : [])))
 const miId = computed(() => golf.identidad?.id)
-const puedeCambiar = computed(() => golf.esAdmin || props.partida.creadaPor === miId.value || props.partida.jugadores.some(j => j.id === miId.value))
+const puedeCambiar = computed(() => puedeTocar(props.partida, miId.value, golf.esAdmin))
 
 function cerrar() {
   const aviso = faltan.value === 1 ? 'Falta 1 hoyo por apuntar.' : `Faltan ${faltan.value} hoyos por apuntar.`
-  if (faltan.value && !confirm(`${aviso} Cada juego se cierra con lo jugado. ¿Cerrar igualmente?`)) return
-  store.editarPartida(props.partida.id, { estado: 'cerrada' })
+  if (faltan.value && !confirm(`${aviso} Cada juego se cierra con lo jugado. ¿Terminar igualmente?`)) return
+  store.terminar(props.partida.id)
 }
 
 const copiado = ref(false)
@@ -113,8 +108,8 @@ async function compartir() {
 
   <div class="acciones">
     <template v-if="puedeCambiar">
-      <button v-if="partida.estado === 'en_juego'" class="g-boton ancho" :disabled="dudas > 0" @click="cerrar"><IconoLinea nombre="hecho" /> Cerrar partida</button>
-      <button v-else class="g-boton claro ancho" @click="store.editarPartida(partida.id, { estado: 'en_juego' })"><IconoLinea nombre="lapiz" /> Reabrir para corregir</button>
+      <button v-if="partida.estado === 'en_juego'" class="g-boton ancho" :disabled="dudas > 0" @click="cerrar"><IconoLinea nombre="hecho" /> Terminar partida</button>
+      <button v-else class="g-boton claro ancho" @click="store.reabrir(partida.id)"><IconoLinea nombre="lapiz" /> Reabrir para corregir</button>
     </template>
     <button class="g-boton claro ancho" @click="compartir"><IconoLinea nombre="compartir" /> {{ copiado ? 'Resultado copiado' : 'Compartir resultado' }}</button>
     <EnlaceDirecto v-if="puedeCambiar" :partida="partida" />

@@ -11,12 +11,13 @@ import { cargarCatalogo } from '../services/catalogoCampos'
 import { pedirUbicacion, ubicacionPermitida } from '../services/ubicacion'
 import { escribirDistancia, masCercanos, sinAcentos, type CampoCatalogo } from '../logica/cercania'
 import { juegosDe } from '../logica/motor/catalogo'
-import { ajustarJuegos, ajustesPara, borradorDe, comprobarJuegos, montarPartida, type Alta } from '../logica/partida'
+import { ajustarJuegos, ajustesHeredados, ajustesPara, borradorDe, comprobarJuegos, montarPartida, type Alta } from '../logica/partida'
 import { plantillasQueCaben } from '../logica/perfil'
 import { handicapDeCampo, recorridoDe } from '../logica/puntuacion'
 import { decimal, escribirIndice, hoy, leerIndice, leerNumero } from '../logica/texto'
 import type { Ajustes, Campo, Juego, Plantilla, Punto } from '../logica/tipos'
 import EditorAjustes from '../components/EditorAjustes.vue'
+import ElegirRitmo from '../components/ElegirRitmo.vue'
 import EditorJuegos from '../components/EditorJuegos.vue'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
@@ -196,7 +197,8 @@ function anadirInvitado() {
 
 const POR_DEFECTO: Juego[] = [{ id: 'j1', formato: 'stableford' }]
 const juegos = ref<Juego[]>(JSON.parse(JSON.stringify(plantilla?.juegos ?? (anterior ? juegosDe(anterior) : POR_DEFECTO))))
-const ajustes = ref<Ajustes>(JSON.parse(JSON.stringify(plantilla?.ajustes ?? anterior?.ajustes ?? {})))
+// De la anterior se hereda como era, no si estaba en pausa ni su plazo
+const ajustes = ref<Ajustes>(JSON.parse(JSON.stringify(ajustesHeredados(plantilla?.ajustes ?? anterior?.ajustes))))
 const conHcp = () => altas.value.map(a => ({ id: a.id, hcp: a.hcpCampo }))
 // Cambia quien juega: los juegos se adaptan (y los equipos se rehacen si hace falta)
 watch(elegidos, (_ahora, antes) => { juegos.value = ajustarJuegos(juegos.value, antes ?? [], conHcp()) }, { immediate: true })
@@ -222,7 +224,7 @@ function guardarPlantilla() {
   if (!nombre) return
   const suya: Plantilla = {
     id: crypto.randomUUID(), nombre, campoId: campoId.value || null, recorrido: `${desde.value}:${cuantos.value}`,
-    jugadores: elegidos.value, juegos: juegos.value, ajustes: ajustesPara(ajustes.value, hoyos.value),
+    jugadores: elegidos.value, juegos: juegos.value, ajustes: ajustesHeredados(ajustesPara(ajustes.value, hoyos.value)),
   }
   const resto = plantillas.value.filter(p => p.nombre.toLowerCase() !== nombre.toLowerCase())
   const perfil = golf.identidad?.perfil
@@ -348,6 +350,9 @@ function empezar() {
     </ol>
 
     <template v-if="borrador">
+      <h2 class="g-rotulo">Cómo se juega</h2>
+      <div class="g-tarjeta"><ElegirRitmo v-model="ajustes" /></div>
+
       <h2 class="g-rotulo" data-guia="juegos">A qué jugamos</h2>
       <EditorJuegos v-model="juegos" :partida="borrador" />
 

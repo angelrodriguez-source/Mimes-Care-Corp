@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** PortadaView.vue — Landing del sitio: MimesGolf, y abajo el acceso a Mimes. */
+/** PortadaView.vue — Landing del sitio: MimesGolf. El acceso a Mimes esta, pero de momento no se enseña. */
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
@@ -11,6 +11,9 @@ import '../golf.css'
 const router = useRouter()
 const userStore = useUserStore()
 const golf = useGolfStore()
+
+// Mimes Care Corp sigue en su direccion de siempre; aqui no se anuncia hasta nuevo aviso
+const ENSENAR_MIMES = false
 
 const ocupado = ref(false)
 const fallo = ref('')
@@ -59,6 +62,7 @@ async function entrar() {
     </section>
 
     <section class="acceso">
+      <img class="logo" src="/icon.svg" alt="" width="92" height="92" />
       <p class="lema">La libreta del grupo: partidas, ligas y piques.</p>
       <p v-if="aviso" class="aviso" role="alert">{{ aviso }}</p>
       <button v-if="golf.estado === 'no_invitado'" class="g-boton" :disabled="ocupado" @click="irAGoogle">
@@ -71,7 +75,7 @@ async function entrar() {
       <RouterLink :to="{ name: 'golf-guia' }" class="g-enlace guia">Cómo se usa</RouterLink>
     </section>
 
-    <RouterLink :to="{ name: 'login' }" class="mimes">
+    <RouterLink v-if="ENSENAR_MIMES" :to="{ name: 'login' }" class="mimes">
       <img src="/icon-mimes.svg" alt="" width="48" height="48" />
       <span><strong>Mimes Care Corp</strong>El juego de cuidar Mimes está aquí</span>
       <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true">
@@ -104,7 +108,9 @@ async function entrar() {
   letter-spacing: -0.01em;
 }
 
-.acceso { padding: 22px 20px 20px; }
+.acceso { position: relative; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); }
+/* El logo, a caballo entre el dibujo y el acceso */
+.logo { position: absolute; top: -62px; right: 20px; border: 4px solid var(--g-papel); border-radius: 24px; box-shadow: var(--g-sombra); }
 .acceso .g-boton { width: 100%; margin-top: 16px; }
 .lema { font-size: 20px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .nota { margin-top: 10px; color: var(--g-tinta-suave); font-size: 15px; text-align: center; }
@@ -137,6 +143,7 @@ async function entrar() {
   .portada { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; }
   .hoyo { grid-row: 1 / -1; }
   .acceso { align-self: center; max-width: 440px; padding: 40px; }
+  .logo { position: static; display: block; margin-bottom: 22px; }
   .nombre { top: 40px; left: 40px; font-size: 128px; }
 }
 </style>

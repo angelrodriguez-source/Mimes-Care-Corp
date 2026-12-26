@@ -429,6 +429,49 @@ describe('ajustes sueltos', () => {
     expect(store.pendientes).toBe(0)
   })
 
+  it('a distancia, quien llega tarde no recibe rayas: cada uno juega a su ritmo', () => {
+    const { store, id } = conPartida()
+    store.editarPartida(id, { ajustes: { aDistancia: true } })
+    store.apuntar(id, 'j1', 1, { golpes: 4 })
+    store.editarPartida(id, { anadir: [{ id: 'j2', indice: null, barra: null, hcp: 0 }] })
+    expect(store.datos.partidas[id]!.golpes['j2:1']).toBeUndefined()
+  })
+
+  it('pausar y reanudar no tocan lo demas, y terminar una partida en pausa le quita la pausa', async () => {
+    const { store, id } = conPartida()
+    store.editarPartida(id, { ajustes: { unidad: '€' } })
+
+    store.pausar(id, true)
+    store.pausar(id, true) // dos toques no son dos cambios
+    expect(store.datos.partidas[id]!.ajustes).toEqual({ unidad: '€', pausa: expect.any(String) })
+    expect(store.enJuego).toHaveLength(1)
+    expect(store.enMarcha).toHaveLength(0)
+
+    store.pausar(id, false)
+    expect(store.datos.partidas[id]!.ajustes).toEqual({ unidad: '€' })
+    expect(store.enMarcha).toHaveLength(1)
+
+    store.pausar(id, true)
+    store.terminar(id)
+    expect(store.datos.partidas[id]).toMatchObject({ estado: 'cerrada', ajustes: { unidad: '€' } })
+    // Cerrada no se pausa
+    store.pausar(id, true)
+    expect(store.datos.partidas[id]!.ajustes).toEqual({ unidad: '€' })
+    // Si otro movil dejo la marca de pausa en una cerrada, reabrirla la quita: vuelve en juego de verdad
+    store.datos.partidas[id]!.ajustes = { unidad: '€', pausa: 'x' }
+    store.reabrir(id)
+    expect(store.datos.partidas[id]).toMatchObject({ estado: 'en_juego', ajustes: { unidad: '€' } })
+    expect(store.enMarcha).toHaveLength(1)
+    store.terminar(id)
+    await store.sincronizar()
+    expect(s.subirCambios.mock.calls.map(c => c[1])).toEqual([
+      { ajustes: { unidad: '€' } }, { ajustes: { unidad: '€', pausa: expect.any(String) } }, { ajustes: { unidad: '€' } },
+      { ajustes: { unidad: '€', pausa: expect.any(String) } }, { estado: 'cerrada', ajustes: { unidad: '€' } },
+      { estado: 'en_juego', ajustes: { unidad: '€' } }, { estado: 'cerrada' },
+    ])
+
+  })
+
   it('en una sola bola, el equipo que se forma tarde tambien recibe raya en lo ya jugado', () => {
     const store = abrir()
     const scramble = (bandos: string[][]) => [{ id: 'g1', formato: 'scramble', bandos }]

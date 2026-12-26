@@ -5,11 +5,11 @@ import type { Cuentas } from './motor/reparto'
 import type { Apunte, Partida } from './tipos'
 
 /** Hoy en hora local (toISOString daria el dia en UTC) */
-export function hoy(): string {
-  const d = new Date()
+export function diaDe(d: Date): string {
   const dos = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`
 }
+export const hoy = () => diaDe(new Date())
 
 export const fechaCorta = (fecha: string) =>
   new Date(`${fecha}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })

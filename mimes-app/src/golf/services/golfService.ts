@@ -19,6 +19,8 @@ export interface Jugador {
   /** Solo para el admin: ultima vez que entro; null = todavia no ha entrado */
   visto_en?: string | null
   indice?: number | null
+  /** En la lista del admin viene tambien lo que cada uno puso en su perfil */
+  perfil?: Perfil
 }
 
 export type RespuestaYo =

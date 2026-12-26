@@ -47,14 +47,22 @@ function reintentar() {
   void partidas.sincronizar().then(() => momentos.subir(true))
 }
 
-// Con una partida en marcha se mira cada poco lo que apuntan los demas
+// Con una partida en marcha se mira cada poco lo que apuntan los demas; si solo las
+// hay a distancia (o en pausa), de tarde en tarde: nadie esta esperando el hoyo
 const CADA_MS = 20000
+const VUELTAS_SIN_PRISA = 6
+let vueltas = 0
 let reloj: ReturnType<typeof setInterval>
+function mirar() {
+  vueltas++
+  const conPrisa = partidas.enMarcha.length || partidas.pendientes
+  if (conPrisa || (partidas.enJuego.length && vueltas % VUELTAS_SIN_PRISA === 0)) alVolver()
+}
 const alVolver = () => { if (!document.hidden) void partidas.sincronizar() }
 
 onMounted(() => {
   void partidas.sincronizar()
-  reloj = setInterval(() => { if (partidas.enJuego.length || partidas.pendientes) alVolver() }, CADA_MS)
+  reloj = setInterval(mirar, CADA_MS)
   window.addEventListener('online', reintentar)
   document.addEventListener('visibilitychange', alVolver)
 })
