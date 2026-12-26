@@ -95,6 +95,17 @@ describe('cambiarJuegos', () => {
     expect(juegos.map(j => j.bandos)).toEqual([[['a', 'b'], ['c', 'd']], [['a', 'b'], ['c', 'd']]])
   })
 
+  it('las rayas que se ponen solas no le quitan la tarjeta a quien tiene los golpes', () => {
+    // a y c llevaban las tarjetas; b y d solo tienen las rayas de haber pasado por un juego individual
+    const conRayas = partidaDe({
+      jugadores: { a: 10, b: 20, c: 15, d: 5 },
+      tarjetas: { a: [3, 3, 3], b: ['x', 'x', 'x'], c: [4, 4, 4], d: ['x', 'x', 'x'] },
+      juegos: [{ id: 'j1', formato: 'stableford' }],
+    })
+    const { juegos } = cambiarJuegos(conRayas, [scramble([['b', 'a'], ['d', 'c']])])
+    expect(juegos[0]!.bandos).toEqual([['a', 'b'], ['c', 'd']])
+  })
+
   it('si de verdad cambian los equipos, cada tarjeta se queda con el equipo de quien la llevaba', () => {
     const { juegos } = cambiarJuegos(empezada, [scramble([['b', 'c'], ['d', 'a']])])
     expect(juegos[0]!.bandos).toEqual([['c', 'b'], ['a', 'd']])

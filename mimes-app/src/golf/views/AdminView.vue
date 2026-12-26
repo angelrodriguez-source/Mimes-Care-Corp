@@ -105,7 +105,7 @@ async function alternarActivo(j: Jugador) {
     </label>
     <p class="g-ayuda">Déjalo vacío para un invitado al que le apuntáis vosotros: no podrá entrar.</p>
     <label class="g-dato">Apodo<input v-model="ficha.apodo" class="g-control" maxlength="30" autocomplete="off" /></label>
-    <p class="g-ayuda">Si lo dejas vacío entra como «Jugador» con un número, y cada uno pone el suyo y su índice al entrar.</p>
+    <p v-if="!ficha.id" class="g-ayuda">Si lo dejas vacío entra como «Jugador» con un número, y cada uno pone el suyo y su índice al entrar.</p>
     <p v-if="errorFicha" class="g-error" role="alert">{{ errorFicha }}</p>
     <div class="botones">
       <button class="g-boton" :disabled="guardando || (!ficha.email.trim() && !ficha.apodo.trim())">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>

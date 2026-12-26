@@ -140,12 +140,13 @@ export function ajustarJuegos(juegos: Juego[], antes: string[], ahora: { id: str
 export function cambiarJuegos(partida: Partida, juegos: Juego[]): { juegos: Juego[]; hcp?: Record<string, number> } {
   const [principal, ...resto] = juegos
   if (!principal) return { juegos }
-  const hoyosDe = (id: string) => partida.hoyos.filter((h) => {
+  // Lleva la tarjeta quien tiene golpes de verdad; las rayas (que tambien se ponen solas) solo desempatan
+  const peso = (id: string) => partida.hoyos.reduce((suma, h) => {
     const g = partida.golpes[claveGolpe(id, h.n)]
-    return g && (g.raya || g.golpes !== null)
-  }).length
+    return suma + (g?.golpes != null ? 100 : g?.raya ? 1 : 0)
+  }, 0)
   const conTarjeta = (juego: Juego): Juego => (formatoDe(juego.formato).unaBola
-    ? { ...juego, bandos: juego.bandos?.map(b => [...b].sort((x, y) => hoyosDe(y) - hoyosDe(x))) }
+    ? { ...juego, bandos: juego.bandos?.map(b => [...b].sort((x, y) => peso(y) - peso(x))) }
     : juego)
   const nuevo = conTarjeta(principal)
 

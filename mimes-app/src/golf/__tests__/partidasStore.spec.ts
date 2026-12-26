@@ -369,6 +369,19 @@ describe('deshacer', () => {
     expect(store.avisoSuelto).toBeNull()
   })
 
+  it('un paso guardado por la version anterior tampoco pisa lo que cambio otro movil', () => {
+    const { store, id } = conPartida()
+    store.apuntar(id, 'j1', 1, { golpes: 4 })
+    // Como lo guardaba la version anterior: la marca que dejo, sin el contenido
+    const paso = store.datos.pasos.at(-1)!
+    delete paso.dejado
+    paso.despues = { 'j1:1': store.datos.partidas[id]!.golpes['j1:1']!.marca! }
+    Object.assign(store.datos.partidas[id]!.golpes['j1:1']!, { golpes: 7, marca: 99 })
+    store.deshacer(id)
+    expect(store.datos.partidas[id]!.golpes['j1:1']!.golpes).toBe(7)
+    expect(store.avisoSuelto).toBe('deshacer')
+  })
+
   it('lo deshecho tambien sube', async () => {
     const { store, id } = conPartida()
     s.descargar.mockImplementation(async () => ({ datos: { ...NADA, partidas: [comoServidor(store, id)] }, fallo: null }))

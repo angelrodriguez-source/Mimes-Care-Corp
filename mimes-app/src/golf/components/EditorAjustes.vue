@@ -14,6 +14,8 @@ const TIPOS = [
 ] as const
 const UNIDADES = ['puntos', '€', 'cañas']
 const CIEGOS = computed(() => [0, 3, 6, 9].filter(n => n < props.hoyos.length))
+// Un final a ciegas que no cabe en este recorrido no se aplica: se ve como «No»
+const ciegos = computed(() => (CIEGOS.value.includes(ajustes.value.ciegos ?? 0) ? ajustes.value.ciegos ?? 0 : 0))
 
 const tipo = ref(Object.keys(CONCURSOS)[0]!)
 const hoyo = ref(0)
@@ -43,7 +45,7 @@ function anadirConcurso() {
   <div v-if="CIEGOS.length > 1" role="group" aria-label="Final a ciegas">
     <span class="titulo">Final a ciegas</span>
     <div class="g-opciones">
-      <button v-for="n in CIEGOS" :key="n" type="button" :aria-pressed="(ajustes.ciegos ?? 0) === n" @click="cambiar({ ciegos: n })">{{ n ? `Últimos ${n}` : 'No' }}</button>
+      <button v-for="n in CIEGOS" :key="n" type="button" :aria-pressed="ciegos === n" @click="cambiar({ ciegos: n })">{{ n ? `Últimos ${n}` : 'No' }}</button>
     </div>
     <p class="g-ayuda">Los resultados de los últimos hoyos no se ven hasta cerrar la partida.</p>
   </div>

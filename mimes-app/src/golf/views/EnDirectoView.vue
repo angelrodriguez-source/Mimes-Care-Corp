@@ -73,13 +73,14 @@ let reloj: ReturnType<typeof setInterval> | undefined
 function alVolver() {
   if (document.visibilityState === 'visible' && estado.value !== 'no-vale') void cargar()
 }
-onMounted(async () => {
-  await cargar()
+// Reloj y aviso se ponen antes de la primera carga: si se sale mientras llega, se quitan igual
+onMounted(() => {
   reloj = setInterval(() => {
     ahora.value = Date.now()
     if (document.visibilityState === 'visible' && (enJuego.value || estado.value === 'sin-red')) void cargar()
   }, CADA_MS)
   document.addEventListener('visibilitychange', alVolver)
+  void cargar()
 })
 onUnmounted(() => {
   clearInterval(reloj)

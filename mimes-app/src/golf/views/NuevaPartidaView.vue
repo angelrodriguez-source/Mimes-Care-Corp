@@ -181,6 +181,7 @@ function adelantar(id: string) {
 
 const invitado = ref('')
 const errorInvitado = ref(false)
+watch(invitado, () => { errorInvitado.value = false })
 function anadirInvitado() {
   if (!invitado.value.trim()) return
   // Si ya hay un invitado con ese nombre es ese: no se vuelve a crear

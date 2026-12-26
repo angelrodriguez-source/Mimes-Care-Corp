@@ -45,6 +45,12 @@ una partida esta compartida y cualquiera de ella puede anularlo, queda en el
 historial quien la compartio, no sale lo que vale el punto, y los datos torcidos
 tapan de mas antes que ensenar de mas.
 
+La tercera revision ya no encontro nada grave. Corregido: al rehacer equipos en una sola
+bola, la tarjeta la lleva quien tiene golpes de verdad (las rayas puestas solas solo
+desempatan); la pantalla publica no deja un sondeo vivo si se sale antes de cargar;
+los pasos de deshacer guardados por la version anterior tampoco pisan a otro movil; y
+cuatro frases de la guia que no eran exactas.
+
 - [ ] Volcado automatico de la base de datos en un sitio privado (ahora: copia manual desde «Yo»)
 - [ ] Quitar jugadores de una partida ya empezada (anadir ya se puede, desde «Mas»)
 - [ ] La cabecera de la partida (`juegos`, `ajustes`) no lleva version: si dos moviles la
@@ -61,6 +67,10 @@ tapan de mas antes que ensenar de mas.
 - [ ] El enlace en directo no caduca solo: vale hasta que alguien de la partida lo anula o
   se borra la partida. El handicap de campo de cada jugador viaja con el (hace falta para
   el marcador) y de el se puede deducir su indice de forma aproximada
+- [ ] En una partida de antes de los juegos, si se editan sus juegos desde «Mas» los golpes
+  de cada uno quedan como puestos a mano: cambiar despues el handicap de campo no los mueve
+- [ ] Si una casilla se junto sola con lo de otro movil, deshacer no la toca y avisa, aunque
+  no haya deshecho nada
 - [ ] Si la unica fila sin golpes de un hoyo esta en duda, «Confirmar hoyo» no hace nada y
   no dice por que (el selector «¿Cual vale?» si esta a la vista)
 - [ ] Con plantillas muy grandes (8 jugadores, varios juegos) caben menos de 6 y las mas

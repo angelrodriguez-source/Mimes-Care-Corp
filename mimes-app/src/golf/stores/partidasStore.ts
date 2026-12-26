@@ -41,6 +41,8 @@ export interface Paso {
   antes: Record<string, Apunte>
   /** Lo que dejo este paso en cada clave: si ya hay otra cosa, alguien lo ha cambiado despues */
   dejado?: Record<string, Apunte>
+  /** Pasos guardados por una version anterior: solo la marca que dejo este movil */
+  despues?: Record<string, number>
 }
 
 interface Datos {
@@ -342,8 +344,10 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     for (const [clave, antes] of Object.entries(paso!.antes)) {
       const hay = p.golpes[clave]
       const mio = paso!.dejado?.[clave]
+      const marca = paso!.despues?.[clave]
+      const cambiado = mio ? !iguales(hay ?? SIN_APUNTAR, mio) : marca !== undefined && (hay?.marca ?? 0) !== marca
       // Con una duda abierta, o con algo distinto de lo que dejo este paso, ya no es solo mio
-      if (hay?.conflicto || (mio && !iguales(hay ?? SIN_APUNTAR, mio))) ajenos++
+      if (hay?.conflicto || cambiado) ajenos++
       else escribir(p, clave.split(':')[0]!, paso!.hoyo, antes)
     }
     if (ajenos) avisoSuelto.value = AVISO_DESHACER

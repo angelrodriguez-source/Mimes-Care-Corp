@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** PanelAjustes.vue — Cambiar la partida sobre la marcha: juegos, handicaps, quien llega tarde. */
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
@@ -59,6 +59,7 @@ const disponibles = computed(() => store.datos.jugadores.filter(j => j.activo &&
 const tarde = ref('')
 const invitado = ref('')
 const errorInvitado = ref(false)
+watch(invitado, () => { errorInvitado.value = false })
 
 function anadir(id: string) {
   const jugador = store.datos.jugadores.find(j => j.id === id)
@@ -69,9 +70,12 @@ function anadir(id: string) {
   const nuevo = participante({ id, indice: jugador.indice, barra: barra?.nombre ?? null, hcpCampo }, principalParaGolpes(props.partida))
   // Un juego de numero cerrado (un Wolf de cuatro) sigue con los que estaban
   const todos = [...ids.value, id]
-  const adaptados = juegosDe(props.partida).map(j =>
+  const antes = juegosDe(props.partida)
+  const adaptados = antes.map(j =>
     (!formatoDe(j.formato).bandos && !j.quien && comprobarJuego(j, todos) ? { ...j, quien: ids.value } : j))
-  store.editarPartida(props.partida.id, { anadir: [nuevo], juegos: adaptados })
+  // Los juegos solo se guardan si alguno cambia: una partida de antes de los juegos sigue siendolo
+  const cambian = adaptados.some((j, i) => j !== antes[i])
+  store.editarPartida(props.partida.id, { anadir: [nuevo], ...(cambian ? { juegos: adaptados } : {}) })
   tarde.value = ''
 }
 function anadirInvitado() {

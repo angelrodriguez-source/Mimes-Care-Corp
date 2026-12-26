@@ -77,7 +77,7 @@ export const CAPITULOS: Capitulo[] = [
           'Repetir la última: mismo campo, misma gente y mismos juegos. Un toque y estáis en el hoyo 1.',
           'Tus plantillas: combinaciones que has guardado con nombre («Los sábados»).',
           'Últimas partidas: toca una para ver su marcador y su tarjeta.',
-          'El estado de tus datos: «Todo subido» o cuántos cambios faltan por subir.',
+          'El estado de tus datos: «Todo subido», o un aviso si hay cambios que aún no han subido.',
           'El menú: Inicio, Ligas, Números, Peña y Yo.',
         ],
       },
@@ -106,7 +106,7 @@ export const CAPITULOS: Capitulo[] = [
         marcas: [
           'El valor de campo de esas barras.',
           'El slope. Puedes añadir más barras (blancas, rojas…) con «Añadir barra».',
-          'Guardar: el campo aparece al momento en los móviles de todos.',
+          'Guardar: el campo queda para todo el grupo. A los demás les aparece al abrir la app.',
         ],
       },
       {
@@ -162,7 +162,7 @@ export const CAPITULOS: Capitulo[] = [
         titulo: 'Varios juegos a la vez',
         texto: 'Podéis jugar a varias cosas en la misma vuelta (Stableford, Skins, Wolf y Mejor bola en el ejemplo). Los golpes se apuntan una vez y valen para todos.',
         marcas: [
-          '«Hacer principal»: el juego principal manda en la tarjeta y es el que cuenta para ligas y números.',
+          '«Hacer principal»: el juego principal manda en la tarjeta y en los golpes de ventaja con los que se cuentan ligas y números.',
           'Añadir otro juego.',
           'Más opciones: liga, tipo de partida, final a ciegas, concursos y plantilla.',
         ],
@@ -269,7 +269,7 @@ export const CAPITULOS: Capitulo[] = [
           'Si chocan, la app no pisa a nadie: pregunta cuál vale.',
           'Elige una de las dos. Hasta entonces, la partida no se puede cerrar.',
         ],
-        truco: 'Arriba, junto a tu nombre, siempre ves si está «Todo subido» o cuántos cambios esperan cobertura.',
+        truco: 'En el inicio, junto a tu nombre, ves si está «Todo subido» o si hay cambios esperando cobertura.',
       },
     ],
   },
@@ -411,7 +411,7 @@ export const CAPITULOS: Capitulo[] = [
       {
         imagen: 'perfil',
         titulo: 'Tu perfil',
-        texto: 'Lo cambias tú; nadie más puede.',
+        texto: 'Tu ficha la llevas tú.',
         marcas: [
           'Tu apodo.',
           'Tu índice. Cámbialo cuando te lo cambien: las partidas ya jugadas no se tocan.',
