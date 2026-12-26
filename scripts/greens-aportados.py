@@ -14,7 +14,10 @@ saca de OpenStreetMap al generar datos/greens-v1.json:
 
 Solo pasa lo que se puede dar por bueno. Se queda fuera, para que lo ponga a
 mano quien conozca el campo:
-  - las filas «dudoso» y «deducido» (salvo en un campo confirmado);
+  - las filas «dudoso» y «deducido» (salvo en un campo confirmado), y el campo
+    entero si lo son un tercio o mas: ahi tampoco son de fiar las demas;
+  - dos hoyos con el mismo green, si no son el mismo hoyo en cada vuelta de un
+    campo de 9: uno de los dos esta mal y no se sabe cual;
   - los campos con varios recorridos, y los que salen en dos bloques: el
     catalogo guarda un solo juego de greens por campo y no se sabria cual es;
   - los campos con algun green lejos del centro o con un salto imposible entre
@@ -34,6 +37,8 @@ SALIDA = 'datos/greens-aportados.json'
 MISMO_CAMPO_M = 150   # dos bloques con el centro mas cerca que esto son el mismo campo
 LEJOS_M = 2000        # un green mas lejos que esto del centro no es de este campo
 SALTO_M = 900         # ni hay tanto de un green al del hoyo siguiente
+MISMO_GREEN_M = 10    # dos hoyos mas cerca que esto comparten green
+DUDOSAS = 3           # con una fila dudosa de cada tantas, el campo entero se queda fuera
 
 RE_CENTRO = re.compile(r'· Centro: (-?[\d.]+), (-?[\d.]+)')
 RE_CONFIRMADO = re.compile(r'numeraci[oó]n confirmada', re.I)
@@ -96,12 +101,20 @@ def greens_de(campo, repetidos):
         return 'sale en dos bloques'
     if len(campo['tablas']) != 1:
         return 'varios recorridos'
-    filas = [f for f in campo['tablas'][0] if 1 <= f['n'] <= 18 and (campo['f'] or fiable(f))]
+    tabla = [f for f in campo['tablas'][0] if 1 <= f['n'] <= 18]
+    filas = [f for f in tabla if campo['f'] or fiable(f)]
     greens = {f['n']: f['g'] for f in filas}
     if not greens:
         return 'sin filas fiables'
     if len(greens) != len(filas):
         return 'hoyos repetidos'
+    if (len(tabla) - len(filas)) * DUDOSAS >= len(tabla):
+        return 'demasiadas filas dudosas'
+    compartidos = {n for n in greens for m in greens
+                   if n != m and abs(n - m) != 9 and metros(greens[n], greens[m]) <= MISMO_GREEN_M}
+    greens = {n: g for n, g in greens.items() if n not in compartidos}
+    if not greens:
+        return 'sin filas fiables'
     if any(metros(g, campo['s']) > LEJOS_M for g in greens.values()):
         return 'greens lejos del centro'
     if any(n + 1 in greens and metros(greens[n], greens[n + 1]) > SALTO_M for n in greens):

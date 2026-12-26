@@ -187,8 +187,10 @@ GREEN_ENCIMA_M = 15
 APORTE_CERCA_M = 150
 # A mas de esto, el aporte y el mapa hablan de greens distintos...
 APORTE_DISTINTO_M = 30
-# ...y con mas hoyos asi que estos, su numeracion no es la del mapa: no entra
+# ...y con mas hoyos asi que estos, o con uno de cada tantos de los que se pueden
+# comparar, su numeracion no es la del mapa: no entra
 APORTE_CHOQUES = 2
+APORTE_CHOQUES_DE = 4
 
 
 def norm(s):
@@ -347,13 +349,24 @@ def leer_aportes(ruta):
         return []
     with open(ruta, encoding="utf-8") as f:
         lista = json.load(f)
-    punto = lambda p: (float(p[0]), float(p[1])) if len(p) == 2 else None
-    aportes = [(a["n"], punto(a["s"]), {int(n): punto(p) for n, p in a["g"].items()},
-                a.get("f") is True) for a in lista]
-    for nombre, centro, greens, _ in aportes:
-        if not centro or not all(1 <= n <= 18 and p and abs(p[0]) <= 90 and abs(p[1]) <= 180
-                                 for n, p in greens.items()):
-            raise ValueError(f"aporte de greens mal escrito: {nombre}")
+
+    def punto(p):
+        if (isinstance(p, list) and len(p) == 2
+                and all(type(v) in (int, float) and math.isfinite(v) for v in p)
+                and abs(p[0]) <= 90 and abs(p[1]) <= 180):
+            return (float(p[0]), float(p[1]))
+        raise ValueError(f"punto mal escrito: {p!r}")
+
+    if not isinstance(lista, list):
+        raise ValueError("los greens aportados no son una lista")
+    aportes = []
+    for a in lista:
+        if not isinstance(a, dict) or not isinstance(a.get("n"), str) or not isinstance(a.get("g"), dict):
+            raise ValueError(f"aporte de greens mal escrito: {a!r:.80}")
+        if not all(re.fullmatch(r"[1-9]|1[0-8]", str(n)) for n in a["g"]):
+            raise ValueError(f"aporte de greens con hoyos que no existen: {a['n']}")
+        aportes.append((a["n"], punto(a.get("s")), {int(n): punto(p) for n, p in a["g"].items()},
+                        a.get("f") is True))
     return aportes
 
 
@@ -498,6 +511,7 @@ for pais in paises:
             # Un numero que sale dos veces (dos recorridos en el mismo recinto) no
             # se sabe de cual es: se deja sin green antes que poner el de otro
             "_g": {n: v[0] for n, v in p["gr"].items() if len(v) == 1},
+            "_g_dudas": {n: [g[0] for g in v] for n, v in p["gr"].items() if len(v) > 1},
             "_g_rep": sum(1 for v in p["gr"].values() if len(v) > 1),
             # calidad para decidir que duplicado conservar
             "_q": (1 if p["an"] else 0, 1 if h else 0, len(t)),
@@ -522,6 +536,8 @@ for x in candidatos:
         gemelo["pp"] = gemelo["pp"] or x["pp"]
         for n, v in x["_g"].items():
             gemelo["_g"].setdefault(n, v)
+        for n, v in x["_g_dudas"].items():
+            gemelo["_g_dudas"].setdefault(n, v)
         continue
     por_nombre.setdefault(clave, []).append(x)
     finales.append(x)
@@ -552,28 +568,39 @@ with open(os.path.join(salida, "campos.json"), "wb") as f:
 
 # Greens aportados: rellenan los hoyos que el mapa no numera. Solo los confirmados en
 # el campo mandan sobre el mapa; el resto, si no casa con lo que el mapa si numera, o
-# si no se sabe de que campo es, se queda fuera.
+# si no se sabe de que campo es, se queda fuera. Un numero que el mapa trae dos veces
+# solo entra si el aporte señala uno de esos dos greens.
+hay_mapa = any(x["_g"] for x in finales)
+distinto = lambda p, q: dist_m(*p, *q) > APORTE_DISTINTO_M
 por_campo, sin_entrar = {}, []
 for nombre, centro, greens, confirmado in aportes:
-    d, i = min(((dist_m(*centro, x["lat"], x["lon"]), i) for i, x in enumerate(finales)))
+    d, i = min((dist_m(*centro, x["lat"], x["lon"]), i) for i, x in enumerate(finales))
     if d > APORTE_CERCA_M:
         sin_entrar.append(f"{nombre} (no esta en el catalogo)")
     else:
         por_campo.setdefault(i, []).append((nombre, greens, confirmado))
 for i, suyos in por_campo.items():
     nombre, greens, confirmado = suyos[0]
-    mapa = finales[i]["_g"]
+    mapa, dudas = finales[i]["_g"], finales[i]["_g_dudas"]
     if len(suyos) > 1:
         sin_entrar.append(f"{' / '.join(s[0] for s in suyos)} (mismo campo del catalogo)")
         continue
-    choques = sum(1 for n, p in greens.items()
-                  if n in mapa and dist_m(*p, *mapa[n][0]) > APORTE_DISTINTO_M)
-    if choques > APORTE_CHOQUES and not confirmado:
-        sin_entrar.append(f"{nombre} ({choques} hoyos no casan con el mapa)")
+    comparables = [n for n in greens if n in mapa]
+    choques = sorted(n for n in comparables if distinto(greens[n], mapa[n][0]))
+    if not confirmado and (len(choques) > APORTE_CHOQUES
+                           or len(choques) * APORTE_CHOQUES_DE > len(comparables)):
+        sin_entrar.append(f"{nombre} (no casa con el mapa en {len(choques)} hoyos de {len(comparables)})")
         continue
+    if choques and not confirmado:
+        print(f"AVISO: {nombre}: se queda el green del mapa en los hoyos "
+              f"{', '.join(map(str, choques))}, que el aporte pone en otro sitio", file=sys.stderr)
     for n, p in greens.items():
-        if confirmado or n not in mapa:
-            mapa[n] = (p, "aportado")
+        # fuera: el que el mapa ya trae y el que no es ninguno de los dos que el mapa repite
+        if not confirmado and (n in mapa or all(distinto(p, q) for q in dudas.get(n, [p]))):
+            continue
+        if dudas.pop(n, None):
+            finales[i]["_g_rep"] -= 1
+        mapa[n] = (p, "aportado")
 for aviso in sin_entrar:
     print(f"AVISO: greens aportados sin entrar: {aviso}", file=sys.stderr)
 
@@ -588,9 +615,10 @@ for x in finales:
             "s": [x["lat"], x["lon"]],
             "g": {str(n): [round(x["_g"][n][0][0], 5), round(x["_g"][n][0][1], 5)]
                   for n in sorted(x["_g"])}})
-# Solo si ha llegado la consulta G de todos los paises y trae algo: a medias, o vacio,
+# Solo si ha llegado la consulta G de todos los paises y trae algo (los aportes solos
+# no cuentan): a medias, o vacio,
 # se queda el fichero anterior antes que publicar uno peor
-con_greens = not sin_greens and bool(salida_greens)
+con_greens = not sin_greens and hay_mapa
 if con_greens:
     datos_g = json.dumps(salida_greens, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     with open(os.path.join(salida, "greens-v1.json"), "wb") as f:

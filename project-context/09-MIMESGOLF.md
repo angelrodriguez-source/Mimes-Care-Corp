@@ -131,13 +131,17 @@ Un campo se da de alta una vez y lo usa todo el grupo. Tiene su seccion en la ba
 - **Greens aportados**: lo que el mapa no numera solo se puede sumar al catalogo.
   `datos/greens-campos-espana.md` trae greens y salidas hoyo a hoyo, con la calidad de
   cada fila; `python3 scripts/greens-aportados.py` deja en `datos/greens-aportados.json`
-  solo lo que se da por bueno (filas «ok»; fuera las dudosas y deducidas, los campos con
-  varios recorridos o en dos bloques, y los que tienen greens lejos del centro o saltos
-  imposibles), y `campos-golf.sh` lo mezcla al generar `greens-v1.json`: rellena los
-  hoyos que el mapa no trae y no cambia los que si. Solo un campo con la numeracion
-  confirmada en el campo (`"f": true`) manda sobre el mapa. Un aporte que no casa con el
-  mapa en mas de dos hoyos, o que no se sabe de que campo es, no entra y sale como AVISO
-  en el registro. Cambiar el JSON en `main` regenera el catalogo. En la app no cambia
+  solo lo que se da por bueno (filas «ok»; fuera las dudosas y deducidas, el campo entero
+  si lo son un tercio de sus filas, los de varios recorridos o en dos bloques, los que
+  tienen greens lejos del centro o saltos imposibles, y dos hoyos con el mismo green), y
+  `campos-golf.sh` lo mezcla al generar `greens-v1.json`: rellena los hoyos que el mapa
+  no trae y no cambia los que si. Solo un campo con la numeracion confirmada en el campo
+  (`"f": true`) manda sobre el mapa. Un aporte que no casa con el mapa (mas de dos hoyos
+  distintos, o uno de cada cuatro de los comparables), o que no se sabe de que campo es,
+  no entra y sale como AVISO en el registro; un numero que el mapa trae dos veces solo se
+  rellena si el aporte señala uno de esos dos greens. Si el mapa llega sin greens no se
+  publica nada: los aportes solos no bastan. Cambiar el JSON en `main` regenera el
+  catalogo. En la app no cambia
   nada: los nuevos llegan como «del mapa» y, en un campo guardado, se ofrecen con el
   boton y solo rellenan los que faltan. Las salidas de amarillas aun no se usan.
 

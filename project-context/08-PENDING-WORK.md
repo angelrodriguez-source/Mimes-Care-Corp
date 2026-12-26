@@ -213,10 +213,12 @@ rechazada por falta de sitio se puede reintentar.
   centro. Un club con dos recorridos en el mismo recinto se queda sin greens del mapa
   (no se sabe de cual es cada hoyo)
 - [ ] Greens aportados que se han quedado fuera, por si alguien los confirma en el campo:
-  las filas «dudoso» y «deducido», los clubes con varios recorridos y los que salen en dos
-  bloques (`scripts/greens-aportados.py` dice cuales al pasarlo). En Sancti Petri Hills y
-  La Hacienda Links el fichero y el mapa no coinciden: se ha dejado lo que habia, sin
-  saber cual acierta
+  las filas «dudoso» y «deducido», los campos con muchas de ellas, los clubes con varios
+  recorridos y los que salen en dos bloques (`scripts/greens-aportados.py` dice cuales al
+  pasarlo). Donde el fichero y el mapa no coinciden se ha dejado lo que habia, sin saber
+  cual acierta: Sancti Petri Hills (casi todos los hoyos), La Hacienda Links, y hoyos
+  sueltos de Cerdaña (3 y 7), Bellavista (16) y «Front 9» (7); el registro del catalogo
+  los lista como AVISO en cada pasada
 - [ ] Las salidas de amarillas del fichero de greens no se usan: servirian para que el
   Caddy diga lo que mide el hoyo desde la salida o para dibujarlo
 - [ ] Un hoyo dibujado al reves en el mapa y sin el contorno de su green no se detecta:
