@@ -1,11 +1,12 @@
 <script setup lang="ts">
-/** CampoView.vue — Copiar un campo de la tarjeta: pares, handicaps y barras. */
-import { computed, onMounted, ref } from 'vue'
+/** CampoView.vue — Un campo: pares, handicaps y barras. Rellenos si se tiene su tarjeta; si no, se copian. */
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePartidasStore } from '../stores/partidasStore'
-import { cargarCatalogo } from '../services/catalogoCampos'
+import { cargarCatalogo, cargarTarjetas } from '../services/catalogoCampos'
 import { pedirUbicacion } from '../services/ubicacion'
 import { buscarCampos, escribirDistancia, type CampoCatalogo } from '../logica/cercania'
+import { barrasDe, hoyosDe, MISMO_SITIO, nombreCon, tarjetaEn, type RecorridoTarjeta, type TarjetaCampo } from '../logica/tarjetas'
 import { sumaPar } from '../logica/puntuacion'
 import { leerNumero } from '../logica/texto'
 import type { Punto } from '../logica/tipos'
@@ -20,14 +21,17 @@ const original = store.datos.campos.find(c => c.id === id)
 const texto = (n: number | null | undefined) => (n == null ? '' : String(n).replace('.', ','))
 
 const nombre = ref(original?.nombre ?? '')
-// Siempre 18 en memoria: pasar a 9 y volver no pierde lo escrito
-const hoyos = ref(Array.from({ length: 18 }, (_, i) => ({
-  n: i + 1, par: original?.hoyos[i]?.par ?? 4, hcp: texto(original?.hoyos[i]?.hcp),
-})))
+/** La tarjeta tal como se abre la pantalla: la del campo que se corrige, o en blanco */
+const deOrigen = () => ({
+  // Siempre 18 en memoria: pasar a 9 y volver no pierde lo escrito
+  hoyos: Array.from({ length: 18 }, (_, i) => ({ n: i + 1, par: original?.hoyos[i]?.par ?? 4, hcp: texto(original?.hoyos[i]?.hcp) })),
+  barras: original?.barras.map(b => ({ nombre: b.nombre, valor: texto(b.valor), slope: texto(b.slope) }))
+    ?? [{ nombre: 'Amarillas', valor: '', slope: '' }],
+})
+const hoyos = ref(deOrigen().hoyos)
 const cuantos = ref(original?.hoyos.length ?? 18)
 const visibles = computed(() => hoyos.value.slice(0, cuantos.value))
-const barras = ref(original?.barras.map(b => ({ nombre: b.nombre, valor: texto(b.valor), slope: texto(b.slope) }))
-  ?? [{ nombre: 'Amarillas', valor: '', slope: '' }])
+const barras = ref(deOrigen().barras)
 
 const repetidos = computed(() => {
   const vistos = visibles.value.map(h => h.hcp.trim()).filter(Boolean)
@@ -70,7 +74,47 @@ function usarAqui() {
   aqui.value = null
 }
 
+const error = ref('')
+
+// ---------- La tarjeta, si se tiene la de ese sitio ----------
+
+const tarjetas = ref<TarjetaCampo[]>([])
+const hallada = computed(() => (sitio.value ? tarjetaEn(tarjetas.value, sitio.value) : undefined))
+const tarjeta = computed(() => hallada.value?.x)
+/** La tarjeta esta en otro punto del mapa: puede ser la del campo de al lado, y entonces solo se ofrece */
+const deAlLado = computed(() => (hallada.value && hallada.value.metros > MISMO_SITIO ? escribirDistancia(hallada.value.metros) : ''))
+/** El recorrido con el que se ha rellenado la pantalla */
+const traido = ref<RecorridoTarjeta | null>(null)
+
+/** Nadie ha tecleado nada todavia: rellenar no pisa el trabajo de nadie */
+const escrito = () => JSON.stringify([hoyos.value, barras.value])
+const alAbrir = escrito()
+const intacto = () => escrito() === alAbrir
+
+/** Rellena la pantalla con ese recorrido. No guarda: se repasa y se guarda como siempre */
+function traer(t: TarjetaCampo, r: RecorridoTarjeta) {
+  // El nombre solo se toca si esta vacio o es el que puso la propia tarjeta
+  if (!nombre.value.trim() || [t.n, ...t.r.map(x => nombreCon(t, x))].includes(nombre.value)) nombre.value = nombreCon(t, r)
+  const suyos = hoyosDe(r)
+  suyos.forEach((h, i) => { hoyos.value[i] = { n: h.n, par: h.par, hcp: texto(h.hcp) } })
+  cuantos.value = suyos.length
+  // Sin barras en este recorrido, las de otro recorrido no se quedan; las tecleadas, si
+  if (r.b.length) barras.value = barrasDe(r).map(b => ({ nombre: b.nombre, valor: texto(b.valor), slope: texto(b.slope) }))
+  else if (traido.value) barras.value = deOrigen().barras
+  traido.value = r
+  error.value = ''
+}
+
+// Un campo nuevo y sin tocar se rellena solo con su tarjeta; en los demas casos se ofrece
+watch(tarjeta, (t) => {
+  // Lo que dejo la tarjeta de otro sitio no es de este campo: se va con ella
+  if (traido.value) ({ hoyos: hoyos.value, barras: barras.value } = deOrigen())
+  traido.value = null
+  if (t && !original && !deAlLado.value && intacto()) traer(t, t.r[0]!)
+})
+
 onMounted(async () => {
+  void cargarTarjetas().then(lista => (tarjetas.value = lista))
   catalogo.value = await cargarCatalogo()
   // Desde «Nueva partida» se llega con el campo de al lado ya elegido
   const propuesto = catalogo.value.find(c => `${c.lat},${c.lon}` === route.query.sitio)
@@ -80,7 +124,6 @@ onMounted(async () => {
 // Un toque pasa al siguiente: 4, 5, 3 (y 6, que existe)
 const SIGUIENTE: Record<number, number> = { 4: 5, 5: 3, 3: 6, 6: 4 }
 
-const error = ref('')
 function guardar() {
   if (!nombre.value.trim()) return void (error.value = 'Ponle nombre al campo.')
   const h = visibles.value.map(x => ({ n: x.n, par: x.par, hcp: Number(x.hcp) }))
@@ -118,7 +161,7 @@ function guardar() {
     <h1 class="g-titulo">{{ original ? 'Corregir campo' : 'Nuevo campo' }}</h1>
   </header>
   <p class="g-ayuda">
-    {{ original ? 'Las partidas ya empezadas no cambian: guardan su propia copia.' : 'Cópialo de la tarjeta. Solo se hace una vez y lo ve todo el grupo.' }}
+    {{ original ? 'Las partidas ya empezadas no cambian: guardan su propia copia.' : 'Búscalo: de casi todos los de España sale la tarjeta rellena. Solo se hace una vez y lo ve todo el grupo.' }}
   </p>
 
   <section class="g-tarjeta sitio" aria-label="Dónde está" data-guia="buscar-campo">
@@ -128,7 +171,7 @@ function guardar() {
     </p>
     <template v-else>
       <h2><IconoLinea nombre="mapa" :lado="20" /> Búscalo en el mapa</h2>
-      <p class="g-ayuda">Trae el nombre y dónde está. Los pares y los handicaps se copian de la tarjeta.</p>
+      <p class="g-ayuda">Trae el nombre, dónde está y, si la tenemos, la tarjeta. Si no, se copia de la del campo.</p>
       <div class="buscar">
         <input v-if="catalogo.length" v-model="buscado" class="g-control" type="search" placeholder="Nombre o municipio" aria-label="Buscar campo" autocomplete="off" />
         <button type="button" class="g-boton claro bajo" :disabled="buscando" @click="ubicar">
@@ -151,6 +194,26 @@ function guardar() {
       </p>
     </template>
   </section>
+
+  <!-- Siempre en la pagina, para que el lector de pantalla diga lo que aparece dentro -->
+  <div aria-live="polite">
+    <section v-if="tarjeta" class="g-tarjeta traida" aria-label="Tarjeta del campo">
+      <h2><IconoLinea nombre="tarjeta" :lado="20" /> {{ traido ? 'Tarjeta rellenada' : `Tenemos la tarjeta de ${tarjeta.n}` }}</h2>
+      <p v-if="traido" class="g-ayuda">
+        Es la de {{ tarjeta.n }}, sacada de lo que hay publicado en internet y no de la tarjeta del campo:
+        <strong>repásala antes de guardar</strong>, sobre todo el valor y el slope.
+        <template v-if="!traido.h"> El handicap de los hoyos no venía: cópialo de la tarjeta.</template>
+      </p>
+      <p v-else class="g-ayuda">
+        <template v-if="deAlLado">Está a {{ deAlLado }} de este sitio: mira que sea el mismo campo. </template>
+        Rellena los pares, los handicaps y las barras. No se guarda nada hasta que pulses «Guardar campo».
+      </p>
+      <div v-if="tarjeta.r.length > 1" class="g-opciones envuelve recorridos" role="group" aria-label="Recorrido">
+        <button v-for="r in tarjeta.r" :key="r.n" type="button" :aria-pressed="traido === r" @click="traer(tarjeta, r)">{{ r.n }}</button>
+      </div>
+      <button v-else-if="!traido" type="button" class="g-boton claro bajo" @click="traer(tarjeta, tarjeta.r[0]!)">Rellenar con ella</button>
+    </section>
+  </div>
 
   <form @submit.prevent="guardar">
     <label class="g-dato">Nombre<input v-model="nombre" class="g-control" required maxlength="60" autocomplete="off" /></label>
@@ -217,5 +280,11 @@ function guardar() {
 .hallados small { display: block; color: var(--g-tinta-suave); font-size: 15px; }
 .hallados b { flex: none; color: var(--g-bosque); font-family: var(--g-titular); font-size: 20px; font-weight: 400; }
 .fuente { font-size: 13px; }
+
+.traida { margin-top: 12px; padding: 14px; border-left: 4px solid var(--g-bosque); }
+.traida h2 { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
+.traida svg { flex: none; }
+.traida .g-ayuda { margin-top: 4px; }
+.traida .g-boton, .recorridos { margin-top: 10px; }
 .fuente a { color: inherit; }
 </style>

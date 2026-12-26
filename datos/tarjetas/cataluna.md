@@ -1350,6 +1350,39 @@ Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/golf-de-pal
 
 Notas: Metros de AllSquare (ficha 'Golf de Pals'). GolfPass, la web del club y la ficha AllSquare 'Platja de Pals' dan amarillas 5970 m (p. ej. hoyo 14 distinto). Tablas RFEG sin etiquetar y con otros metros; no usadas. Valores de azules y rojas probablemente femeninos.
 
+#### Golf Sant Marc - Club de Golf Puigcerdà
+
+Puigcerdà · Completa · [web](https://www.golfsantmarc.com)
+
+**Principal** · par 57
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 1 | 316 | 300 |
+| 2 | 3 | 15 | 106 | 101 |
+| 3 | 3 | 17 | 100 | 95 |
+| 4 | 4 | 5 | 300 | 276 |
+| 5 | 3 | 13 | 82 | 76 |
+| 6 | 3 | 9 | 150 | 145 |
+| 7 | 3 | 7 | 157 | 151 |
+| 8 | 3 | 11 | 100 | 96 |
+| 9 | 3 | 3 | 181 | 159 |
+| 10 | 3 | 10 | 166 | 160 |
+| 11 | 3 | 6 | 115 | 109 |
+| 12 | 3 | 18 | 87 | 81 |
+| 13 | 3 | 4 | 104 | 99 |
+| 14 | 3 | 8 | 133 | 128 |
+| 15 | 3 | 14 | 93 | 88 |
+| 16 | 3 | 16 | 109 | 102 |
+| 17 | 3 | 12 | 136 | 130 |
+| 18 | 4 | 2 | 315 | 292 |
+
+Valor de campo / slope: amarillas 56.5 / 90; rojas 54.9 / 69
+
+Fuentes: [federación](https://rfeg.es/club/golf_sant_marc_club_de_golf_puigcerda?id=431), [otra web](https://www.galaxiagolf.com/camposgolf.php?Campo=CB98)
+
+Notas: Discrepancia de valoración: versión inglesa RFEG/Galaxia dan VC 57,0 con slope 76 o 95. La tabla de GolfPass suma 3008/2830, distinta de sus propios totales.
+
 #### Serres de Pals Golf & Sport Club
 
 Pals · Completa
@@ -1667,8 +1700,6 @@ Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/camiral-gol
 
 Notas: Golfify llama negras a las blancas (5863) y da azules 5080 (hoyo 8: 142). Valor/slope no obtenidos.
 
-Pendientes de buscar: Golf Sant Marc–Club de Golf Puigcerdà.
-
 ## Lleida
 
 #### bonÀrea Golf Pitch & Putt
@@ -1868,6 +1899,294 @@ Notas: Raimat es el nombre antiguo de Golf Lleida & Country Club (entrada duplic
 
 ## Tarragona
 
+#### Club de Golf Bonmont Terres Noves
+
+Mont-roig del Camp / Pratdip · Completa
+
+**Terres Noves** · par 72
+
+| Hoyo | Par | Hcp | Amarillas | Blancas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 5 | 16 | 458 | 479 |
+| 2 | 4 | 10 | 329 | 347 |
+| 3 | 4 | 4 | 367 | 398 |
+| 4 | 4 | 6 | 357 | 368 |
+| 5 | 3 | 12 | 154 | 164 |
+| 6 | 4 | 2 | 408 | 420 |
+| 7 | 5 | 18 | 495 | 501 |
+| 8 | 3 | 14 | 156 | 190 |
+| 9 | 4 | 8 | 387 | 396 |
+| 10 | 4 | 11 | 319 | 338 |
+| 11 | 4 | 7 | 368 | 376 |
+| 12 | 4 | 1 | 405 | 409 |
+| 13 | 3 | 17 | 167 | 191 |
+| 14 | 5 | 9 | 448 | 458 |
+| 15 | 4 | 13 | 281 | — |
+| 16 | 3 | 15 | 160 | — |
+| 17 | 5 | 3 | 453 | — |
+| 18 | 4 | 5 | 368 | — |
+
+Valor de campo / slope: blancas 75.0 / 144; amarillas 73.4 / 141
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/null/golf-and-country-club-de-bonmont), [otra web](https://www.golfpass.com/courses/23264-bonmont-golf-club/scorecard-and-layout), [otra web](https://www.mscorecard.com/mscorecard/showcourse.php?cid=1336291335349475)
+
+Notas: Blancas solo hoyos 1-14 (mScorecard). Guías RFEG dan amarillas 6096 m (AllSquare 6080). Valor/slope blancas varía: GolfPass 75.0/144, Golf Frontier 74.0/136.
+
+#### Pitch & Putt El Vendrell
+
+el Vendrell · Completa
+
+**Pitch & Putt** · par 54
+
+| Hoyo | Par | Hcp | P&p (medidas catalanas) |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 13 | 78 |
+| 2 | 3 | 11 | 87 |
+| 3 | 3 | 16 | 86 |
+| 4 | 3 | 10 | 84 |
+| 5 | 3 | 3 | 119 |
+| 6 | 3 | 5 | 90 |
+| 7 | 3 | 2 | 115 |
+| 8 | 3 | 8 | 87 |
+| 9 | 3 | 6 | 98 |
+| 10 | 3 | 9 | 100 |
+| 11 | 3 | 18 | 62 |
+| 12 | 3 | 12 | 70 |
+| 13 | 3 | 1 | 117 |
+| 14 | 3 | 14 | 62 |
+| 15 | 3 | 17 | 75 |
+| 16 | 3 | 15 | 74 |
+| 17 | 3 | 7 | 97 |
+| 18 | 3 | 4 | 99 |
+
+Fuentes: [otra web](https://www.pitchputt.es/club/el-vendrell), [otra web](https://www.mypitchandputt.com/en/courses/pitch-putt-el-vendrell)
+
+Notas: AllSquare da amarillas con total 1687 m y otros metros. PitchPutt.es tiene además tarjetas EPPA y recorrido azul.
+
+#### Golf Costa Daurada
+
+Tarragona / el Catllar · Completa · [web](https://golfcostadaurada.com)
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Amarillas | Blancas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 5 | 2 | 490 | 508 | 459 | 439 |
+| 2 | 3 | 16 | 149 | — | — | — |
+| 3 | 5 | 14 | 415 | — | — | — |
+| 4 | 4 | 6 | 288 | — | — | — |
+| 5 | 4 | 12 | 367 | — | — | — |
+| 6 | 4 | 8 | 308 | — | — | — |
+| 7 | 4 | 4 | 317 | — | — | — |
+| 8 | 4 | 18 | 320 | — | — | — |
+| 9 | 4 | 10 | 325 | — | — | — |
+| 10 | 3 | 17 | 144 | — | — | — |
+| 11 | 5 | 9 | 448 | — | — | — |
+| 12 | 3 | 15 | 136 | — | — | — |
+| 13 | 4 | 5 | 346 | — | — | — |
+| 14 | 4 | 13 | 274 | — | — | — |
+| 15 | 5 | 7 | 466 | — | — | — |
+| 16 | 4 | 1 | 359 | — | — | — |
+| 17 | 3 | 11 | 153 | — | — | — |
+| 18 | 4 | 3 | 313 | — | — | — |
+
+Valor de campo / slope: blancas 71.3 / 135; amarillas 69.8 / 132; azules 67.6 / 123; rojas 70.6 / 124
+
+Fuentes: [federación](https://rfeg.es/club/golf_costa_daurada?id=397), [otra web](https://www.golfify.io/courses/club-de-golf-costa-dorada), [otra web](https://www.golfpass.com/courses/23276-golf-costa-daurada-tarragona-sports-center-championship-course/scorecard-and-layout)
+
+Notas: Hándicap: GolfPass/Golfify coinciden; AllSquare difiere (hoyo 1=6) y un resumen de la RFEG sugiere otra asignación (18 en hoyo 3, 1 en hoyo 18): verificar. Azules 5125 (RFEG) vs 5132 (mScorecard). Pitch&putt aparte no incluido.
+
+#### Club de Golf La Graiera
+
+Calafell · Completa · [web](http://www.graiera.es)
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 13 | 345 | — |
+| 2 | 4 | 3 | 404 | 373 |
+| 3 | 4 | 14 | 393 | — |
+| 4 | 4 | 16 | 378 | 363 |
+| 5 | 4 | 4 | 395 | — |
+| 6 | 5 | 6 | 518 | 499 |
+| 7 | 3 | 18 | 166 | — |
+| 8 | 4 | 10 | 378 | — |
+| 9 | 5 | 2 | 538 | 506 |
+| 10 | 3 | 12 | 187 | — |
+| 11 | 4 | 8 | 365 | — |
+| 12 | 5 | 11 | 503 | 493 |
+| 13 | 4 | 1 | 428 | — |
+| 14 | 3 | 17 | 148 | 139 |
+| 15 | 4 | 5 | 387 | — |
+| 16 | 3 | 15 | 188 | — |
+| 17 | 4 | 7 | 379 | — |
+| 18 | 5 | 9 | 485 | — |
+
+Valor de campo / slope: blancas 74.7 / 135; amarillas 72.6 / 135; azules 76.3 / 132; rojas 74.2 / 126
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/club-de-golf-la-graiera), [federación](https://rfegolf.es/club/club_de_golf_la_graiera?id=410)
+
+Notas: Amarillas solo en los hoyos 2, 4, 6, 9, 12 y 14. Slope amarillas: RFEG 135, AllSquare 133 (se usa RFEG). GolfPass da otro hándicap (12 8 14 16 ...); se usa el que coincide con RFEG. Valores de azules/rojas probablemente de damas. Aparte hay un pitch&putt (no incluido).
+
+#### Gaudí Reus Golf Club
+
+Reus · A medias
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Amarillas | Blancas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 5 | 354 | 360 | 310 | 296 |
+| 2 | 4 | 9 | 336 | — | — | — |
+| 3 | 5 | 11 | 444 | — | — | — |
+| 4 | 3 | 7 | 122 | — | — | — |
+| 5 | 5 | 1 | 529 | — | — | — |
+| 6 | 3 | 15 | 114 | — | — | — |
+| 7 | 4 | 3 | 390 | — | — | — |
+| 8 | 3 | 13 | 142 | — | — | — |
+| 9 | 4 | 17 | 295 | — | — | — |
+| 10 | 5 | 18 | — | — | — | — |
+| 11 | 4 | 6 | — | — | — | — |
+| 12 | 3 | 16 | — | — | — | — |
+| 13 | 4 | 12 | — | — | — | — |
+| 14 | 5 | 8 | — | — | — | — |
+| 15 | 4 | 14 | — | — | — | — |
+| 16 | 4 | 10 | — | — | — | — |
+| 17 | 3 | 4 | — | — | — | — |
+| 18 | 4 | 2 | — | — | — | — |
+
+Fuentes: [otra web](https://www.mscorecard.com/mscorecard/showcourse.php?cid=1127480940468), [federación](https://rfegolf.es/club/gaudi-golf-club), [otra web](https://18birdies.com/golf-courses/club/ca3c16b0-86ac-11e4-8c28-020000005b00/club-de-golf-reus-aiguesverds), [otra web](https://www.golfpass.com/travel-advisor/courses/23358-gaudi-reus-golf-club)
+
+Notas: Metros hoyo a hoyo solo amarillas 1-9 (hoyo 1 en las demás). RFEG da otros totales (5744 blancas, 5107 azules). Sin valor/slope asignable con seguridad por barra (se cita 70.8/129).
+
+#### INFINITUM Golf - Hills (antes Lumine)
+
+Salou · Completa
+
+**Hills** · par 72
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 4 | 17 | 367 |
+| 2 | 5 | 15 | 544 |
+| 3 | 3 | 5 | 207 |
+| 4 | 4 | 7 | 348 |
+| 5 | 4 | 9 | 354 |
+| 6 | 4 | 11 | 410 |
+| 7 | 5 | 13 | 458 |
+| 8 | 3 | 1 | 195 |
+| 9 | 4 | 3 | 409 |
+| 10 | 3 | 10 | 159 |
+| 11 | 5 | 14 | 497 |
+| 12 | 4 | 16 | 281 |
+| 13 | 4 | 8 | 403 |
+| 14 | 3 | 6 | 211 |
+| 15 | 4 | 2 | 415 |
+| 16 | 5 | 4 | 501 |
+| 17 | 4 | 18 | 313 |
+| 18 | 4 | 12 | 306 |
+
+Valor de campo / slope: blancas 73.9 / 130
+
+Fuentes: [otra web](https://www.golfify.io/courses/lumine-mediterranea-beach-club-golf-community-hills), [otra web](https://www.allsquaregolf.com/golf-courses/spain/infinitum-golf-hills)
+
+Notas: Solo blancas hoyo a hoyo. RFEG indica 6393 m (aquí 6378). Golf Frontier da 73.0/126 en blancas.
+
+#### GolfStar Cambrils (Pitch & Putt Cambrils)
+
+Cambrils · Completa
+
+**Pitch & Putt (9 hoyos)** · par 27
+
+| Hoyo | Par | Hcp | Amarillas |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 1 | 121 |
+| 2 | 3 | 13 | 60 |
+| 3 | 3 | 11 | 75 |
+| 4 | 3 | 17 | 44 |
+| 5 | 3 | 9 | 74 |
+| 6 | 3 | 5 | 61 |
+| 7 | 3 | 15 | 76 |
+| 8 | 3 | 3 | 82 |
+| 9 | 3 | 7 | 90 |
+
+Fuentes: [otra web](https://www.golfpass.com/courses/36501-golfstar-cambrils/scorecard-and-layout), [otra web](https://18birdies.com/golf-courses/club/c9ccda20-86ac-11e4-8c28-020000005b00/golf-cambrils-pitch-putt)
+
+Notas: Dudoso, verificar: GolfPass cita también 728 m (blancas) y 536 m (rojas), que no cuadran con la suma 683; PitchPutt.es/FIPPA dan hoyos de máximo 111 m (aquí hay uno de 121). Se juega a 18 con segundo tee.
+
+#### INFINITUM Golf (antes Lumine)
+
+Salou / Vila-seca · Completa
+
+**Lakes** · par 71
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 15 | 375 | 362 | 320 | 312 |
+| 2 | 5 | 7 | 508 | 474 | 436 | 407 |
+| 3 | 4 | 17 | 337 | 298 | 277 | 268 |
+| 4 | 3 | 3 | 183 | 162 | 133 | 118 |
+| 5 | 4 | 11 | 335 | 320 | 267 | 257 |
+| 6 | 4 | 13 | 363 | 352 | 312 | 293 |
+| 7 | 3 | 9 | 155 | 147 | 122 | 113 |
+| 8 | 4 | 5 | 383 | 368 | 338 | 314 |
+| 9 | 4 | 1 | 387 | 352 | 310 | 287 |
+| 10 | 4 | 18 | 349 | 330 | 302 | 295 |
+| 11 | 4 | 10 | 366 | 336 | 282 | 275 |
+| 12 | 4 | 2 | 430 | 407 | 377 | 370 |
+| 13 | 4 | 16 | 310 | 295 | 253 | 233 |
+| 14 | 3 | 8 | 188 | 169 | 151 | 142 |
+| 15 | 4 | 6 | 428 | 406 | 354 | 318 |
+| 16 | 5 | 4 | 544 | 517 | 477 | 461 |
+| 17 | 3 | 12 | 183 | 164 | 133 | 119 |
+| 18 | 5 | 14 | 493 | 475 | 449 | 406 |
+
+Valor de campo / slope: blancas 73.2 / 136; amarillas 71.2 / 131; azules 73.3 / 134; rojas 71.4 / 130
+
+**Hills** · par 72
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 4 | 17 | 367 |
+| 2 | 5 | 15 | 544 |
+| 3 | 3 | 5 | 207 |
+| 4 | 4 | 7 | 348 |
+| 5 | 4 | 9 | 354 |
+| 6 | 4 | 11 | 410 |
+| 7 | 5 | 13 | 458 |
+| 8 | 3 | 1 | 195 |
+| 9 | 4 | 3 | 409 |
+| 10 | 3 | 10 | 159 |
+| 11 | 5 | 14 | 497 |
+| 12 | 4 | 16 | 281 |
+| 13 | 4 | 8 | 403 |
+| 14 | 3 | 6 | 211 |
+| 15 | 4 | 2 | 415 |
+| 16 | 5 | 4 | 501 |
+| 17 | 4 | 18 | 313 |
+| 18 | 4 | 12 | 306 |
+
+Valor de campo / slope: blancas 73.9 / 130
+
+**Ruins (9 hoyos)** · par 34
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 4 | 2 | 365 |
+| 2 | 3 | 6 | 147 |
+| 3 | 4 | 1 | 314 |
+| 4 | 4 | 5 | 355 |
+| 5 | 4 | 4 | 295 |
+| 6 | 3 | 9 | 108 |
+| 7 | 4 | 3 | 366 |
+| 8 | 3 | 7 | 134 |
+| 9 | 5 | 8 | 525 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/infinitum-golf-lakes), [otra web](https://www.mscorecard.com/mscorecard/showcourse.php?cid=1249110054265), [otra web](https://www.golfify.io/courses/lumine-mediterranea-beach-club-golf-community-hills), [otra web](https://www.allsquaregolf.com/golf-courses/spain/infinitum-golf-hills), [otra web](https://www.allsquaregolf.com/golf-courses/spain/infinitum-golf-ruins)
+
+Notas: Ruins: RFEG indica par 35 y 2595 m; AllSquare par 34 y 2609 m (se guarda la tarjeta). Lakes azules/rojas: valores probablemente de damas (GolfPass 68.0/128 y 66.5/124 caballeros). Hills solo blancas; RFEG 6393 m. El campo Hills figura además como entrada propia.
+
 #### Pitch & Putt L'Ampolla (Teyco)
 
 l'Ampolla · A medias · [web](https://ampollapitchandputt.es/)
@@ -1899,4 +2218,6 @@ Fuentes: [otra web](https://www.golfpass.com/travel-advisor/courses/35952-lampol
 
 Notas: METODO: en esta sesion curl y WebFetch estaban bloqueados por la lista de red (ningun host permitido); todos los numeros se obtuvieron de los extractos que devuelve WebSearch sobre la pagina citada, no de una lectura directa de la pagina. 18 hoyos par 3. Metros: GolfPass (blancas y rojas con las mismas distancias); la suma 676+731=1407 coincide con los totales de Hole19. HANDICAP: GolfPass y Hole19 coinciden en 14 hoyos y discrepan en 4, que se dejan null: hoyo 2 (GolfPass 12 / Hole19 15), hoyo 5 (2 / 7), hoyo 11 (15 / 12), hoyo 15 (7 / 2). Con los de GolfPass la ida queda toda en pares y la vuelta en impares, lo que sugiere que es la tarjeta original, pero no se pudo confirmar. La web del club (ampollapitchandputt.es, citada por la federacion catalana de P&P en pitch.cat, que enlaza una 'tarjeta de joc') no devolvio contenido en el buscador y no esta verificada; una noticia antigua de pitch.cat trae otros valores, incompletos. catalunya.com dice que 7 hoyos tienen doble salida. Sin valor de campo ni slope en ninguna fuente.
 
-Pendientes de buscar: Bonmont Golf Course, Centre de Golf El Vendrell, Club de Golf Costa Dorada, Club de Golf La Graiera, Gaudí Reus Golf Club, Hills Course, Hotel Restaurant Mas Gallau Pitch & Putt, Lumine Golf Course, Pitch&Putt La Figuerola.
+#### Pitch&Putt La Figuerola
+
+Vandellòs i l'Hospitalet de l'Infant · No es un campo. Cerrado: Diari de Tarragona anunció el cierre a 31-12-2019 y GolfPass lo da como cerrado (2021). Algunos listados aún lo muestran activo.

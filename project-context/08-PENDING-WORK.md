@@ -34,6 +34,11 @@ juega sus hoyos cuando puede), licencia federativa en el perfil, logo nuevo (bol
 y jarra) y el acceso a Mimes Care Corp oculto en la portada. Detalle en
 [09-MIMESGOLF.md](09-MIMESGOLF.md).
 
+Y tambien sin tocar la base: las tarjetas de los campos de España (par, handicap, barras
+y metros por hoyo de 450 campos, en `datos/tarjetas*`) dentro de la app: «Nuevo campo»
+sale relleno al elegir el campo y el hoyo dice lo que mide. Detalle en
+[09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Tarjetas de los campos».
+
 Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
 estan corregidos, cada uno con su prueba: quien llega tarde ya no reabre los hoyos
 jugados (se le apunta raya) y sus golpes esperan a que suba su alta; deshacer no
@@ -94,6 +99,16 @@ rechazada por falta de sitio se puede reintentar.
 - [ ] Cambiar una partida empezada entre «juntos» y «a distancia» no pide confirmacion
 - [ ] La licencia federativa solo la pone cada uno en su perfil; el admin la ve pero no la edita
 - [ ] Chat de la peña y mensajes entre jugadores (apuntado en `IDEAS.md`)
+- [ ] Las tarjetas de los campos salen de resumenes de busqueda, no de la tarjeta de cada
+  campo: hay que repasarlas al guardar. Lo mas flojo es el valor de campo y el slope (y si
+  son de caballeros o de damas, que se deduce de la longitud). De los 506 del catalogo,
+  51 no tienen tarjeta util (30 sin datos, 13 que no son un campo y 8 incompletas), y
+  varios van marcados como dudosos en sus notas
+- [ ] Los metros del hoyo solo salen si el campo guardado tiene los mismos pares que la
+  tarjeta y la barra se llama igual; no se guardan con el campo ni se ven sin red
+- [ ] Los guiones que juntan los lotes de la extraccion (`generar_md.py`, `validar.py`)
+  no estan en el repo: lo que queda es su resultado, `datos/tarjetas/tarjetas.json`
+- [ ] El modelo de barra no distingue caballeros de damas: va en el nombre («Rojas (damas)»)
 - [ ] Los topes de fotos y retos se miran sin bloqueo: dos subidas a la vez pueden pasarse por una
 - [ ] No se ha podido probar contra el Supabase de verdad que acepte una foto entera
   (unos 450 KB por llamada): si falla, sale como corte de red y se reintenta cada vez mas tarde

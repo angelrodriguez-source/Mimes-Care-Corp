@@ -83,8 +83,9 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 
 ### GPS y caddie
 - ✅ Catalogo de campos con su ubicacion (OpenStreetMap, ES/PT/AD): al empezar una partida
-  propone el campo donde estais y «Nuevo campo» lo busca por nombre o cercania. Solo trae
-  nombre, sitio y numero de hoyos: pares y handicaps se siguen copiando de la tarjeta
+  propone el campo donde estais y «Nuevo campo» lo busca por nombre o cercania
+- ✅ Tarjeta de casi todos los campos de España ya rellena al elegirlo (pares, handicaps,
+  barras) y metros del hoyo desde tu barra. Sale de internet: se repasa antes de guardar
 - ✅ Distancia al centro del green: los greens los marca el grupo la primera vez que pasa
   (`DistanciaGreen.vue`) y quedan para todos. Sin mapas ni datos de pago
 - ✖ Mapas, obstaculos, caddie con desnivel y viento (necesitan datos de campos de pago)

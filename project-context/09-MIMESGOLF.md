@@ -98,6 +98,38 @@ mes y cuando cambia el guion): consulta Overpass, limpia duplicados y minigolf, 
 - Sin catalogo (aun no generado, o sin red) todo sigue funcionando: se puede guardar como
   sitio del campo el punto donde esta el movil.
 
+## Tarjetas de los campos
+
+Ademas del sitio, de casi todos los campos de España se tiene la tarjeta: par y handicap
+de cada hoyo, barras con valor y slope, y metros por hoyo.
+
+- **De donde sale**: de buscar campo a campo lo que hay publicado (federacion, web del
+  club, otras webs). Esta en `datos/tarjetas-campos-espana.md` (indice), `datos/tarjetas/`
+  (una hoja por comunidad, con fuentes y notas) y `datos/tarjetas/tarjetas.json`. **No es
+  la tarjeta del campo**: los numeros se leyeron de resumenes de busqueda y puede haber
+  errores.
+- **Como llega a la app**: `python3 scripts/tarjetas-app.py` lo convierte en
+  `mimes-app/public/datos/tarjetas-v1.json`, que se publica con la web (junto al
+  `campos.json` del catalogo, que sigue viniendo de su workflow). Solo pasan recorridos
+  de 9 o 18 hoyos con todos los pares. El handicap de los hoyos va en blanco si falta
+  alguno o hay repetidos. Casi ninguna fuente dice si un valor de campo es de caballeros
+  o de damas: se deduce de la longitud de la barra, la de damas lleva «(damas)» en el
+  nombre, y ante la duda el valor y el slope van en blanco. El nombre del archivo lleva
+  la version del formato (`-v1`): si cambia, se sube el numero.
+- **En «Nuevo campo»**: al elegir un campo del buscador, si su tarjeta esta en el mismo
+  punto del mapa y nadie ha tecleado nada, la pantalla sale rellena. Si ya hay algo
+  escrito, se corrige un campo guardado, o la tarjeta es de un punto cercano (puede ser
+  el campo de al lado), se ofrece con un boton. Con varios recorridos se elige cual.
+  Siempre con el aviso de repasarla, y **no se guarda nada hasta pulsar «Guardar campo»**:
+  los campos ya guardados no se tocan solos. Al cambiar de sitio, lo que dejo la tarjeta
+  anterior se borra.
+- **En el hoyo**: `MetrosHoyo.vue` dice lo que mide desde la barra del jugador, solo si
+  el campo guardado tiene los mismos pares que la tarjeta. No se guarda en la base.
+- La logica (casar por sitio, por pares y por barra) esta en `logica/tarjetas.ts`. Las
+  tarjetas no se copian al movil: sin red no hay, y se teclea como siempre.
+- Para rehacerlo tras corregir datos: editar `datos/tarjetas/tarjetas.json`, pasar el
+  conversor y publicar.
+
 ## Fotos, golpe a golpe y retos
 
 - **Golpe a golpe**: cada golpe con su palo y donde acabo, para cualquier jugador de la

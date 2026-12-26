@@ -590,8 +590,229 @@ Notas: La tabla RFEG no etiqueta color; los 6166 m se asignan a blancas por la G
 
 ## Ourense
 
-Pendientes de buscar: Montealegre Club de Golf, Pitch & Putt Pazo da Touza.
+#### Real Montealegre Club de Golf
+
+O Pereiro de Aguiar / Ourense · Completa · [web](https://www.realmontealegreclubdegolf.es/)
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 14 | 348 | 324 |
+| 2 | 5 | 6 | 436 | 403 |
+| 3 | 4 | 12 | 276 | 229 |
+| 4 | 4 | 8 | 306 | 278 |
+| 5 | 4 | 10 | 338 | 284 |
+| 6 | 3 | 4 | 192 | 131 |
+| 7 | 4 | 16 | 300 | 246 |
+| 8 | 3 | 18 | 145 | 109 |
+| 9 | 4 | 2 | 273 | 258 |
+| 10 | 5 | 3 | 449 | 377 |
+| 11 | 4 | 9 | 338 | 287 |
+| 12 | 4 | 15 | 314 | 249 |
+| 13 | 3 | 17 | 132 | 114 |
+| 14 | 4 | 7 | 317 | 281 |
+| 15 | 5 | 5 | 489 | 412 |
+| 16 | 4 | 13 | 289 | 248 |
+| 17 | 3 | 11 | 177 | 152 |
+| 18 | 4 | 1 | 367 | 302 |
+
+Valor de campo / slope: rojas (M) 65.6 / 118
+
+Fuentes: [federación](https://rfegolf.es/club/real_montealegre_club_de_golf?id=489), [otra web](https://www.allsquaregolf.com/golf-courses/spain/real-montealegre-club-de-golf)
+
+Notas: La RFEG publica varias tarjetas (otra de 5576 m, hoyos 4 y 9 de 337 y 332; rojas 4708). Valor/slope de amarillas contradictorios (70/135, 69.9/138, 71.2/137): se dejan vacios. El pitch & putt de 9 hoyos no se ha extraido.
+
+#### Pazo da Touza Pitch & Putt
+
+San Amaro · Completa
+
+**Pitch & Putt** · par 54
+
+| Hoyo | Par | Hcp | Sin_color |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 11 | 75 |
+| 2 | 3 | 13 | 83 |
+| 3 | 3 | 15 | 73 |
+| 4 | 3 | 1 | 75 |
+| 5 | 3 | 5 | 89 |
+| 6 | 3 | 4 | 117 |
+| 7 | 3 | 12 | 110 |
+| 8 | 3 | 10 | 108 |
+| 9 | 3 | 16 | 67 |
+| 10 | 3 | 6 | 91 |
+| 11 | 3 | 7 | 105 |
+| 12 | 3 | 17 | 56 |
+| 13 | 3 | 3 | 59 |
+| 14 | 3 | 14 | 110 |
+| 15 | 3 | 18 | 71 |
+| 16 | 3 | 2 | 120 |
+| 17 | 3 | 9 | 57 |
+| 18 | 3 | 8 | 51 |
+
+Fuentes: [otra web](https://www.pitchputt.es/club/pazo-da-touza)
+
+Notas: Fuente unica (pitchputt.es), par 3 en todos. GolfPass da 1060 m, 52.0/87 y otros handicaps.
 
 ## Pontevedra
 
-Pendientes de buscar: Balneario de Mondariz Golf Club, Campo de Golf Meis, Club de Golf Ría de Vigo, Clube de Golf A Toxa, Real Aero Club de Vigo.
+#### Campo de Golf Balneario de Mondariz
+
+Mondariz Balneario / Ponteareas · Completa · [web](https://www.balneariomondariz.es/golf/nuestro-campo)
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 4 | 13 | 267 |
+| 2 | 3 | 11 | 211 |
+| 3 | 5 | 5 | 436 |
+| 4 | 4 | 7 | 343 |
+| 5 | 4 | 17 | 310 |
+| 6 | 5 | 9 | 436 |
+| 7 | 4 | 1 | 433 |
+| 8 | 3 | 15 | 161 |
+| 9 | 4 | 3 | 417 |
+| 10 | 4 | 14 | 349 |
+| 11 | 3 | 12 | 157 |
+| 12 | 4 | 4 | 355 |
+| 13 | 3 | 16 | 148 |
+| 14 | 4 | 18 | 253 |
+| 15 | 4 | 8 | 328 |
+| 16 | 5 | 10 | 467 |
+| 17 | 3 | 6 | 170 |
+| 18 | 5 | 2 | 563 |
+
+Fuentes: [federación](https://rfegolf.es/club/campo_de_golf_balneario_de_mondariz?id=491)
+
+Notas: El color (blancas) se deduce del total: la RFEG no rotula la tabla y la web da 5790 m en blancas. RFEG asocia 77.0/131 a los 5804 (sexo desconocido, no anotado). Otros juegos: 5511, 4972 y 4737 m. La web del club difiere en algun hoyo (h4 334 m).
+
+#### Campo de Golf Meis (Club Chan do Fento)
+
+Meis / Poio · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 4 | 7 | 351 |
+| 2 | 5 | 1 | 506 |
+| 3 | 4 | 13 | 309 |
+| 4 | 4 | 5 | 428 |
+| 5 | 3 | 15 | 195 |
+| 6 | 4 | 9 | 341 |
+| 7 | 5 | 3 | 519 |
+| 8 | 4 | 11 | 368 |
+| 9 | 3 | 17 | 141 |
+| 10 | 3 | 16 | 171 |
+| 11 | 4 | 2 | 368 |
+| 12 | 5 | 14 | 475 |
+| 13 | 4 | 12 | 292 |
+| 14 | 4 | 8 | 388 |
+| 15 | 3 | 18 | 173 |
+| 16 | 4 | 6 | 388 |
+| 17 | 5 | 4 | 504 |
+| 18 | 4 | 10 | 346 |
+
+Valor de campo / slope: blancas (H) 73.4 / 132
+
+Fuentes: [federación](https://rfegolf.es/club/club_chan_do_fento_meis?id=487), [otra web](https://www.1golf.eu/en/club/campo-de-golf-de-meis/)
+
+Notas: Color blancas y 73.4/132 segun Albrecht; la RFEG da 80.3/150 para esos metros (probablemente damas). Hay otra tarjeta de 6086 m (73.1) y otra par 71 de 6124 m. Wikipedia: blancas 6203 m.
+
+#### Club de Golf Ria de Vigo
+
+Moaña · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 6 | 382 | 369 |
+| 2 | 5 | 4 | 520 | 508 |
+| 3 | 3 | 9 | 200 | 195 |
+| 4 | 4 | 2 | 339 | 332 |
+| 5 | 4 | 11 | 356 | 349 |
+| 6 | 5 | 13 | 510 | 500 |
+| 7 | 3 | 18 | 156 | 150 |
+| 8 | 4 | 15 | 310 | 302 |
+| 9 | 4 | 8 | 334 | 328 |
+| 10 | 4 | 7 | 340 | 333 |
+| 11 | 3 | 17 | 145 | 138 |
+| 12 | 4 | 1 | 320 | 314 |
+| 13 | 3 | 10 | 178 | 172 |
+| 14 | 5 | 14 | 502 | 495 |
+| 15 | 4 | 16 | 345 | 338 |
+| 16 | 5 | 5 | 456 | 451 |
+| 17 | 4 | 12 | 329 | 320 |
+| 18 | 4 | 3 | 389 | 383 |
+
+Valor de campo / slope: blancas 74.3 / 145; amarillas 72.0 / 139
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/club-de-golf-ria-de-vigo)
+
+Notas: Tarjeta de AllSquare sin segunda fuente por hoyo; handicap masculino. La RFEG tiene varias versiones (blancas 6080). Albrecht: blancas 6110, 72.3/134.
+
+#### Real Club de Golf La Toja
+
+O Grove · Completa · [web](https://www.latojagolf.com/)
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 4 | 11 | 319 |
+| 2 | 4 | 9 | 323 |
+| 3 | 5 | 3 | 495 |
+| 4 | 4 | 1 | 375 |
+| 5 | 3 | 16 | 168 |
+| 6 | 4 | 6 | 328 |
+| 7 | 5 | 7 | 456 |
+| 8 | 3 | 17 | 176 |
+| 9 | 4 | 14 | 325 |
+| 10 | 4 | 12 | 319 |
+| 11 | 4 | 10 | 322 |
+| 12 | 5 | 4 | 495 |
+| 13 | 4 | 2 | 370 |
+| 14 | 3 | 15 | 130 |
+| 15 | 4 | 5 | 344 |
+| 16 | 5 | 8 | 456 |
+| 17 | 3 | 18 | 115 |
+| 18 | 4 | 13 | 362 |
+
+Fuentes: [federación](https://rfegolf.es/club/real_club_de_golf_la_toja?id=503), [web del club](https://www.latojagolf.com/el-campo/hoyo-1/)
+
+Notas: Color blancas supuesto (barras traseras segun mscorecard). RFEG asocia 78.2/139 a esos metros, sexo no indicado, no anotado. Otros juegos: 5677 y 5141 m. La web del club da hcp 10 en h1 y 4 en h6 (RFEG 11 y 6).
+
+#### Real Aero Club de Vigo
+
+Redondela / Vigo · Completa · [web](https://racvigo.com/el-campo/)
+
+**Principal (18 salidas)** · par 70
+
+| Hoyo | Par | Hcp | Amarillas |
+|:---:|:---:|:---:|---:|
+| 1 | 5 | 14 | 426 |
+| 2 | 4 | 12 | 338 |
+| 3 | 4 | 2 | 385 |
+| 4 | 4 | 16 | 282 |
+| 5 | 3 | 10 | 192 |
+| 6 | 3 | 18 | 143 |
+| 7 | 4 | 6 | 312 |
+| 8 | 4 | 8 | 294 |
+| 9 | 4 | 4 | 348 |
+| 10 | 5 | 1 | 520 |
+| 11 | 4 | 7 | 344 |
+| 12 | 4 | 5 | 373 |
+| 13 | 4 | 15 | 282 |
+| 14 | 3 | 13 | 168 |
+| 15 | 3 | 17 | 143 |
+| 16 | 4 | 9 | 299 |
+| 17 | 4 | 11 | 279 |
+| 18 | 4 | 3 | 353 |
+
+Valor de campo / slope: amarillas (H) 69.5 / 130
+
+Fuentes: [otra web](https://www.softline.golf/campo/2050), [otra web](https://www.golfify.io/courses/real-aero-club-de-vigo)
+
+Notas: Campo de 9 hoyos a 18. Golfify da slope 123; AllSquare da amarillas 5357 m, rojas 4593 y otros handicaps; la web del club muestra otros pares en algunos hoyos. Rojas (softline) 4671 m sin detalle por hoyo.

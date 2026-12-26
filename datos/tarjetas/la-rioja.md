@@ -70,6 +70,28 @@ Fuentes: [federación](https://rfegolf.es/club/club-de-golf-el-campo-de-logrono)
 
 Notas: Colores de barra no identificados; sexo de los VC sin identificar. golflogrono.com da otros hándicaps (hoyo 1: 5; hoyo 4: 1) y una tarjeta de torneo parece usar otra numeración de hoyos.
 
+#### Campo de Golf de Logroño (La Grajera) - Pitch & Putt
+
+Logroño · Completa
+
+**Pitch & Putt** · par 27
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 11 | 82 |
+| 2 | 3 | 3 | 50 |
+| 3 | 3 | 17 | 44 |
+| 4 | 3 | 13 | 63 |
+| 5 | 3 | 1 | 83 |
+| 6 | 3 | 7 | 48 |
+| 7 | 3 | 5 | 63 |
+| 8 | 3 | 15 | 78 |
+| 9 | 3 | 9 | 53 |
+
+Fuentes: [federación](https://rfeg.es/club/club_de_golf_el_campo_de_logrono.html?id=794), [otra web](https://www.mypitchandputt.com/es/courses/campo-de-golf-logrono-pitch-putt)
+
+Notas: Identificado como el pitch & putt de La Grajera por ubicación. GolfPass da otros handicaps (2 4 9 1 3 6 7 5 8) y otras distancias (617 m); se sigue a la RFEG. Total rojas (418) sin desglose; el nombre 'blancas' es de GolfPass.
+
 #### Rioja Alta Golf Club
 
 Cirueña · Completa
@@ -102,5 +124,3 @@ Valor de campo / slope: blancas 73.8 / 132; azules 69.0 / 125; rojas 67.9 / 123
 Fuentes: [federación](https://mitarjeta.golf/campo/rioja-alta-golf-club), [federación](https://rfegolf.es/club/rioja_alta_golf_club?id=558)
 
 Notas: VC/slope asignados a cada color por metros (la página no los etiqueta). GolfPass cita además amarillas de 6064 m.
-
-Pendientes de buscar: Pitch & Putt.

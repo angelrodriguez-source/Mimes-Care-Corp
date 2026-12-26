@@ -45,6 +45,7 @@ Las rutas anteriores (`/dashboard`, `/care/:id`, `/explore`) redirigen a las nue
 
 - `logica/`: tipos, puntuacion, estadisticas y textos. Funciones puras, con tests.
 - `services/golfService.ts`: unico sitio que habla con Supabase. Distingue fallo de conexion y rechazo.
+- `services/catalogoCampos.ts`: los dos archivos publicos que se publican con la web: el catalogo de campos (`datos/campos.json`) y sus tarjetas (`datos/tarjetas-v1.json`, que casa `logica/tarjetas.ts`).
 - `stores/golfStore.ts`: quien ha entrado. `stores/partidasStore.ts`: partidas, campos, ligas y
   retos, guardados primero en el movil y subidos con una cola (ver 09-MIMESGOLF.md).
 - `stores/fotosStore.ts`: fotos de perfil del grupo (una clave de `localStorage` por cuenta).

@@ -1,8 +1,11 @@
 /**
- * catalogoCampos.ts — El catalogo publico de campos de golf: un archivo que se
- * publica junto a la web (sale de OpenStreetMap, ver scripts/campos-golf.sh).
+ * catalogoCampos.ts — Lo que se sabe de los campos sin que nadie lo teclee: dos
+ * archivos que se publican junto a la web. El catalogo (nombre y sitio, de
+ * OpenStreetMap, ver scripts/campos-golf.sh) y las tarjetas (pares, handicaps
+ * y barras, ver scripts/tarjetas-app.py).
  */
 import type { CampoCatalogo } from '../logica/cercania'
+import { esTarjeta, type TarjetaCampo } from '../logica/tarjetas'
 
 const DIRECCION = `${import.meta.env.BASE_URL}datos/campos.json`
 const CLAVE = 'mimesgolf-catalogo'
@@ -19,17 +22,23 @@ function leerGuardado(): Guardado | null {
   }
 }
 
-async function descargar(): Promise<CampoCatalogo[] | null> {
+/** Una lista publicada junto a la web; null si no se ha podido bajar */
+async function bajar<T>(direccion: string): Promise<T[] | null> {
   try {
-    const respuesta = await fetch(DIRECCION)
+    const respuesta = await fetch(direccion)
     if (!respuesta.ok) return null
-    const campos = await respuesta.json() as CampoCatalogo[]
-    if (!Array.isArray(campos)) return null
-    try { localStorage.setItem(CLAVE, JSON.stringify({ en: Date.now(), campos } satisfies Guardado)) } catch { /* sin sitio: se vuelve a bajar */ }
-    return campos
+    const lista = await respuesta.json() as T[]
+    return Array.isArray(lista) ? lista : null
   } catch {
     return null
   }
+}
+
+async function descargar(): Promise<CampoCatalogo[] | null> {
+  const campos = await bajar<CampoCatalogo>(DIRECCION)
+  if (!campos) return null
+  try { localStorage.setItem(CLAVE, JSON.stringify({ en: Date.now(), campos } satisfies Guardado)) } catch { /* sin sitio: se vuelve a bajar */ }
+  return campos
 }
 
 let pedido: Promise<CampoCatalogo[]> | null = null
@@ -44,4 +53,16 @@ export function cargarCatalogo(): Promise<CampoCatalogo[]> {
     return campos
   })()
   return pedido
+}
+
+let tarjetas: Promise<TarjetaCampo[]> | null = null
+
+/** Las tarjetas de los campos. No se guardan en el movil: sin red no hay, y se teclea como siempre */
+export function cargarTarjetas(): Promise<TarjetaCampo[]> {
+  // El numero va con el formato: si cambia, las versiones viejas de la app siguen leyendo el suyo
+  tarjetas ??= bajar<unknown>(`${import.meta.env.BASE_URL}datos/tarjetas-v1.json`).then((lista) => {
+    if (!lista) tarjetas = null // que la proxima vez lo vuelva a intentar
+    return (lista ?? []).filter(esTarjeta)
+  })
+  return tarjetas
 }

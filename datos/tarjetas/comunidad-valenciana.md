@@ -816,4 +816,274 @@ Notas: Metros de AllSquare (la web del club usa otros nombres de barras y otras 
 
 ## Valencia
 
-Pendientes de buscar: Club de Golf de Manises, Club de Golf El Bosque, Club de Golf Escorpión, Cofrentes Golf Pitch & Putt, Foressos Golf, Golf de Gandia, Golf Oliva Nova, Golf Parador de El Saler, La Galiana Campo de Golf.
+#### Real Club de Golf Manises
+
+Manises · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 9 | 355 | 351 | 298 | 294 |
+| 2 | 5 | 15 | 471 | 459 | 398 | 383 |
+| 3 | 4 | 3 | 400 | 362 | 347 | 303 |
+| 4 | 3 | 13 | 159 | 156 | 141 | 133 |
+| 5 | 5 | 5 | 489 | 463 | 446 | 440 |
+| 6 | 5 | 11 | 471 | 461 | 398 | 387 |
+| 7 | 3 | 17 | 174 | 157 | 149 | 141 |
+| 8 | 4 | 1 | 351 | 335 | 319 | 311 |
+| 9 | 3 | 7 | 175 | 166 | 150 | 131 |
+| 10 | 4 | 10 | 355 | 351 | 298 | 294 |
+| 11 | 5 | 16 | 471 | 459 | 398 | 383 |
+| 12 | 4 | 4 | 400 | 362 | 347 | 303 |
+| 13 | 3 | 14 | 159 | 156 | 141 | 133 |
+| 14 | 5 | 6 | 489 | 463 | 446 | 440 |
+| 15 | 5 | 12 | 471 | 461 | 398 | 387 |
+| 16 | 3 | 18 | 174 | 157 | 149 | 141 |
+| 17 | 4 | 2 | 351 | 335 | 319 | 311 |
+| 18 | 3 | 8 | 175 | 166 | 150 | 131 |
+
+Valor de campo / slope: amarillas 70.0 / —; rojas 73.1 / —
+
+Fuentes: [otra web](http://www.golfsencillo.com/campos/spain/valencia/golf-manises), [otra web](https://www.golfpass.com/travel-advisor/courses/23344-real-club-de-golf-manises), [federación](https://rfegolf.es/en/club/real-club-de-golf-de-manises)
+
+Notas: 9 hoyos jugados dos veces. RFEG: amarillas 5808 m (golfsencillo 5820); guía 2023 da 5551/4687. AllSquare da otros hcp. Contrastar con el club.
+
+#### Club de Golf El Bosque
+
+Chiva · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 11 | 332 | 317 |
+| 2 | 4 | 3 | 365 | 355 |
+| 3 | 5 | 15 | 485 | 467 |
+| 4 | 3 | 17 | 163 | 147 |
+| 5 | 4 | 7 | 339 | 324 |
+| 6 | 4 | 13 | 353 | 335 |
+| 7 | 5 | 5 | 481 | 462 |
+| 8 | 3 | 9 | 160 | 149 |
+| 9 | 4 | 1 | 384 | 365 |
+| 10 | 4 | 12 | 369 | 340 |
+| 11 | 5 | 10 | 444 | 432 |
+| 12 | 3 | 14 | 134 | 130 |
+| 13 | 4 | 4 | 380 | 333 |
+| 14 | 3 | 18 | 159 | 144 |
+| 15 | 5 | 8 | 463 | 452 |
+| 16 | 4 | 16 | 350 | 300 |
+| 17 | 4 | 2 | 400 | 382 |
+| 18 | 4 | 6 | 320 | 310 |
+
+Valor de campo / slope: blancas 73.3 / 143; amarillas 71.5 / 140
+
+Fuentes: [federación](https://rfegolf.es/club/club-de-golf-el-bosque), [federación](https://rfegolf.livegolfscoring.es/campo/cg-el-bosque)
+
+Notas: Otras versiones: AllSquare/mscorecard dan metros mayores (blancas 6251/6276) y otros hcp. Amarillas con valor 74.8 en otra versión RFEG. Existen barras de 6470, 5336 y 4751 m sin metros por hoyo fiables.
+
+#### Club de Golf Escorpión
+
+Bétera · A medias · [web](https://clubescorpion.com)
+
+**Lagos/Nuevos** · par 71
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 6 | 362 | 346 |
+| 2 | 4 | 10 | 317 | 284 |
+| 3 | 3 | 18 | 133 | 110 |
+| 4 | 4 | 4 | 330 | 282 |
+| 5 | 3 | 16 | 124 | 97 |
+| 6 | 5 | 14 | 473 | 418 |
+| 7 | 4 | 12 | 304 | 274 |
+| 8 | 3 | 8 | 159 | 127 |
+| 9 | 5 | 2 | 467 | 413 |
+| 10 | 4 | 15 | 437 | 386 |
+| 11 | 4 | 5 | 328 | 277 |
+| 12 | 5 | 13 | 479 | 412 |
+| 13 | 3 | 17 | 121 | 97 |
+| 14 | 5 | 9 | 509 | 427 |
+| 15 | 4 | 1 | 379 | 338 |
+| 16 | 4 | 3 | 353 | 301 |
+| 17 | 3 | 11 | 169 | 142 |
+| 18 | 4 | 7 | 349 | 305 |
+
+Valor de campo / slope: amarillas 69.2 / 126
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/escorpion-golf-club), [federación](https://rfegolf.es/en/club/club-de-golf-escorpion), [otra web](https://www.golfpass.com/travel-advisor/courses/23302-escorpion-golf-club-lagos-nuevos)
+
+Notas: 27 hoyos (Masía, Lagos, Nuevos) más pitch & putt de 9 (par 27); solo se obtuvo Lagos/Nuevos. AllSquare no rotula la combinación (se deduce por los totales 5793/5036). GolfPass da los hcp en otro orden. Contrastar con el club.
+
+#### Balneario de Cofrentes Club de Golf
+
+Cofrentes · Completa
+
+**Pitch & Putt** · par 27
+
+| Hoyo | Par | Hcp | Amarillas |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 17 | 65 |
+| 2 | 3 | 5 | 75 |
+| 3 | 3 | 7 | 48 |
+| 4 | 3 | 11 | 79 |
+| 5 | 3 | 15 | 77 |
+| 6 | 3 | 3 | 71 |
+| 7 | 3 | 13 | 81 |
+| 8 | 3 | 9 | 44 |
+| 9 | 3 | 1 | 77 |
+
+Fuentes: [federación](https://rfeg.es/club/balneario_de_cofrentes_club_de_golf?id=520), [otra web](https://www.golfpass.com/travel-advisor/courses/36008-hotel-balneario-cofrantes-pitch-putt-course)
+
+Notas: 9 hoyos; la RFEG lo lista como 18 (mismas distancias repetidas, par 54, 1234 m, valor/slope 51.2/61 y 50.1/55). Hcp de la segunda vuelta (pares) no recogidos hoyo a hoyo. Color de barra según la guía RFEG.
+
+#### Foressos Club de Golf
+
+Picassent · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 4 | 2 | 421 | 383 | 335 |
+| 2 | 4 | 4 | 378 | 364 | 336 |
+| 3 | 5 | 14 | 521 | 466 | 408 |
+| 4 | 4 | 18 | 327 | 305 | 270 |
+| 5 | 3 | 16 | 139 | 126 | 109 |
+| 6 | 5 | 10 | 518 | 502 | 439 |
+| 7 | 3 | 8 | 146 | 133 | 116 |
+| 8 | 4 | 12 | 300 | 293 | 256 |
+| 9 | 4 | 6 | 396 | 388 | 324 |
+| 10 | 4 | 11 | 336 | 330 | 293 |
+| 11 | 4 | 17 | 335 | 296 | 227 |
+| 12 | 5 | 7 | 511 | 491 | 435 |
+| 13 | 4 | 3 | 355 | 332 | 279 |
+| 14 | 3 | 15 | 151 | 147 | 104 |
+| 15 | 5 | 13 | 500 | 459 | 425 |
+| 16 | 4 | 9 | 407 | 380 | 328 |
+| 17 | 3 | 5 | 203 | 194 | 142 |
+| 18 | 4 | 1 | 420 | 380 | 337 |
+
+Valor de campo / slope: blancas (H) 74.0 / 137; amarillas (H) 71.7 / 131; rojas (M) 73.3 / 133; rojas (H) 67.9 / 121
+
+Fuentes: [federación](https://rfegolf.es/en/club/foressos-club-de-golf), [otra web](https://www.softline.golf/campo/105)
+
+Notas: Par y handicap de la ficha RFEG (la fila de handicap acompaña a la tabla de 5.163 m, rojas). VC/slope de Softline. Azules (5.536 m) sin metros por hoyo: caballeros 69,3/126, damas 75,8/138. GolfPass da totales distintos (blancas 6.958); la guia RFEG 2023 da amarillas 5.890.
+
+#### Club de Golf Gandia
+
+Gandia · A medias
+
+**Pitch & Putt** · par 18
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | — | 38 |
+| 2 | 3 | — | 41 |
+| 3 | 3 | — | 45 |
+| 4 | 3 | — | 76 |
+| 5 | 3 | — | 52 |
+| 6 | 3 | — | 39 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/club-de-golf-de-gandia), [federación](https://rfegolf.es/en/club/club-de-golf-gandia)
+
+Notas: 6 hoyos. Sin hcp publicado. GolfPass da 319 m (amarillas) y la RFEG distancias de 30 a 70 m, lo que no cuadra con el hoyo de 76 m.
+
+#### Club de Golf Oliva Nova
+
+Oliva · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 5 | 7 | 500 | 488 | 435 | 426 |
+| 2 | 4 | 13 | 350 | 340 | 300 | 284 |
+| 3 | 3 | 15 | 160 | 152 | 142 | 128 |
+| 4 | 4 | 9 | 360 | 349 | 308 | 295 |
+| 5 | 4 | 17 | 265 | 254 | 240 | 218 |
+| 6 | 3 | 3 | 190 | 170 | 155 | 145 |
+| 7 | 4 | 5 | 360 | 345 | 333 | 295 |
+| 8 | 5 | 11 | 485 | 470 | 410 | 390 |
+| 9 | 4 | 1 | 400 | 390 | 355 | 345 |
+| 10 | 4 | 4 | 404 | 393 | 347 | 341 |
+| 11 | 3 | 12 | 187 | 173 | 141 | 128 |
+| 12 | 4 | 6 | 396 | 381 | 347 | 331 |
+| 13 | 4 | 8 | 387 | 374 | 331 | 323 |
+| 14 | 5 | 16 | 499 | 444 | 410 | 395 |
+| 15 | 4 | 2 | 415 | 397 | 348 | 340 |
+| 16 | 3 | 18 | 142 | 129 | 103 | 95 |
+| 17 | 5 | 10 | 499 | 487 | 445 | 429 |
+| 18 | 4 | 14 | 311 | 301 | 261 | 249 |
+
+Valor de campo / slope: blancas 73.4 / 139; amarillas 72.2 / 137; azules 74.8 / 135; rojas 73.4 / 131
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/oliva-nova-beach-and-golf-resort), [otra web](https://www.golfify.io/courses/oliva-nova-golf-club)
+
+Notas: Blancas de Golfify (con redondeos aparentes); resto de AllSquare. Golfify da otros valor/slope (blancas 73.1/128, amarillas 71.9/126, azules 73.9/129, rojas 72.6/120). Sin ficha RFEG.
+
+#### Campo de Golf Parador de El Saler
+
+València · Completa · [web](https://paradores.es/en/campo-de-golf-de-el-saler)
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 4 | 8 | 391 | 375 | 325 |
+| 2 | 4 | 6 | 344 | 326 | 294 |
+| 3 | 5 | 4 | 486 | 470 | 470 |
+| 4 | 3 | 16 | 173 | 154 | 154 |
+| 5 | 5 | 12 | 471 | 451 | 451 |
+| 6 | 4 | 2 | 404 | 388 | 339 |
+| 7 | 4 | 14 | 327 | 313 | 313 |
+| 8 | 4 | 10 | 328 | 310 | 279 |
+| 9 | 3 | 18 | 143 | 127 | 143 |
+| 10 | 4 | 5 | 365 | 353 | 304 |
+| 11 | 5 | 3 | 519 | 503 | 429 |
+| 12 | 3 | 17 | 181 | 170 | 170 |
+| 13 | 4 | 13 | 319 | 308 | 308 |
+| 14 | 4 | 11 | 379 | 356 | 304 |
+| 15 | 5 | 9 | 516 | 505 | 414 |
+| 16 | 4 | 7 | 390 | 359 | 330 |
+| 17 | 3 | 15 | 195 | 170 | 150 |
+| 18 | 4 | 1 | 426 | 404 | 363 |
+
+Valor de campo / slope: blancas (H) 73.8 / 136; azules (M) 76.8 / 141
+
+Fuentes: [federación](https://rfegolf.es/en/club/campo-de-golf-el-saler), [otra web](https://www.allsquaregolf.com/golf-courses/spain/parador-de-el-saler)
+
+Notas: Color de las tablas de 6.357 y 6.042 m deducido por el total (guia RFEG). Azules por hoyo de AllSquare (tercero). VC/slope de blancas es de una noticia RFEG de 2013 (6.355 m). Rojas 5.178 m (74,3/138) sin metros por hoyo.
+
+#### La Galiana Golf
+
+Alzira / Carcaixent · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 13 | 325 | 320 | 284 | 272 |
+| 2 | 4 | 3 | 359 | 339 | 332 | 319 |
+| 3 | 3 | 17 | 217 | 139 | 139 | 108 |
+| 4 | 5 | 1 | 513 | 491 | 477 | 461 |
+| 5 | 3 | 15 | 186 | 166 | 145 | 126 |
+| 6 | 5 | 5 | 424 | 414 | 380 | 349 |
+| 7 | 4 | 11 | 358 | 326 | 296 | 277 |
+| 8 | 4 | 9 | 354 | 348 | 321 | 297 |
+| 9 | 4 | 7 | 324 | 318 | 278 | 253 |
+| 10 | 5 | 4 | 522 | 520 | 465 | 445 |
+| 11 | 4 | 6 | 384 | 378 | 327 | 269 |
+| 12 | 4 | 10 | 393 | 374 | 368 | 352 |
+| 13 | 4 | 14 | 351 | 345 | 295 | 285 |
+| 14 | 3 | 18 | 176 | 139 | 135 | 107 |
+| 15 | 4 | 12 | 331 | 319 | 314 | 285 |
+| 16 | 3 | 8 | 178 | 164 | 157 | 149 |
+| 17 | 4 | 16 | 322 | 316 | 294 | 285 |
+| 18 | 5 | 2 | 484 | 474 | 440 | 407 |
+
+Valor de campo / slope: blancas (H) 74.1 / 148; amarillas (H) 72.3 / 143; azules (M) 75.5 / 139; rojas (M) 73.0 / 134
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/la-galiana-golf), [otra web](https://www.golfpass.com/travel-advisor/courses/29674-club-de-golf-la-galiana), [federación](https://rfegolf.es/en/club/campo-de-golf-la-galiana)
+
+Notas: Rojas: totales entre 4990 y 5050 m según fuente. RFEG muestra varios juegos de barras. Sexo de las barras supuesto en azules/rojas según GolfPass.

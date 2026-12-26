@@ -4,6 +4,10 @@
 
 ## Illes Balears
 
+#### arboleda
+
+Eivissa · Sin datos. Sin campo verificable en Eivissa. Solo una tarjeta 'arboleda' en golfingrecord.com cuya descripción corresponde a Meaztegi (Bizkaia); no se usa.
+
 #### Capdepera Golf
 
 Capdepera · Completa
@@ -765,5 +769,3 @@ Valor de campo / slope: blancas (H) 71.7 / 128
 Fuentes: [federación](https://rfeg.es/club/mallorca_puntiro?id=382), [otra web](https://www.golfpass.com/travel-advisor/courses/23441-t-golf-palma)
 
 Notas: Metros de RFEG; colores asignados por totales citados en otras webs (inferidos). Valor/slope dudosos: RFEG muestra 78.4/144, 75.5/137, 67.4/123 o 69.7/134, 69.1/125 sin indicar sexo; blancas tomado de GolfPass. Otras webs dan metros distintos.
-
-Pendientes de buscar: arboleda.

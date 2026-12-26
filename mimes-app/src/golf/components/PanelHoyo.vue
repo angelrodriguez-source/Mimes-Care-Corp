@@ -28,6 +28,7 @@ import FichaJugador from './FichaJugador.vue'
 import GolpeAGolpe from './GolpeAGolpe.vue'
 import HojaInferior from './HojaInferior.vue'
 import IconoLinea from './IconoLinea.vue'
+import MetrosHoyo from './MetrosHoyo.vue'
 
 const props = defineProps<{ partida: Partida; resultados: Map<string, ResultadoJuego> }>()
 const emit = defineEmits<{ terminar: [] }>()
@@ -75,6 +76,8 @@ const conConflicto = (hoyo: number) => props.partida.jugadores.some(j => golpe(j
 const primeroSinAcabar = () => props.partida.hoyos.findIndex(h => !completo(h.n))
 const indice = ref(Math.max(0, primeroSinAcabar()))
 const hoyo = computed(() => props.partida.hoyos[indice.value]!)
+/** La barra desde la que se dan los metros del hoyo: la mia, o la del primero si solo apunto */
+const miBarra = computed(() => (props.partida.jugadores.find(j => j.id === golf.identidad?.id) ?? props.partida.jugadores[0])?.barra ?? null)
 // Quien apunta «completo» tiene la salida a mano en la fila, sin abrir el detalle
 const conSalida = computed(() => golf.identidad?.perfil?.detalle === 'completo' && hoyo.value.par > 3)
 const ultimo = computed(() => indice.value === props.partida.hoyos.length - 1)
@@ -348,7 +351,7 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 
   <header class="hoyo">
     <h2>Hoyo {{ hoyo.n }}</h2>
-    <p>Par {{ hoyo.par }}<span> · Hcp {{ hoyo.hcp }}</span></p>
+    <p>Par {{ hoyo.par }}<span> · Hcp {{ hoyo.hcp }}</span><MetrosHoyo :campo-id="partida.campoId" :hoyo="hoyo.n" :barra="miBarra" /></p>
     <button v-if="hayPasos && !resumen.length" class="g-icono" aria-label="Deshacer el último cambio" @click="deshacer"><IconoLinea nombre="deshacer" /></button>
   </header>
 

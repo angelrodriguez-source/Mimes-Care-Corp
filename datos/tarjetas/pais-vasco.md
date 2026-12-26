@@ -234,6 +234,39 @@ Fuentes: [federación](https://rfegolf.es/club/goiburu_golf?id=805), [otra web](
 
 Notas: Hcp de la RFEG (15,9,13,5,1,3,11,17,7); AllSquare da 6,5,4,3,1,2,9,7,8 y GolfPass 9,5,11,3,1,13,15,7,17. Metros muy dispares: RFEG 2520 por vuelta, Softline blancas 2717, AllSquare 2781. Valoraciones de AllSquare para 9 hoyos.
 
+#### Irelore Golf Eskola
+
+Oñati · Completa · [web](http://www.ireloregolf.com)
+
+**Pitch & Putt** · par 54
+
+| Hoyo | Par | Hcp | Verdes |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 15 | 78 |
+| 2 | 3 | 9 | 66 |
+| 3 | 3 | 5 | 75 |
+| 4 | 3 | 17 | 62 |
+| 5 | 3 | 13 | 70 |
+| 6 | 3 | 3 | 72 |
+| 7 | 3 | 11 | 42 |
+| 8 | 3 | 1 | 73 |
+| 9 | 3 | 7 | 66 |
+| 10 | 3 | 2 | 109 |
+| 11 | 3 | 14 | 65 |
+| 12 | 3 | 16 | 57 |
+| 13 | 3 | 6 | 85 |
+| 14 | 3 | 12 | 106 |
+| 15 | 3 | 4 | 58 |
+| 16 | 3 | 10 | 55 |
+| 17 | 3 | 8 | 58 |
+| 18 | 3 | 18 | 52 |
+
+Valor de campo / slope: verdes 51.3 / 64; verdes 50.2 / 56
+
+Fuentes: [federación](https://rfeg.es/club/irelore_golf_eskola?id=845)
+
+Notas: Ficha RFEG con 18 hoyos par 3 (otras fuentes: 9 hoyos con doble salida). Dos valoraciones (51,3/64 y 50,2/56) sin sexo indicado; la etiqueta 'verdes' para la segunda tabla procede del resumen de búsqueda y el desglose es idéntico.
+
 #### Justiz Golf
 
 Hondarribia · Sin datos. Instalación pequeña en Hondarribia (prácticas y putting/approach según euskadi.eus); no se encontró tarjeta ni se confirma que tenga recorrido.
@@ -360,8 +393,6 @@ Urnieta · A medias
 Fuentes: [otra web](https://flyawaygolf.com/golfs/urnieta-pitch-putt)
 
 Notas: Solo FlyAway (agregador, antiguo): 18 pares 3, total 1200 m; solo se vieron los hoyos 1 y 9. Pendiente de completar en esa página. Nombre de salida no indicado.
-
-Pendientes de buscar: Irelore golf eskola.
 
 ## Álava
 

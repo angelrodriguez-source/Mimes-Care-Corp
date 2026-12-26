@@ -2038,6 +2038,103 @@ Fuentes: [otra web](https://www.golfify.io/courses/atalaya-golf-country-club-old
 
 Notas: Old: barras numeradas 64/59/54/51 (aquí blancas/amarillas/azules/rojas). Metros de amarillas por hoyo omitidos: las fuentes se contradicen (nueves cruzados, incoherentes con el par); hubo cambio de recorrido. Valor de blancas discrepa (72.4, 73.9, 74.3), se deja nulo.
 
+#### Azata Golf
+
+Estepona · Completa
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 3 | 388 | 351 | 336 | 290 |
+| 2 | 4 | 7 | 398 | 371 | 350 | 304 |
+| 3 | 4 | 5 | 372 | 333 | 303 | 286 |
+| 4 | 3 | 13 | 160 | 143 | 132 | 128 |
+| 5 | 5 | 1 | 425 | 423 | 406 | 391 |
+| 6 | 4 | 15 | 335 | 322 | 294 | 254 |
+| 7 | 4 | 11 | 336 | 307 | 276 | 241 |
+| 8 | 5 | 9 | 456 | 415 | 365 | 364 |
+| 9 | 3 | 17 | 169 | 152 | 145 | 106 |
+| 10 | 3 | 18 | 124 | 122 | 84 | 82 |
+| 11 | 4 | 10 | 256 | 252 | 226 | 223 |
+| 12 | 4 | 2 | 370 | 364 | 344 | 316 |
+| 13 | 3 | 12 | 159 | 144 | 129 | 111 |
+| 14 | 4 | 16 | 290 | 282 | 257 | 231 |
+| 15 | 3 | 14 | 119 | 117 | 109 | 94 |
+| 16 | 5 | 6 | 490 | 472 | 381 | 350 |
+| 17 | 4 | 8 | 314 | 276 | 247 | 214 |
+| 18 | 5 | 4 | 542 | 486 | 411 | 373 |
+
+Valor de campo / slope: blancas (H) 71.0 / 126; amarillas (H) 69.1 / 124; azules (H) 66.3 / 114; azules (M) 70.8 / 120; rojas (H) 64.1 / 109; rojas (M) 68.1 / 120
+
+Fuentes: [federación](https://rfegolf.es/club/azata_golf?id=1100), [otra web](https://www.golfpass.com/travel-advisor/courses/40286-azata-golf), [otra web](https://www.allsquaregolf.com/golf-courses/spain/azata-golf)
+
+Notas: Entrada duplicada en la lista (dos puntos 'Azata Golf'); mismos datos en ambas. Colores asignados por coincidencia de totales. Hoyos 1-9 de azules/rojas de AllSquare (sus handicaps difieren; se usan los de RFEG). AllSquare da blancas 5793; GolfPass tiene otro desglose de azules/rojas. RFEG muestra además VC 77,1/138 para las blancas (probablemente señoras) y una tabla corta par 54 (51,6/59), no incluida.
+
+#### Azata Golf
+
+Estepona · Completa
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 3 | 388 | 351 | 336 | 290 |
+| 2 | 4 | 7 | 398 | 371 | 350 | 304 |
+| 3 | 4 | 5 | 372 | 333 | 303 | 286 |
+| 4 | 3 | 13 | 160 | 143 | 132 | 128 |
+| 5 | 5 | 1 | 425 | 423 | 406 | 391 |
+| 6 | 4 | 15 | 335 | 322 | 294 | 254 |
+| 7 | 4 | 11 | 336 | 307 | 276 | 241 |
+| 8 | 5 | 9 | 456 | 415 | 365 | 364 |
+| 9 | 3 | 17 | 169 | 152 | 145 | 106 |
+| 10 | 3 | 18 | 124 | 122 | 84 | 82 |
+| 11 | 4 | 10 | 256 | 252 | 226 | 223 |
+| 12 | 4 | 2 | 370 | 364 | 344 | 316 |
+| 13 | 3 | 12 | 159 | 144 | 129 | 111 |
+| 14 | 4 | 16 | 290 | 282 | 257 | 231 |
+| 15 | 3 | 14 | 119 | 117 | 109 | 94 |
+| 16 | 5 | 6 | 490 | 472 | 381 | 350 |
+| 17 | 4 | 8 | 314 | 276 | 247 | 214 |
+| 18 | 5 | 4 | 542 | 486 | 411 | 373 |
+
+Valor de campo / slope: blancas (H) 71.0 / 126; amarillas (H) 69.1 / 124; azules (H) 66.3 / 114; azules (M) 70.8 / 120; rojas (H) 64.1 / 109; rojas (M) 68.1 / 120
+
+Fuentes: [federación](https://rfegolf.es/club/azata_golf?id=1100), [otra web](https://www.golfpass.com/travel-advisor/courses/40286-azata-golf), [otra web](https://www.allsquaregolf.com/golf-courses/spain/azata-golf)
+
+Notas: Entrada duplicada en la lista (dos puntos 'Azata Golf'); mismos datos en ambas. Colores asignados por coincidencia de totales. Hoyos 1-9 de azules/rojas de AllSquare (sus handicaps difieren; se usan los de RFEG). AllSquare da blancas 5793; GolfPass tiene otro desglose de azules/rojas. RFEG muestra además VC 77,1/138 para las blancas (probablemente señoras) y una tabla corta par 54 (51,6/59), no incluida.
+
+#### Añoreta Golf
+
+Rincón de la Victoria · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 16 | 290 | 272 | 249 | 232 |
+| 2 | 3 | 17 | 123 | 113 | 100 | 96 |
+| 3 | 5 | 3 | 528 | 505 | 467 | 444 |
+| 4 | 4 | 11 | 351 | 332 | 292 | 292 |
+| 5 | 3 | 15 | 148 | 146 | 115 | 103 |
+| 6 | 4 | 7 | 367 | 365 | 298 | 293 |
+| 7 | 4 | 13 | 326 | 323 | 282 | 255 |
+| 8 | 4 | 1 | 420 | 407 | 364 | 364 |
+| 9 | 3 | 9 | 192 | 178 | 146 | 128 |
+| 10 | 5 | 5 | 520 | 514 | 462 | 453 |
+| 11 | 5 | 8 | 469 | 462 | 410 | 400 |
+| 12 | 4 | 10 | 340 | 337 | 305 | 287 |
+| 13 | 4 | 4 | 388 | 378 | 340 | 314 |
+| 14 | 4 | 12 | 286 | 283 | 268 | 252 |
+| 15 | 4 | 18 | 264 | 262 | 244 | 232 |
+| 16 | 5 | 2 | 520 | 500 | 483 | 453 |
+| 17 | 3 | 6 | 194 | 168 | 146 | 136 |
+| 18 | 4 | 14 | 290 | 288 | 265 | 257 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/anoreta-golf)
+
+Notas: Hoyo 3 azules: AllSquare muestra 437 pero otras dos fuentes 467 (cuadra el total 5236). Una fuente única para el detalle; sin ficha federativa.
+
 #### Bil Bil Golf
 
 Benalmádena · Completa
@@ -2200,6 +2297,28 @@ Valor de campo / slope: blancas 72.0 / 140; amarillas 69.1 / 139; azules 71.3 / 
 Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/la-cala-resort-asia-course), [otra web](https://www.golfify.io/courses/la-cala-resort-asia), [web del club](https://www.lacala.com/golf/campo-asia/)
 
 Notas: Fuentes de terceros. Unidad de las amarillas dudosa (AllSquare las rotula metros; otra web no lo aclara); Golfify da h4=290 y total 5412. AllSquare da 37 en la vuelta (par 73), descartado. Web del club: 5925 m.
+
+#### Miguel Ángel Jiménez Golf Academy
+
+Torremolinos · Completa · [web](http://www.miguelangeljimenezgolf.es/Academia-de-Golf)
+
+**Par 3** · par 27
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 9 | 73 |
+| 2 | 3 | 8 | 73 |
+| 3 | 3 | 5 | 114 |
+| 4 | 3 | 3 | 83 |
+| 5 | 3 | 4 | 104 |
+| 6 | 3 | 7 | 54 |
+| 7 | 3 | 1 | 119 |
+| 8 | 3 | 2 | 111 |
+| 9 | 3 | 6 | 85 |
+
+Fuentes: [federación](https://rfeg.es/club/escuela_de_golf_miguel_angel_jimenez?id=949), [otra web](https://www.mscorecard.com/mscorecard/showcourse.php?cid=1497964215818684), [otra web](https://www.hole19golf.com/courses/miguel-angel-jimenez-golf-academy)
+
+Notas: 9 hoyos (RFEG lo repite a 18: par 54, 1632 m). Hcp de Hole19, coherente con los hoyos RFEG visibles (17,15,9,5,..,1). Golfify pone 1-9 correlativo y GolfPass otras distancias (890 m).
 
 #### Golf Río Real
 
@@ -2370,6 +2489,162 @@ Fuentes: [federación](https://rfegolf.es/club/aloha_golf.html?id=307), [web del
 
 Notas: Color amarillas deducido de un listado de terceros con 5919 m; la RFEG no lo indica. El VC 77.6 parece de damas, verificar. Blancas 6235-6293 m según fuente, sin tabla por hoyo. La RFEG muestra versiones con handicaps distintos. Hay además un campo par 3 de 9 hoyos, no extraído.
 
+#### Real Guadalhorce Club de Golf
+
+Málaga · Completa · [web](https://guadalhorce.com)
+
+**18 hoyos** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 4 | 14 | 328 | 320 | 261 |
+| 2 | 3 | 17 | 127 | 123 | 105 |
+| 3 | 4 | 16 | 359 | 333 | 287 |
+| 4 | 5 | 18 | 444 | 431 | 387 |
+| 5 | 3 | 15 | 146 | 143 | 122 |
+| 6 | 4 | 10 | 353 | 311 | 296 |
+| 7 | 5 | 8 | 473 | 469 | 384 |
+| 8 | 4 | 2 | 414 | 402 | 346 |
+| 9 | 4 | 4 | 369 | 342 | 297 |
+| 10 | 5 | 5 | 517 | 499 | 421 |
+| 11 | 3 | 11 | 185 | 171 | 136 |
+| 12 | 4 | 9 | 374 | 361 | 328 |
+| 13 | 4 | 7 | 384 | 355 | 313 |
+| 14 | 4 | 13 | 309 | 304 | 249 |
+| 15 | 4 | 1 | 411 | 391 | 327 |
+| 16 | 5 | 12 | 475 | 460 | 386 |
+| 17 | 3 | 6 | 177 | 158 | 131 |
+| 18 | 4 | 3 | 407 | 387 | 346 |
+
+Valor de campo / slope: blancas (H) 73.4 / 131; amarillas (H) 72.1 / 129; rojas (M) 72.6 / 126
+
+Fuentes: [otra web](https://www.golfify.io/courses/guadalhorce-club-de-golf-guadalhorce), [otra web](https://www.allsquaregolf.com/golf-courses/spain/real-club-guadalhorce-golf)
+
+Notas: Fuentes de terceros. VC/slope de Golfify; AllSquare (73,6/134, 72/135) y Golf4Holland difieren. Existe barra azul de damas (5547 m) y un recorrido par 3 de 9 hoyos sin tarjeta.
+
+#### Real Club El Candado
+
+Málaga · Completa · [web](https://www.clubelcandado.com/golf/)
+
+**Principal** · par 34
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 9 | 254 | 222 |
+| 2 | 4 | 1 | 379 | 362 |
+| 3 | 4 | 7 | 236 | 215 |
+| 4 | 5 | 5 | 436 | 367 |
+| 5 | 3 | 17 | 100 | 89 |
+| 6 | 3 | 3 | 169 | 154 |
+| 7 | 3 | 13 | 104 | 91 |
+| 8 | 4 | 11 | 275 | 248 |
+| 9 | 4 | 15 | 288 | 265 |
+
+Valor de campo / slope: amarillas (H) 64.2 / 114
+
+Fuentes: [federación](https://rfeg.es/club/real_club_el_candado?id=279), [web del club](https://www.clubelcandado.com/golf/), [otra web](https://flyawaygolf.com/es/golfs/real-club-el-candado)
+
+Notas: 9 hoyos jugados dos veces (par 68, 4482 m amarillas). Rojas de FlyAway (tercero). La RFEG muestra también VC/slope 66,2/111 sin barra clara; se pone 64,2/114 (coincide con GolfPass). GolfPass cambia hcp de hoyos 4 y 6. Webs turísticas dan par 33.
+
+#### Club de Golf El Coto
+
+Estepona · Completa
+
+**Principal** · par 27
+
+| Hoyo | Par | Hcp | Sin especificar |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 5 | 85 |
+| 2 | 3 | 17 | 65 |
+| 3 | 3 | 3 | 95 |
+| 4 | 3 | 13 | 75 |
+| 5 | 3 | 15 | 70 |
+| 6 | 3 | 1 | 90 |
+| 7 | 3 | 11 | 95 |
+| 8 | 3 | 9 | 115 |
+| 9 | 3 | 7 | 110 |
+
+Fuentes: [federación](https://www.rfeg.es/club/club_de_golf_el_coto?id=325)
+
+Notas: La fuente no nombra el color de barras. La tabla RFEG repite los 9 hoyos como 18 (par 54, 1600 m); VC/slope contradictorios entre copias (52,5/67 y 51,4/61), no incluidos. Handicaps impares.
+
+#### Parador de Málaga Golf
+
+Málaga · Completa
+
+**Principal (18 hoyos)** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Bronce |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 5 | 18 | 447 | 437 | 404 |
+| 2 | 4 | 13 | 346 | 311 | 276 |
+| 3 | 4 | 15 | 279 | 260 | 248 |
+| 4 | 4 | 2 | 406 | 385 | 336 |
+| 5 | 4 | 5 | 383 | 372 | 334 |
+| 6 | 3 | 9 | 169 | 149 | 133 |
+| 7 | 4 | 1 | 374 | 364 | 333 |
+| 8 | 4 | 14 | 360 | 334 | 298 |
+| 9 | 3 | 8 | 200 | 184 | 155 |
+| 10 | 4 | 11 | 364 | 352 | 328 |
+| 11 | 3 | 6 | 205 | 194 | 164 |
+| 12 | 5 | 7 | 497 | 482 | 420 |
+| 13 | 3 | 12 | 172 | 144 | 129 |
+| 14 | 5 | 10 | 476 | 454 | 401 |
+| 15 | 4 | 4 | 390 | 371 | 332 |
+| 16 | 5 | 17 | 449 | 438 | 397 |
+| 17 | 4 | 16 | 331 | 311 | 277 |
+| 18 | 4 | 3 | 411 | 393 | 343 |
+
+Valor de campo / slope: amarillas (H) 71.5 / 131
+
+Fuentes: [otra web](https://www.golfify.io/courses/parador-de-malaga-golf-parador-de-malaga), [otra web](https://www.thesocialgolfer.com/golf-courses/spain/andalucia/parador-de-malaga-real-club-campo/scorecard/parador-de-malaga-mens-yellow-tee-scorecard), [federación](https://rfegolf.es/en/club/parador-malaga-del-golf)
+
+Notas: Metros de Golfify (TheSocialGolfer los rotula como yardas y da 436 en el hoyo 5 amarillas, frente a 372; con 372 cuadra el total 5935). Hcp coincide con una tarjeta RFEG (mitarjeta.golf da otro orden). GolfPass da otros totales (6194/5825). La tarjeta RFEG de 5568 m no identifica barra (no incluida). Hay además un par 3 de 9 hoyos sin datos.
+
+#### La Quinta Golf & Country Club - San Pedro (A)
+
+Benahavís / Marbella · A medias
+
+**San Pedro (A)** · par 35
+
+| Hoyo | Par | Hcp | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 5 | 5 | 479 | 457 |
+| 2 | 4 | 3 | 329 | 308 |
+| 3 | 4 | 9 | 412 | 397 |
+| 4 | 3 | 17 | 140 | 129 |
+| 5 | 4 | 1 | 411 | 400 |
+| 6 | 3 | 13 | 180 | 165 |
+| 7 | 4 | 15 | 285 | 272 |
+| 8 | 3 | 11 | 148 | 136 |
+| 9 | 5 | 7 | 454 | 443 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/la-quinta-golf-and-country-club), [otra web](https://www.golfpass.com/travel-advisor/courses/23478-la-quinta-golf-country-club-a-b)
+
+Notas: El nombre OSM 'Course A' y la ubicación apuntan al recorrido San Pedro (A) de La Quinta (deducción, no confirmada). Handicaps impares de la tarjeta A/B. Metros de AllSquare (blancas 5487, amarillas 5152); par y handicap de GolfPass A/B (mismo orden de handicap). GolfPass da en su tabla otros totales (blancas 6001, amarillas 5634, azules 5250, rojas 4903), incoherentes con su propia cabecera de 5487; conviene verificar.
+
+#### La Quinta Golf & Country Club - Ronda (B)
+
+Benahavís · A medias
+
+**Ronda (B)** · par 35
+
+| Hoyo | Par | Hcp | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 12 | 293 | 244 |
+| 2 | 3 | 18 | 147 | 105 |
+| 3 | 4 | 2 | 336 | 317 |
+| 4 | 4 | 10 | 363 | 354 |
+| 5 | 4 | 6 | 347 | 319 |
+| 6 | 5 | 8 | 416 | 406 |
+| 7 | 3 | 16 | 168 | 148 |
+| 8 | 4 | 4 | 353 | 338 |
+| 9 | 4 | 14 | 226 | 214 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/la-quinta-golf-and-country-club), [otra web](https://www.golfpass.com/travel-advisor/courses/23478-la-quinta-golf-country-club-a-b)
+
+Notas: El nombre OSM 'Course B' y la ubicación apuntan al recorrido Ronda (B) de La Quinta (deducción, no confirmada). Handicaps pares de la tarjeta A/B. Metros de AllSquare (blancas 5487, amarillas 5152); par y handicap de GolfPass A/B (mismo orden de handicap). GolfPass da en su tabla otros totales (blancas 6001, amarillas 5634, azules 5250, rojas 4903), incoherentes con su propia cabecera de 5487; conviene verificar.
+
 #### Doña Julia Golf Club
 
 Casares · Completa · [web](https://www.donajuliagolf.es/)
@@ -2475,6 +2750,70 @@ Mijas · No es un campo. Entrada cartografiada como campo de prácticas (Driving
 
 Benahavís · No es un campo. Es un campo de prácticas (driving range), no un recorrido.
 
+#### El Campanario Golf & Country Club
+
+Estepona · Completa · [web](https://www.elcampanarioresort.com)
+
+**Pitch & Putt** · par 54
+
+| Hoyo | Par | Hcp | Verdes |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 13 | 66 |
+| 2 | 3 | 11 | 52 |
+| 3 | 3 | 9 | 76 |
+| 4 | 3 | 7 | 82 |
+| 5 | 3 | 1 | 95 |
+| 6 | 3 | 17 | 52 |
+| 7 | 3 | 15 | 61 |
+| 8 | 3 | 5 | 81 |
+| 9 | 3 | 3 | 76 |
+| 10 | 3 | 14 | 66 |
+| 11 | 3 | 12 | 52 |
+| 12 | 3 | 10 | 76 |
+| 13 | 3 | 8 | 82 |
+| 14 | 3 | 2 | 95 |
+| 15 | 3 | 18 | 52 |
+| 16 | 3 | 16 | 61 |
+| 17 | 3 | 6 | 81 |
+| 18 | 3 | 4 | 76 |
+
+Fuentes: [federación](https://rfegolf.es/club/el_campanario_ocio_y_turismo?id=1074), [otra web](https://www.pitchputt.es/club/campanario-golf-country-club)
+
+Notas: Metros y hcp de PitchPutt.es ('P&P Verdes'); el total 1282 y los 641 por vuelta coinciden con la RFEG (18 hoyos, par 54; par 3 por hoyo deducido de ese total). RFEG da valores 49.2/61 y 48.4/54 sin asignar claramente a barra. Otras fuentes hablan de 9 hoyos par 3 (533 m).
+
+#### El Chaparral Golf Club
+
+Mijas · Completa · [web](https://golfelchaparral.com)
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 7 | 337 | 319 | 304 | 276 |
+| 2 | 3 | 9 | 174 | 160 | 143 | 92 |
+| 3 | 5 | 1 | 477 | 464 | 457 | 445 |
+| 4 | 3 | 3 | 198 | 185 | 168 | 157 |
+| 5 | 4 | 15 | 322 | 314 | 255 | 240 |
+| 6 | 5 | 13 | 493 | 446 | 426 | 416 |
+| 7 | 5 | 11 | 459 | 451 | 443 | 374 |
+| 8 | 4 | 5 | 320 | 307 | 295 | 234 |
+| 9 | 4 | 17 | 321 | 315 | 300 | 293 |
+| 10 | 3 | 14 | 162 | 149 | 132 | 119 |
+| 11 | 5 | 6 | 443 | 435 | 419 | 407 |
+| 12 | 4 | 8 | 302 | 288 | 262 | 242 |
+| 13 | 5 | 12 | 450 | 435 | 406 | 368 |
+| 14 | 3 | 4 | 163 | 155 | 142 | 113 |
+| 15 | 4 | 16 | 287 | 275 | 248 | 230 |
+| 16 | 3 | 18 | 105 | 98 | 85 | 78 |
+| 17 | 5 | 2 | 460 | 444 | 424 | 397 |
+| 18 | 3 | 10 | 176 | 162 | 140 | 113 |
+
+Valor de campo / slope: blancas 71.4 / 140; azules 68.7 / 130
+
+Fuentes: [web del club](https://golfelchaparral.com/en/golf-course-costa-del-sol/), [federación](https://rfegolf.es/en/club/el-chaparral-golf-club)
+
+Notas: Metros de la web del club; las sumas coinciden con totales RFEG. Solo la primera columna esta confirmada como blancas; amarillas/azules/rojas se asignan por orden. RFEG muestra otro hcp en alguna tabla.
+
 #### El Higueral Golf
 
 Benahavís · Completa · [web](http://www.elhigueralgolf.com/)
@@ -2563,6 +2902,28 @@ Fuentes: [otra web](https://www.golfingrecord.com/golf-scorecard/8b9c23ac-535b-4
 
 Notas: Datos de terceros. AllSquare da blancas 6131 (hoyo 13: 399, no 339; posible error en el 13) y amarillas 5912 (hoyo 16: 476). La RFEG muestra tablas distintas (p. ej. 6017 m, VC 71.4, slope 129).
 
+#### El Soto de Marbella Golf
+
+Ojén · Completa
+
+**Par 3** · par 27
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 3 | 84 |
+| 2 | 3 | 1 | 108 |
+| 3 | 3 | 4 | 73 |
+| 4 | 3 | 7 | 58 |
+| 5 | 3 | 6 | 66 |
+| 6 | 3 | 8 | 52 |
+| 7 | 3 | 9 | 45 |
+| 8 | 3 | 5 | 70 |
+| 9 | 3 | 2 | 104 |
+
+Fuentes: [otra web](https://www.hole19golf.com/courses/el-soto-de-marbella)
+
+Notas: Una sola fuente (Hole19), que no indica unidad: se asume metros. Par 3 en todos según Diputación (par 27).
+
 #### Estepona Golf
 
 Casares / Estepona · Completa
@@ -2629,6 +2990,54 @@ Fuentes: [web del club](https://www.villapadierna.es/downloads/vp_flamingos_scor
 
 Notas: El PDF del club llama 'gold' a las amarillas. Rojas: AllSquare da 70.9/132. GolfingHoliday difiere (hoyo 1: 481 en negras).
 
+#### Golf Academy Albayt Resort
+
+Estepona · No es un campo. Academia del Albayt Resort: campo de practicas de 3 hoyos par 3, putting green y cancha (fuentes antiguas, Golf Circus). Sin tarjeta; estado actual sin confirmar.
+
+#### Benalmádena Golf
+
+Benalmádena · Completa
+
+**Pitch & Putt** · par 27
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 3 | 7 | 85 | 77 |
+| 2 | 3 | 9 | 50 | 37 |
+| 3 | 3 | 6 | 50 | 37 |
+| 4 | 3 | 8 | 61 | 44 |
+| 5 | 3 | 2 | 98 | 82 |
+| 6 | 3 | 3 | 89 | 86 |
+| 7 | 3 | 5 | 65 | 51 |
+| 8 | 3 | 1 | 109 | 93 |
+| 9 | 3 | 4 | 84 | 69 |
+
+Fuentes: [otra web](https://www.golfingholiday.com/golf-course/benalmadena/course-map-score-card/north-spain/)
+
+Notas: Amarillas suman 691 frente a 692 declarado. AllSquare/Hole19 dan otra fila (total 655) y PitchPutt.es 655 m; mismos handicaps.
+
+#### La Dama de Noche Golf
+
+Marbella · Completa
+
+**Principal** · par 36
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 3 | 300 | 274 |
+| 2 | 4 | 5 | 390 | 358 |
+| 3 | 4 | 7 | 346 | 325 |
+| 4 | 3 | 8 | 166 | 143 |
+| 5 | 5 | 1 | 551 | 521 |
+| 6 | 4 | 6 | 287 | 214 |
+| 7 | 5 | 2 | 498 | 468 |
+| 8 | 4 | 4 | 327 | 306 |
+| 9 | 3 | 9 | 142 | 120 |
+
+Fuentes: [otra web](https://www.golfpass.com/travel-advisor/courses/23314-la-dama-de-noche-golf-club)
+
+Notas: Dudoso: GolfPass dice que cerro en 2017 (ahora escuela de golf), otras resenas lo dan por jugable. Su resumen de barras (2728/2550 m, 68.4/122 y 70.5/126) no cuadra con la tarjeta. Tripadvisor habla de ocho par 3 y un par 4.
+
 #### Golf Torrequebrada
 
 Benalmádena · A medias
@@ -2666,6 +3075,113 @@ Notas: Par y handicap completos (RFEG). Distancias por hoyo solo obtenidas en ho
 
 Marbella · No es un campo. Por el nombre es un campo de prácticas (driving range). No verificado en la web: cupo de búsquedas agotado.
 
+#### Greenlife Golf Club
+
+Marbella · Completa
+
+**Principal** · par 27
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 3 | 5 | 140 | 137 | 129 |
+| 2 | 3 | 11 | 120 | 115 | 93 |
+| 3 | 3 | 13 | 102 | 98 | 81 |
+| 4 | 3 | 7 | 151 | 149 | 116 |
+| 5 | 3 | 3 | 137 | 134 | 90 |
+| 6 | 3 | 17 | 88 | 86 | 80 |
+| 7 | 3 | 15 | 133 | 130 | 120 |
+| 8 | 3 | 9 | 131 | 128 | 117 |
+| 9 | 3 | 1 | 169 | 165 | 127 |
+
+Valor de campo / slope: blancas 27.0 / 83; amarillas — / 82; rojas — / 76
+
+Fuentes: [otra web](https://www.golfify.io/courses/greenlife-golf), [otra web](https://www.allsquaregolf.com/golf-courses/spain/greenlife-golf)
+
+Notas: Hcp de Golfify/GolfPass (impares 1-17); AllSquare da 4 6 7 3 2 9 8 5 1. Hay ademas barras verdes (825 m). La web de turismo da 1142 m.
+
+#### La Cala Resort
+
+Mijas · Completa · [web](https://www.lacala.com)
+
+**América** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 5 | 10 | 440 | 438 |
+| 2 | 4 | 14 | 325 | 308 |
+| 3 | 4 | 16 | 298 | 275 |
+| 4 | 3 | 6 | 180 | 153 |
+| 5 | 4 | 12 | 324 | 278 |
+| 6 | 5 | 2 | 469 | 437 |
+| 7 | 4 | 4 | 417 | 396 |
+| 8 | 3 | 18 | 118 | 97 |
+| 9 | 5 | 8 | 473 | 458 |
+| 10 | 4 | 7 | 345 | 337 |
+| 11 | 3 | 13 | 217 | 209 |
+| 12 | 4 | 5 | 366 | 346 |
+| 13 | 4 | 3 | 391 | 341 |
+| 14 | 3 | 15 | 160 | 126 |
+| 15 | 5 | 1 | 500 | 479 |
+| 16 | 3 | 17 | 123 | 105 |
+| 17 | 4 | 9 | 355 | 326 |
+| 18 | 5 | 11 | 508 | 491 |
+
+Valor de campo / slope: amarillas 70.6 / 133
+
+**Asia** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 12 | 319 | 286 |
+| 2 | 4 | 16 | 267 | 252 |
+| 3 | 3 | 18 | 145 | 119 |
+| 4 | 4 | 2 | 336 | 279 |
+| 5 | 5 | 10 | 489 | 461 |
+| 6 | 4 | 4 | 349 | 325 |
+| 7 | 3 | 14 | 168 | 125 |
+| 8 | 4 | 8 | 407 | 338 |
+| 9 | 5 | 6 | 449 | 424 |
+| 10 | 5 | 1 | 482 | 460 |
+| 11 | 3 | 13 | 170 | 164 |
+| 12 | 4 | 3 | 359 | 314 |
+| 13 | 4 | 5 | 377 | 368 |
+| 14 | 4 | 17 | 292 | 281 |
+| 15 | 4 | 11 | 360 | 333 |
+| 16 | 5 | 7 | 435 | 435 |
+| 17 | 3 | 15 | 103 | 101 |
+| 18 | 4 | 9 | 355 | 336 |
+
+Valor de campo / slope: amarillas 69.1 / 139
+
+**Europa** · par 71
+
+| Hoyo | Par | Hcp | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 18 | 301 | 279 |
+| 2 | 4 | 8 | 340 | 321 |
+| 3 | 3 | 14 | 158 | 120 |
+| 4 | 4 | 2 | 419 | 388 |
+| 5 | 4 | 6 | 329 | 311 |
+| 6 | 4 | 12 | 357 | 338 |
+| 7 | 4 | 4 | 365 | 356 |
+| 8 | 5 | 10 | 498 | 475 |
+| 9 | 3 | 16 | 160 | 133 |
+| 10 | 3 | 17 | 121 | 113 |
+| 11 | 5 | 1 | 516 | 456 |
+| 12 | 4 | 13 | 339 | 316 |
+| 13 | 4 | 9 | 362 | 337 |
+| 14 | 3 | 7 | 233 | 201 |
+| 15 | 5 | 5 | 473 | 445 |
+| 16 | 3 | 15 | 169 | 167 |
+| 17 | 5 | 3 | 479 | 469 |
+| 18 | 4 | 11 | 366 | 345 |
+
+Valor de campo / slope: amarillas 70.0 / 133
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/la-cala-resort-america-course), [otra web](https://www.allsquaregolf.com/golf-courses/spain/la-cala-resort-asia-course), [otra web](https://www.allsquaregolf.com/golf-courses/spain/la-cala-resort-europa-course), [otra web](https://www.golfpass.com/travel-advisor/courses/23469-la-cala-resort-america-course)
+
+Notas: De terceros. Hcp puede ser el de damas (AllSquare; coincide con Golfify en Asia). Asia hoyo 18: AllSquare par 5 (total 73), GolfPass/Golfify par 4, usado 4; blancas Asia suman distinto de la web (5925 m). Europa blancas 5985 vs oficial 6014. Hay ademas un campo corto par 3, sin datos.
+
 #### La Duquesa Golf & Country Club
 
 Manilva · A medias
@@ -2698,6 +3214,136 @@ Valor de campo / slope: blancas 72.2 / 134; amarillas 69.8 / 133
 Fuentes: [federación](https://rfegolf.es/club/la_duquesa_golf_&_country_club?id=314), [otra web](http://www.golfsencillo.com/campos/spain/m%C3%A1laga/La-duquesa), [otra web](https://www.golfpass.com/travel-advisor/courses/23472-la-duquesa-golf-country-club)
 
 Notas: Par y handicap coinciden entre fuentes; faltan los metros por hoyo. Totales RFEG sin color: 6003, 5570, 5214 y 4879 m. Blancas 6021-6067 m según terceros (slope 133 o 134); amarillas 5570-5763 m. VC/slope de terceros.
+
+#### La Noria Golf Resort
+
+Mijas · Completa
+
+**Principal** · par 33
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 3 | 7 | 158 | 133 |
+| 2 | 4 | 8 | 217 | 206 |
+| 3 | 4 | 3 | 310 | 282 |
+| 4 | 4 | 1 | 268 | 195 |
+| 5 | 4 | 9 | 247 | 205 |
+| 6 | 3 | 5 | 154 | 130 |
+| 7 | 5 | 2 | 438 | 409 |
+| 8 | 3 | 6 | 107 | 96 |
+| 9 | 3 | 4 | 166 | 149 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/la-noria-golf-resort), [otra web](https://golf4holland.nl/en/golf-locations/la-noria-golf-resort-e63a5f31)
+
+Notas: 9 hoyos. Metros de AllSquare; mscorecard (amarillas 2082) y GolfPass (2258/1972) difieren. Golf4Holland/Golfify numeran hcp 13,15,5,1,17,9,3,11,7 (mismo orden relativo). VC/slope discrepan (Golf4Holland ama 62,6/113, roj 61,3/101; Albrecht 63,8/110, 64,1/108): se dejan nulos.
+
+#### La Quinta Golf & Country Club
+
+Benahavís / Marbella · A medias
+
+**San Pedro (A) + Ronda (B)** · par 70
+
+| Hoyo | Par | Hcp | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 5 | 5 | 479 | 457 |
+| 2 | 4 | 3 | 329 | 308 |
+| 3 | 4 | 9 | 412 | 397 |
+| 4 | 3 | 17 | 140 | 129 |
+| 5 | 4 | 1 | 411 | 400 |
+| 6 | 3 | 13 | 180 | 165 |
+| 7 | 4 | 15 | 285 | 272 |
+| 8 | 3 | 11 | 148 | 136 |
+| 9 | 5 | 7 | 454 | 443 |
+| 10 | 4 | 12 | 293 | 244 |
+| 11 | 3 | 18 | 147 | 105 |
+| 12 | 4 | 2 | 336 | 317 |
+| 13 | 4 | 10 | 363 | 354 |
+| 14 | 4 | 6 | 347 | 319 |
+| 15 | 5 | 8 | 416 | 406 |
+| 16 | 3 | 16 | 168 | 148 |
+| 17 | 4 | 4 | 353 | 338 |
+| 18 | 4 | 14 | 226 | 214 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/la-quinta-golf-and-country-club), [otra web](https://www.golfpass.com/travel-advisor/courses/23478-la-quinta-golf-country-club-a-b)
+
+Notas: Club de 27 hoyos; falta el detalle de Guadaiza (C) y sus combinaciones, y de azules/rojas por hoyo. Metros de AllSquare (blancas 5487, amarillas 5152); par y handicap de GolfPass A/B (mismo orden de handicap). GolfPass da en su tabla otros totales (blancas 6001, amarillas 5634, azules 5250, rojas 4903), incoherentes con su propia cabecera de 5487; conviene verificar.
+
+#### La Resina Golf & Country Club
+
+Estepona · Completa
+
+**Principal** · par 29
+
+| Hoyo | Par | Hcp | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 3 | 224 | 164 |
+| 2 | 3 | 9 | 85 | 75 |
+| 3 | 3 | 4 | 133 | 133 |
+| 4 | 3 | 6 | 119 | 119 |
+| 5 | 3 | 1 | 128 | 102 |
+| 6 | 3 | 8 | 104 | 82 |
+| 7 | 3 | 2 | 109 | 107 |
+| 8 | 3 | 7 | 96 | 79 |
+| 9 | 4 | 5 | 224 | 184 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/la-resina-golf-and-country-club)
+
+Notas: Fuentes muy discrepantes, verificar con el club. RFEG: 9 hoyos todos par 3 (54 a dos vueltas), 2078 m (2x1039, Vc 53.4/Vs 77 o 54.8/78), tambien 1742 y 1420 m, sin tarjeta clara. GolfPass: par 27 y hcp 2 9 4 6 1 7 3 8 5. La tarjeta de AllSquare (par 29) puede ser antigua.
+
+#### Club de Golf La Siesta
+
+Mijas · Completa
+
+**Principal** · par 27
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 3 | 5 | 70 | 64 |
+| 2 | 3 | 8 | 51 | 51 |
+| 3 | 3 | 9 | 70 | 65 |
+| 4 | 3 | 6 | 60 | 55 |
+| 5 | 3 | 3 | 107 | 79 |
+| 6 | 3 | 4 | 129 | 92 |
+| 7 | 3 | 1 | 175 | 169 |
+| 8 | 3 | 7 | 76 | 74 |
+| 9 | 3 | 2 | 134 | 122 |
+
+Fuentes: [otra web](https://www.mscorecard.com/mscorecard/showcourse.php?cid=1366738420497191), [otra web](https://www.allsquaregolf.com/golf-courses/spain/club-de-golf-la-siesta), [federación](https://rfegolf.es/en/club/club-de-golf-la-siesta)
+
+Notas: Par 3, 9 hoyos. Metros de mscorecard. La ficha RFEG mostraba rojas algo distintas (64,51,65,55,86,96,169,76,122) y el hoyo 8 amarillas varía 76/83/90 según fuente. GolfPass numera hcp 9,15,17,11,5,7,1,13,3 (mismo orden). VC/slope contradictorios (54,0/71 ama; 54,0/66 o 52,9/65 roj): nulos.
+
+#### Club de Campo La Zagaleta
+
+Benahavís · Completa
+
+**Old Course** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 15 | 330 | 316 | 290 | 280 |
+| 2 | 3 | 17 | 161 | 148 | 119 | 105 |
+| 3 | 4 | 3 | 365 | 350 | 296 | 280 |
+| 4 | 5 | 1 | 542 | 502 | 483 | 454 |
+| 5 | 3 | 11 | 193 | 178 | 161 | 143 |
+| 6 | 5 | 5 | 452 | 445 | 397 | 373 |
+| 7 | 4 | 13 | 279 | 265 | 247 | 228 |
+| 8 | 5 | 7 | 457 | 440 | 415 | 391 |
+| 9 | 4 | 9 | 356 | 328 | 298 | 265 |
+| 10 | 4 | 8 | 361 | 353 | 334 | 319 |
+| 11 | 5 | 12 | 472 | 453 | 433 | 411 |
+| 12 | 4 | 6 | 398 | 369 | 341 | 320 |
+| 13 | 3 | 18 | 132 | 114 | 95 | 75 |
+| 14 | 4 | 14 | 310 | 300 | 278 | 268 |
+| 15 | 3 | 16 | 148 | 137 | 123 | 112 |
+| 16 | 4 | 4 | 355 | 330 | 312 | 279 |
+| 17 | 3 | 10 | 198 | 187 | 165 | 125 |
+| 18 | 5 | 2 | 501 | 478 | 450 | 406 |
+
+Valor de campo / slope: blancas (H) 71.8 / 132; amarillas (H) 70.3 / 132; azules (M) 73.2 / 126; rojas (M) 70.8 / 121
+
+Fuentes: [federación](https://rfegolf.es/club/club_de_campo_la_zagaleta?id=1061), [otra web](https://www.golfify.io/courses/la-zagaleta-old-course), [otra web](https://www.allsquaregolf.com/golf-courses/spain/zagaleta-old-course)
+
+Notas: Metros de la RFEG; los colores se asignan por coincidencia de totales con terceros. 1golf/AllSquare dan totales mayores (6039/5709/5279/4883) y AllSquare difiere en algunos hoyos (6: 482; 12: 391).
 
 #### Lauro Golf
 
@@ -2763,6 +3409,59 @@ Fuentes: [otra web](https://www.golfify.io/courses/los-arqueros-golf-country-clu
 
 Notas: Datos de terceros. Hándicap de barras blancas (rojas y azules difieren en algunos hoyos). La RFEG muestra totales distintos (blancas 5677 en guía 2023; otra tabla 5520).
 
+#### Los Naranjos Golf Club
+
+Marbella · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Campeonato | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 4 | 14 | 331 | 305 | 298 |
+| 2 | 5 | 4 | 543 | 514 | 492 |
+| 3 | 4 | 12 | 360 | 338 | 322 |
+| 4 | 3 | 10 | 188 | 169 | 148 |
+| 5 | 5 | 6 | 466 | 446 | 441 |
+| 6 | 4 | 2 | 411 | 367 | 356 |
+| 7 | 4 | 18 | 363 | 341 | 305 |
+| 8 | 3 | 16 | 207 | 184 | 173 |
+| 9 | 4 | 8 | 414 | 388 | 367 |
+| 10 | 4 | 3 | 422 | 392 | 363 |
+| 11 | 4 | 11 | 394 | 350 | 329 |
+| 12 | 3 | 15 | 166 | 151 | 145 |
+| 13 | 4 | 13 | 372 | 366 | 348 |
+| 14 | 5 | 1 | 525 | 501 | 483 |
+| 15 | 4 | 9 | 328 | 319 | 311 |
+| 16 | 4 | 7 | 376 | 356 | 332 |
+| 17 | 3 | 17 | 173 | 160 | 152 |
+| 18 | 5 | 5 | 525 | 507 | 489 |
+
+Fuentes: [federación](https://rfegolf.es/club/los_naranjos_golf_club?id=305), [federación](https://rfegolf.es/en/club/los-naranjos-golf-club)
+
+Notas: Colores inferidos (la ficha no los etiqueta bien; 'campeonato' = juego de 6564 m). VC/slope contradictorios entre paginas RFEG, se dejan nulos. Hay juego de 5054 m sin volcar.
+
+#### Magna Marbella Golf
+
+Marbella · Completa
+
+**Principal** · par 29
+
+| Hoyo | Par | Hcp | Amarillas | Naranjas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 3 | 15 | 160 | 122 |
+| 2 | 4 | 5 | 275 | 255 |
+| 3 | 3 | 17 | 119 | 104 |
+| 4 | 3 | 13 | 136 | 109 |
+| 5 | 3 | 9 | 141 | 129 |
+| 6 | 3 | 11 | 162 | 145 |
+| 7 | 3 | 7 | 148 | 135 |
+| 8 | 4 | 3 | 237 | 224 |
+| 9 | 3 | 1 | 162 | 135 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/magna-marbella-golf)
+
+Notas: GolfPass: par 28 (hoyo 2 par 3), 1419/1233 m y otro orden de hcp. La ficha RFEG muestra juegos a 18 hoyos (p.ej. 2652 m, 55.8/74) sin colores. Rojas 1246 m sin detalle.
+
 #### Marbella Club Golf Resort
 
 Benahavís · Completa
@@ -2793,6 +3492,163 @@ Benahavís · Completa
 Fuentes: [otra web](https://www.golfify.io/courses/marbella-club-golf-resort), [otra web](https://www.allsquaregolf.com/golf-courses/spain/marbella-club-golf-resort), [federación](https://rfegolf.es/club/marbella_club_and_golf_resort?id=1089)
 
 Notas: La RFEG coincide en los hoyos comprobados (1,3,6,12,18), total aprox. 6115. AllSquare encabeza con 6247 m. Sin valor/slope fiable.
+
+#### Golf Marbella & Country Club
+
+Marbella · Completa · [web](https://www.marbellagolf.com)
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 5 | 281 | 259 |
+| 2 | 5 | 7 | 471 | 435 |
+| 3 | 3 | 17 | 139 | 135 |
+| 4 | 4 | 9 | 270 | 260 |
+| 5 | 4 | 15 | 315 | 308 |
+| 6 | 5 | 1 | 462 | 446 |
+| 7 | 4 | 3 | 344 | 310 |
+| 8 | 4 | 13 | 326 | 324 |
+| 9 | 3 | 11 | 160 | 154 |
+| 10 | 4 | 8 | 367 | 303 |
+| 11 | 3 | 10 | 195 | 188 |
+| 12 | 4 | 2 | 376 | 360 |
+| 13 | 5 | 16 | 454 | 448 |
+| 14 | 4 | 6 | 353 | 338 |
+| 15 | 4 | 4 | 349 | 333 |
+| 16 | 3 | 12 | 186 | 182 |
+| 17 | 5 | 18 | 462 | 448 |
+| 18 | 4 | 14 | 357 | 320 |
+
+Valor de campo / slope: blancas (H) 71.6 / 132; blancas (M) 78.4 / 139; amarillas (H) 70.1 / 130; amarillas (M) 76.5 / 134
+
+Fuentes: [federación](https://rfegolf.es/en/club/golf-marbella-country-club), [otra web](https://www.golfify.io/courses/marbella-golf-country-club), [otra web](https://www.allsquaregolf.com/golf-courses/spain/marbella-golf-country-club)
+
+Notas: Metros del 1-9 de Golfify (los rotula como yardas, pero las sumas 2768/2631 coinciden con los metros RFEG). Colores blancas/amarillas segun GolfPass (Championship/Men). Sexo M de 78.4 y 76.5 (RFEG) inferido. Hay barras de 5066 y 4687 m sin detalle por hoyo.
+
+#### Miraflores Golf
+
+Mijas · Completa · [web](https://www.mirafloresgolf.es)
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 17 | 251 | 202 |
+| 2 | 5 | 13 | 407 | 388 |
+| 3 | 4 | 1 | 349 | 326 |
+| 4 | 3 | 9 | 203 | 162 |
+| 5 | 4 | 7 | 290 | 250 |
+| 6 | 5 | 3 | 454 | 429 |
+| 7 | 3 | 11 | 163 | 117 |
+| 8 | 4 | 5 | 293 | 224 |
+| 9 | 4 | 15 | 309 | 278 |
+| 10 | 4 | 14 | 273 | 263 |
+| 11 | 3 | 18 | 109 | 91 |
+| 12 | 5 | 2 | 480 | 417 |
+| 13 | 3 | 10 | 130 | 115 |
+| 14 | 5 | 6 | 466 | 369 |
+| 15 | 3 | 12 | 121 | 105 |
+| 16 | 4 | 8 | 300 | 266 |
+| 17 | 4 | 4 | 308 | 285 |
+| 18 | 4 | 16 | 242 | 192 |
+
+Valor de campo / slope: amarillas (H) 65.8 / 123
+
+Fuentes: [federación](https://rfegolf.es/club/miraflores_golf?id=811), [otra web](https://www.allsquaregolf.com/golf-courses/spain/miraflores-golf-club)
+
+Notas: Par y hcp de la RFEG; metros de AllSquare/Golfify (totales coinciden con el club). Los hcp de terceros difieren en algunos hoyos (17,13,1,9,7,5,11,3,15/16,18,2,10,4,12,8,6,14). La RFEG da además juegos de 5076 y 4468 m sin barra identificada (no incluidos). VC/slope amarillas 65,8/123 (club); otras webs 68/135 o 69. Rojas 69,5/130 o 67,6 según fuente: nulo.
+
+#### Real Club de Golf Guadalmina
+
+Marbella · A medias · [web](https://www.guadalminagolf.com)
+
+**Sur** · par 72
+
+| Hoyo | Par | Hcp | Amarillas |
+|:---:|:---:|:---:|---:|
+| 1 | 4 | 13 | 362 |
+| 2 | 3 | — | — |
+| 3 | 4 | — | — |
+| 4 | 4 | 1 | — |
+| 5 | 4 | — | — |
+| 6 | 5 | — | — |
+| 7 | 5 | — | — |
+| 8 | 4 | 3 | — |
+| 9 | 3 | — | — |
+| 10 | 4 | — | — |
+| 11 | 3 | — | — |
+| 12 | 4 | — | — |
+| 13 | 4 | — | — |
+| 14 | 3 | — | — |
+| 15 | 4 | — | — |
+| 16 | 5 | — | — |
+| 17 | 5 | — | — |
+| 18 | 4 | 8 | 332 |
+
+Valor de campo / slope: amarillas 72.1 / 136
+
+**Norte** · par 72
+
+| Hoyo | Par | Hcp | Amarillas |
+|:---:|:---:|:---:|---:|
+| 1 | 4 | 15 | 258 |
+| 2 | 3 | 17 | 138 |
+| 3 | 4 | 5 | 345 |
+| 4 | 5 | 7 | 434 |
+| 5 | 5 | 1 | 498 |
+| 6 | 3 | 11 | 166 |
+| 7 | 4 | 3 | 327 |
+| 8 | 4 | 13 | 297 |
+| 9 | 4 | 9 | 313 |
+| 10 | 5 | 2 | 469 |
+| 11 | 3 | 18 | 114 |
+| 12 | 5 | 12 | 390 |
+| 13 | 4 | 10 | 318 |
+| 14 | 3 | 16 | 166 |
+| 15 | 4 | 6 | 338 |
+| 16 | 4 | 4 | 311 |
+| 17 | 4 | 14 | 274 |
+| 18 | 4 | 8 | 314 |
+
+Valor de campo / slope: amarillas 68.7 / 129; blancas 69.4 / 131; azules 70.7 / 126; rojas 69.5 / 123
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/real-club-de-golf-guadalmina-campo-sur), [otra web](https://www.allsquaregolf.com/golf-courses/spain/real-club-de-golf-guadalmina-campo-norte), [web del club](https://www.guadalminagolf.com/south-course/)
+
+Notas: Norte completo (AllSquare, una sola fuente). Sur: solo par completo y datos sueltos de hcp/metros. GolfPass da una fila amarilla Sur de 6366 m incoherente con su total 6082, no usada. La web del club rotula 6082 m y 5820 m; colores dudosos. Hay ademas un par 3.
+
+#### Real Club de Golf Las Brisas
+
+Marbella · Completa · [web](https://realclubdegolflasbrisas.com)
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | 65 | 61 | 57 |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 4 | 10 | 358 | 345 | 325 |
+| 2 | 4 | 4 | 393 | 377 | 357 |
+| 3 | 4 | 2 | 416 | 402 | 383 |
+| 4 | 3 | 6 | 199 | 178 | 163 |
+| 5 | 5 | 12 | 538 | 518 | 497 |
+| 6 | 4 | 8 | 366 | 348 | 310 |
+| 7 | 3 | 18 | 154 | 144 | 133 |
+| 8 | 5 | 14 | 485 | 446 | 430 |
+| 9 | 4 | 16 | 312 | 306 | 282 |
+| 10 | 4 | 13 | 360 | 342 | 316 |
+| 11 | 3 | 15 | 181 | 166 | 155 |
+| 12 | 5 | 9 | 463 | 438 | 418 |
+| 13 | 4 | 5 | 363 | 340 | 313 |
+| 14 | 4 | 3 | 435 | 410 | 375 |
+| 15 | 5 | 11 | 490 | 460 | 415 |
+| 16 | 3 | 17 | 156 | 144 | 128 |
+| 17 | 4 | 1 | 415 | 393 | 330 |
+| 18 | 4 | 7 | 380 | 358 | 335 |
+
+Valor de campo / slope: 65 74.8 / 149; 61 73.3 / 145; 57 76.7 / 143
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/real-club-de-golf-las-brisas)
+
+Notas: Hcp de caballeros. GolfPass da metros por hoyo distintos. La guia RFEG 2023 cita amarillas 5658 m y rojas 5048 m. El valor del tee 57 parece de damas.
 
 #### Santa Clara Golf Marbella
 
@@ -2859,6 +3715,39 @@ Valor de campo / slope: blancas (H) — / 136
 Fuentes: [federación](https://rfegolf.es/club/santa_maria_golf_&_country_club?id=812), [otra web](https://www.golfpass.com/travel-advisor/courses/23568-santa-maria-golf-country-club)
 
 Notas: Primera tabla de la RFEG (6015 m); color blancas asignado porque GolfPass da 6015 m en blancas (slope 136). VC 79,1 y 73,2 en la RFEG sin color identificado, no asignados. Totales amarillas/azules de GolfPass.
+
+#### Santana Golf & Country Club
+
+Mijas · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 4 | 13 | 291 | 285 | 246 |
+| 2 | 3 | 9 | 151 | 145 | 104 |
+| 3 | 4 | 7 | 375 | 347 | 309 |
+| 4 | 5 | 3 | 547 | 524 | 456 |
+| 5 | 4 | 11 | 314 | 296 | 232 |
+| 6 | 4 | 17 | 332 | 321 | 274 |
+| 7 | 3 | 5 | 184 | 165 | 110 |
+| 8 | 5 | 1 | 585 | 541 | 462 |
+| 9 | 4 | 15 | 348 | 334 | 300 |
+| 10 | 5 | 4 | 444 | 425 | 387 |
+| 11 | 4 | 8 | 274 | 265 | 249 |
+| 12 | 3 | 10 | 159 | 153 | 102 |
+| 13 | 4 | 14 | 343 | 314 | 289 |
+| 14 | 4 | 18 | 287 | 265 | 225 |
+| 15 | 5 | 6 | 494 | 489 | 435 |
+| 16 | 3 | 16 | 144 | 122 | 107 |
+| 17 | 4 | 12 | 326 | 307 | 269 |
+| 18 | 4 | 2 | 388 | 356 | 304 |
+
+Valor de campo / slope: blancas (H) 70.9 / 134; amarillas (H) 70.0 / 132; rojas (M) 71.1 / 124
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/santana-golf-and-country-club), [otra web](https://www.mscorecard.com/mscorecard/showcourse.php?cid=1203588004720)
+
+Notas: Sin ficha federativa localizada. Existe además barra azul (6207 m) sin detalle por hoyo. GolfPass da otras distancias (amarillas 6183) y otro orden de hcp en algunas webs.
 
 #### The Range golf lessons
 
@@ -2959,8 +3848,207 @@ Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/zagaleta-ne
 
 Notas: Solo par por hoyo y hándicap de 1 y 18. Azules 4692-4717 y rojas aprox. 4351 m. Otra cifra de total: 5391. Presupuesto de búsquedas agotado.
 
-Pendientes de buscar: Azata Golf, Azata Golf, Añoreta Golf, Campo de Golf Miguel Ángel Jiménez, Club de Golf de Guadalhorce, Club de Golf El Candado, Club de Golf El Coto de la Serena, Club de Golf Málaga Parador, Course A, Course B, El Campanario Golf Course, El Chaparral Golf Club, El Soto Golf, Golf Academy Albayt Resort, Golf Benalmadena Pitch& Putt, Golf La Dama de Noche, Greenlife Golf Marbella, La Cala Resort, La Noria Golf & Resort, La Quinta Golf & Country Club, La Resina Golf & Country Club, La Siesta Golf Calahonda, La Zagaleta Country Club - La Zagaleta Course, Los Naranjos Golf Club, Magna Marbella Golf, Marbella Golf Country Club, Miraflores Golf, Real Club de Golf Guadalmina, Real Club de Golf Las Brisas, Santana Golf & Country Club.
-
 ## Sevilla
 
-Pendientes de buscar: Campo de Golf de Pineda, Club de Golf "Hato Verde", Club de Golf "Hato Verde", Club Zaudín Golf, Escuela Pública de Golf La Cartuja, Las Minas Golf, Real Club de Golf de Sevilla.
+#### Real Club Pineda de Sevilla
+
+Sevilla · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 4 | 8 | 323 | 316 | 253 |
+| 2 | 4 | 6 | 342 | 330 | 294 |
+| 3 | 4 | 16 | 293 | 276 | 265 |
+| 4 | 5 | 18 | 463 | 424 | 388 |
+| 5 | 3 | 10 | 144 | 139 | 134 |
+| 6 | 4 | 14 | 326 | 302 | 283 |
+| 7 | 4 | 4 | 436 | 394 | 322 |
+| 8 | 5 | 2 | 509 | 435 | 429 |
+| 9 | 3 | 12 | 162 | 145 | 125 |
+| 10 | 4 | 1 | 387 | 376 | 334 |
+| 11 | 4 | 7 | 338 | 322 | 275 |
+| 12 | 5 | 15 | 479 | 448 | 367 |
+| 13 | 3 | 13 | 124 | 120 | 110 |
+| 14 | 4 | 17 | 280 | 252 | 229 |
+| 15 | 4 | 3 | 344 | 321 | 289 |
+| 16 | 3 | 9 | 156 | 138 | 121 |
+| 17 | 5 | 11 | 461 | 453 | 415 |
+| 18 | 4 | 5 | 391 | 368 | 311 |
+
+Valor de campo / slope: blancas (H) 71.3 / 135; amarillas (H) 69.5 / 129; rojas (M) 71.1 / 126
+
+Fuentes: [otra web](https://www.softline.golf/campo/352), [federación](https://rfegolf.es/club/real_club_pineda_de_sevilla.html?id=277)
+
+Notas: Datos de Softline. El orden de hándicap difiere entre fuentes (RFEG en inglés: 7 5 11 13 9 15 1 3 17 8 6 ... ; GolfPass otro); verificar. Existen más barras (negras, azules).
+
+#### Club Hato Verde
+
+Guillena · Completa · [web](https://www.clubhatoverde.es/)
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 5 | 1 | 475 |
+| 2 | 4 | 11 | 316 |
+| 3 | 4 | 13 | 320 |
+| 4 | 4 | 7 | 328 |
+| 5 | 3 | 9 | 168 |
+| 6 | 4 | 3 | 300 |
+| 7 | 3 | 17 | 139 |
+| 8 | 5 | 5 | 444 |
+| 9 | 3 | 15 | 137 |
+| 10 | 5 | 8 | 446 |
+| 11 | 3 | 18 | 126 |
+| 12 | 5 | 10 | 506 |
+| 13 | 4 | 4 | 428 |
+| 14 | 4 | 6 | 382 |
+| 15 | 3 | 12 | 195 |
+| 16 | 4 | 2 | 374 |
+| 17 | 4 | 16 | 246 |
+| 18 | 4 | 14 | 330 |
+
+Fuentes: [otra web](https://www.softline.golf/campo/252), [federación](https://rfegolf.es/club/club_hato_verde?id=366)
+
+Notas: Entrada duplicada en OSM del mismo club (mismos datos en ambas; una podría ser la zona de campo corto). La web del club habla de par 70, la federación par 71. VC/slope contradictorios (blancas 72.6/139 UGOLF, 69.7/119 GolfPass); nulos.
+
+#### Club Hato Verde
+
+Guillena · Completa · [web](https://www.clubhatoverde.es/)
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Blancas |
+|:---:|:---:|:---:|---:|
+| 1 | 5 | 1 | 475 |
+| 2 | 4 | 11 | 316 |
+| 3 | 4 | 13 | 320 |
+| 4 | 4 | 7 | 328 |
+| 5 | 3 | 9 | 168 |
+| 6 | 4 | 3 | 300 |
+| 7 | 3 | 17 | 139 |
+| 8 | 5 | 5 | 444 |
+| 9 | 3 | 15 | 137 |
+| 10 | 5 | 8 | 446 |
+| 11 | 3 | 18 | 126 |
+| 12 | 5 | 10 | 506 |
+| 13 | 4 | 4 | 428 |
+| 14 | 4 | 6 | 382 |
+| 15 | 3 | 12 | 195 |
+| 16 | 4 | 2 | 374 |
+| 17 | 4 | 16 | 246 |
+| 18 | 4 | 14 | 330 |
+
+Fuentes: [otra web](https://www.softline.golf/campo/252), [federación](https://rfegolf.es/club/club_hato_verde?id=366)
+
+Notas: Entrada duplicada en OSM del mismo club (mismos datos en ambas; una podría ser la zona de campo corto). La web del club habla de par 70, la federación par 71. VC/slope contradictorios (blancas 72.6/139 UGOLF, 69.7/119 GolfPass); nulos.
+
+#### Club Zaudín Golf
+
+Bormujos / Mairena del Aljarafe / Tomares · Completa · [web](https://www.clubzaudingolf.com/)
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 16 | 326 | 317 | 282 | 275 |
+| 2 | 4 | 6 | 364 | 345 | 314 | 274 |
+| 3 | 3 | 2 | 188 | 156 | 128 | 123 |
+| 4 | 5 | 14 | 492 | 477 | 439 | 394 |
+| 5 | 4 | 4 | 359 | 341 | 314 | 288 |
+| 6 | 4 | 10 | 366 | 356 | 329 | 318 |
+| 7 | 4 | 12 | 365 | 352 | 329 | 325 |
+| 8 | 5 | 18 | 461 | 453 | 423 | 414 |
+| 9 | 3 | 8 | 182 | 165 | 146 | 135 |
+| 10 | 4 | 5 | 380 | 360 | 331 | 289 |
+| 11 | 3 | 7 | 200 | 162 | 158 | 119 |
+| 12 | 5 | 15 | 458 | 450 | 430 | 426 |
+| 13 | 4 | 9 | 362 | 346 | 329 | 272 |
+| 14 | 4 | 11 | 353 | 339 | 314 | 308 |
+| 15 | 4 | 13 | 364 | 352 | 326 | 320 |
+| 16 | 3 | 17 | 165 | 152 | 128 | 123 |
+| 17 | 4 | 1 | 398 | 373 | 347 | 298 |
+| 18 | 4 | 3 | 409 | 373 | 331 | 286 |
+
+Valor de campo / slope: blancas (H) 72.6 / 126; amarillas (H) 70.7 / 128; rojas (M) 71.1 / 124
+
+Fuentes: [otra web](https://www.softline.golf/campo/257), [federación](https://rfegolf.es/club/club_zaudin_golf?id=336), [federación](https://rfegolf.livegolfscoring.es/campo/zaudin-golf)
+
+Notas: Metros de Softline. La federación tiene otra tabla de 6403 m (barra sin nombre) y torneos con 74.1/130; conviene verificar con el club.
+
+#### Escuela Pública La Cartuja
+
+Santiponce · Completa
+
+**Principal** · par 29
+
+| Hoyo | Par | Hcp | Amarillas |
+|:---:|:---:|:---:|---:|
+| 1 | 4 | 3 | 277 |
+| 2 | 3 | 5 | 144 |
+| 3 | 3 | 13 | 117 |
+| 4 | 3 | 12 | 101 |
+| 5 | 3 | 10 | 126 |
+| 6 | 3 | 15 | 93 |
+| 7 | 4 | 2 | 270 |
+| 8 | 3 | 11 | 76 |
+| 9 | 3 | 9 | 124 |
+
+Fuentes: [federación](https://rfegolf.es/club/escuela-publica-la-cartuja)
+
+Notas: Hándicaps tal como figuran en la tarjeta de la federación (numeración sobre 18), asociados allí a la barra de 1169 m. GolfPass da otros metros y hándicaps.
+
+#### Las Minas Golf
+
+Aznalcázar · Completa
+
+**Principal** · par 36
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 5 | 336 | 331 | 298 | 278 |
+| 2 | 5 | 2 | 457 | 455 | 393 | 377 |
+| 3 | 3 | 8 | 164 | 160 | 141 | 133 |
+| 4 | 4 | 4 | 366 | 362 | 317 | 299 |
+| 5 | 4 | 9 | 283 | 283 | 265 | 250 |
+| 6 | 4 | 7 | 342 | 340 | 289 | 275 |
+| 7 | 4 | 3 | 357 | 354 | 307 | 299 |
+| 8 | 3 | 6 | 158 | 156 | 113 | 103 |
+| 9 | 5 | 1 | 492 | 490 | 453 | 448 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/las-minas-golf)
+
+Notas: Fuente única de terceros por hoyo; los totales coinciden con GolfPass. VC/slope discrepan entre fuentes; nulos.
+
+#### Real Club Sevilla Golf
+
+Alcalá de Guadaíra · Completa
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Negras | Blancas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 14 | 364 | 346 |
+| 2 | 4 | 2 | 413 | 388 |
+| 3 | 3 | 12 | 154 | 148 |
+| 4 | 4 | 6 | 399 | 390 |
+| 5 | 5 | 18 | 470 | 438 |
+| 6 | 4 | 4 | 413 | 384 |
+| 7 | 3 | 8 | 211 | 185 |
+| 8 | 4 | 16 | 347 | 328 |
+| 9 | 5 | 10 | 499 | 485 |
+| 10 | 4 | 11 | 386 | 360 |
+| 11 | 3 | 9 | 181 | 164 |
+| 12 | 4 | 15 | 347 | 330 |
+| 13 | 5 | 17 | 473 | 453 |
+| 14 | 4 | 5 | 392 | 376 |
+| 15 | 4 | 1 | 400 | 388 |
+| 16 | 5 | 13 | 478 | 460 |
+| 17 | 3 | 7 | 207 | 195 |
+| 18 | 4 | 3 | 395 | 367 |
+
+Fuentes: [federación](https://rfegolf.es/en/club/real-club-sevilla-golf), [federación](https://rfegolf.livegolfscoring.es/campo/real-club-sevilla-golf)
+
+Notas: Color de las barras de 6529/6185 m ambiguo: la tabla federativa los da como negras/blancas, noticias RFEG llaman blancas a los 6529 m. VC/slope contradictorios (74.4/135, 75.1/139, 81.8/144); nulos.

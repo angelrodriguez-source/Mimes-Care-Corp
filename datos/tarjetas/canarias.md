@@ -508,4 +508,382 @@ Notas: La barra RFEG de 5646 m no tiene color indicado (difiere de amarillas sol
 
 ## Santa Cruz de Tenerife
 
-Pendientes de buscar: Abama Golf, Amarilla Golf, Buenavista Golf, Campo de Golf La Rosaleda, Campo Los Lagos, Campo Prácticas, Centro de Golf Los Palos, Golf Costa Adeje, Golf del Sur, Golf las Américas, Grand Hotel Callao Pitch & Putt, Real Club de Golf de Tenerife, Tecina Golf, Tecina Golf.
+#### Abama Golf
+
+Guía de Isora · Completa · [web](https://www.abamagolf.com)
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 4 | 9 | 319 | 293 | 276 | 256 |
+| 2 | 4 | 7 | 356 | 265 | 251 | 238 |
+| 3 | 5 | 11 | 525 | 502 | 477 | 451 |
+| 4 | 3 | 5 | 210 | 182 | 173 | 142 |
+| 5 | 4 | 13 | 307 | 300 | 291 | 284 |
+| 6 | 5 | 15 | 443 | 423 | 395 | 370 |
+| 7 | 3 | 17 | 141 | 130 | 120 | 108 |
+| 8 | 4 | 1 | 413 | 387 | 351 | 326 |
+| 9 | 4 | 3 | 413 | 390 | 356 | 323 |
+| 10 | 5 | 12 | 483 | 463 | 444 | 422 |
+| 11 | 4 | 10 | 343 | 324 | 305 | 288 |
+| 12 | 3 | 14 | 180 | 152 | 135 | 103 |
+| 13 | 4 | 16 | 279 | 276 | 258 | 234 |
+| 14 | 3 | 18 | 193 | 147 | 127 | 124 |
+| 15 | 4 | 4 | 378 | 349 | 316 | 287 |
+| 16 | 4 | 6 | 384 | 349 | 327 | 298 |
+| 17 | 5 | 8 | 502 | 452 | 426 | 363 |
+| 18 | 4 | 2 | 403 | 385 | 369 | 334 |
+
+Valor de campo / slope: blancas 74.4 / 136; amarillas 71.8 / 136; azules 76 / 143; rojas 72 / 131
+
+Fuentes: [otra web](https://www.golfify.io/courses/abama-golf), [otra web](https://www.allsquaregolf.com/golf-courses/spain/abama-golf), [web del club](https://www.abamagolf.com/images/campo/WebScorecard.pdf), [federación](https://rfegolf.es/en/club/campo-de-golf-abama)
+
+Notas: Hoyo 2 blancas: 356 m (web del club y golfify, total 6272) frente a 365 m (PDF del club y AllSquare, total 6281). Azules tomadas de RFEG. La ficha RFEG da otros índices y valoraciones (blancas VC 81.0/144) sin indicar sexo; se conserva el hándicap de la tarjeta del club/AllSquare. Sexo de las valoraciones no indicado.
+
+#### Amarilla Golf & Country Club
+
+San Miguel de Abona · Completa
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 5 | 4 | 510 | 462 | 402 |
+| 2 | 4 | 16 | 325 | 300 | 270 |
+| 3 | 3 | 10 | 173 | 155 | 130 |
+| 4 | 4 | 6 | 379 | 360 | 341 |
+| 5 | 3 | 18 | 136 | 118 | 106 |
+| 6 | 5 | 12 | 501 | 478 | 437 |
+| 7 | 4 | 8 | 351 | 331 | 246 |
+| 8 | 3 | 14 | 115 | 100 | 81 |
+| 9 | 4 | 2 | 354 | 345 | 245 |
+| 10 | 5 | 11 | 484 | 450 | 382 |
+| 11 | 4 | 5 | 368 | 348 | 279 |
+| 12 | 4 | 9 | 387 | 363 | 340 |
+| 13 | 4 | 3 | 375 | 344 | 315 |
+| 14 | 4 | 1 | 412 | 388 | 320 |
+| 15 | 3 | 17 | 132 | 121 | 108 |
+| 16 | 4 | 7 | 358 | 335 | 302 |
+| 17 | 3 | 13 | 157 | 140 | 118 |
+| 18 | 5 | 15 | 462 | 450 | 434 |
+
+Valor de campo / slope: blancas 78.6 / 141; amarillas 75.8 / 131; rojas 70.9 / 124; rojas 66.3 / 108
+
+Fuentes: [federación](https://rfeg.es/club/amarilla_golf_club?id=468)
+
+Notas: RFEG no etiqueta colores; asignados por total (blancas 5979, amarillas 5588, rojas 4856). Las valoraciones de 5979/5588 parecen femeninas (otra web da VC 72/124 para blancas). La tabla de rojas tiene otro hándicap: 2 10 12 4 18 6 14 16 8 11 9 5 1 7 17 3 15 13. Pitch & putt anexo de 9 hoyos sin datos.
+
+#### Buenavista Golf
+
+Buenavista del Norte · Completa · [web](https://buenavistagolf.es/)
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 5 | 7 | 500 | 472 | 458 | 440 |
+| 2 | 3 | 17 | 126 | 122 | 113 | 96 |
+| 3 | 4 | 15 | 320 | 317 | 301 | 297 |
+| 4 | 3 | 9 | 185 | 178 | 153 | 139 |
+| 5 | 5 | 13 | 445 | 440 | 417 | 391 |
+| 6 | 4 | 3 | 424 | 393 | 361 | 347 |
+| 7 | 4 | 1 | 381 | 367 | 347 | 295 |
+| 8 | 3 | 5 | 206 | 193 | 179 | 170 |
+| 9 | 5 | 11 | 468 | 441 | 414 | 388 |
+| 10 | 5 | 18 | 500 | 468 | 461 | 430 |
+| 11 | 4 | 2 | 382 | 363 | 335 | 311 |
+| 12 | 3 | 16 | 144 | 134 | 124 | 106 |
+| 13 | 5 | 12 | 457 | 444 | 415 | 398 |
+| 14 | 4 | 10 | 334 | 325 | 275 | 243 |
+| 15 | 3 | 8 | 221 | 185 | 158 | 149 |
+| 16 | 4 | 6 | 313 | 304 | 285 | 249 |
+| 17 | 3 | 4 | 175 | 165 | 115 | 107 |
+| 18 | 5 | 14 | 438 | 436 | 400 | 376 |
+
+Valor de campo / slope: blancas 71.4 / 127; amarillas 70.2 / 124; azules 73.6 / 123; rojas 71.3 / 119
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/buenavista-golf), [federación](https://rfegolf.es/en/club/buenavista-golf)
+
+Notas: Totales 6019/5747/5311/4932 coinciden con la RFEG; el detalle por hoyo es de AllSquare. La RFEG muestra otra tabla de 6001 m. El club cita también 6150 m.
+
+#### Golf La Rosaleda
+
+Puerto de la Cruz · Completa
+
+**Pitch & Putt** · par 54
+
+| Hoyo | Par | Hcp | Sin especificar |
+|:---:|:---:|:---:|---:|
+| 1 | 3 | 11 | 68 |
+| 2 | 3 | 7 | 56 |
+| 3 | 3 | 12 | 60 |
+| 4 | 3 | 1 | 61 |
+| 5 | 3 | 9 | 45 |
+| 6 | 3 | 5 | 63 |
+| 7 | 3 | 6 | 45 |
+| 8 | 3 | 10 | 59 |
+| 9 | 3 | 14 | 46 |
+| 10 | 3 | 15 | 56 |
+| 11 | 3 | 8 | 47 |
+| 12 | 3 | 4 | 82 |
+| 13 | 3 | 2 | 57 |
+| 14 | 3 | 13 | 40 |
+| 15 | 3 | 18 | 44 |
+| 16 | 3 | 16 | 46 |
+| 17 | 3 | 3 | 85 |
+| 18 | 3 | 17 | 40 |
+
+Valor de campo / slope: sin especificar 50.1 / 65; sin especificar 49.0 / 57
+
+Fuentes: [federación](https://rfegolf.es/club/golf_la_rosaleda_sl?id=470)
+
+Notas: Pitch & putt de 9 hoyos jugado a doble vuelta (18 salidas). RFEG no etiqueta color de barras; dos valoraciones para las mismas distancias (probablemente por sexo).
+
+#### Golf Costa Adeje - Campo Los Lagos
+
+Adeje · Completa · [web](https://www.golfcostaadeje.com/)
+
+**Los Lagos** · par 33
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 4 | 1 | 258 | 249 |
+| 2 | 5 | 17 | 456 | 412 |
+| 3 | 4 | 9 | 271 | 209 |
+| 4 | 3 | 15 | 81 | 81 |
+| 5 | 4 | 5 | 324 | 300 |
+| 6 | 3 | 11 | 160 | 150 |
+| 7 | 3 | 13 | 118 | 91 |
+| 8 | 4 | 7 | 292 | 234 |
+| 9 | 3 | 3 | 168 | 143 |
+
+Valor de campo / slope: amarillas (H) 31.5 / 112; rojas (M) 31.3 / 105
+
+Fuentes: [federación](https://rfegolf.es/en/club/golf-costa-adeje), [web del club](https://www.golfcostaadeje.com/wp-content/uploads/2023/09/SlopeLosLagos.pdf)
+
+Notas: Recorrido de 9 hoyos del club Golf Costa Adeje. Valor/slope de 9 hoyos. Hándicap de la federación; discrepa de GolfPass (2 1 5 8 9 3 6 7 4) y Hole19 (1 9 5 8 3 6 7 4 2), y el club anuncia tarjeta nueva 2026: conviene verificar.
+
+#### Campo Prácticas
+
+Adeje · No es un campo. Zona de prácticas junto a Golf Costa Adeje (coordenadas contiguas); no es un recorrido. No se buscó tarjeta propia.
+
+#### Centro de Golf Los Palos
+
+Arona · Completa · [web](https://golflospalos.com/)
+
+**Principal** · par 27
+
+| Hoyo | Par | Hcp | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|
+| 1 | 3 | 6 | 97 | 84 |
+| 2 | 3 | 8 | 84 | 78 |
+| 3 | 3 | 3 | 116 | 101 |
+| 4 | 3 | 1 | 142 | 110 |
+| 5 | 3 | 2 | 105 | 86 |
+| 6 | 3 | 5 | 91 | 62 |
+| 7 | 3 | 7 | 121 | 104 |
+| 8 | 3 | 9 | 92 | 82 |
+| 9 | 3 | 4 | 103 | 88 |
+
+Fuentes: [web del club](https://golflospalos.com/el-campo-de-golf/?lang=en), [otra web](https://www.allsquaregolf.com/golf-courses/spain/centro-de-golf-los-palos)
+
+Notas: La web del club se contradice (otra página da 979/890 m, hoyo 3 de 131 m). Las tablas de la RFEG difieren en hándicap (hoyo 1: 11) y metros, y no se pudieron extraer completas; se usa la tabla hoyo a hoyo del club.
+
+#### Golf Costa Adeje
+
+Adeje · Completa · [web](https://www.golfcostaadeje.com/)
+
+**Championship** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 5 | 5 | 493 | 477 | 463 | 372 |
+| 2 | 3 | 17 | 130 | 113 | 108 | 93 |
+| 3 | 5 | 13 | 523 | 512 | 490 | 429 |
+| 4 | 4 | 7 | 420 | 406 | 360 | 325 |
+| 5 | 3 | 15 | 131 | 124 | 91 | 85 |
+| 6 | 4 | 9 | 343 | 324 | 298 | 275 |
+| 7 | 3 | 3 | 170 | 157 | 122 | 94 |
+| 8 | 5 | 11 | 513 | 482 | 449 | 411 |
+| 9 | 4 | 1 | 391 | 372 | 350 | 301 |
+| 10 | 3 | 4 | 220 | 198 | 190 | 166 |
+| 11 | 5 | 12 | 477 | 461 | 396 | 353 |
+| 12 | 4 | 8 | 367 | 317 | 298 | 259 |
+| 13 | 5 | 14 | 474 | 467 | 413 | 384 |
+| 14 | 3 | 10 | 144 | 131 | 131 | 106 |
+| 15 | 4 | 6 | 380 | 364 | 343 | 303 |
+| 16 | 3 | 18 | 173 | 154 | 144 | 126 |
+| 17 | 4 | 2 | 408 | 401 | 347 | 326 |
+| 18 | 5 | 16 | 501 | 470 | 448 | 436 |
+
+Valor de campo / slope: blancas 73.5 / 138; amarillas 71.9 / 134; azules 69.4 / 125; rojas 66.7 / 116
+
+Fuentes: [federación](https://rfegolf.es/en/club/golf-costa-adeje)
+
+Notas: Solo el campo Championship; Los Lagos va en su propia entrada. Colores de barra deducidos (1golf confirma 5930 amarillas); la federación no los rotula. La Federación Canaria cita 6203 m.
+
+#### Golf del Sur
+
+San Miguel de Abona · A medias · [web](https://golfdelsur.es)
+
+**18 hoyos (segunda vuelta Links)** · par 72
+
+| Hoyo | Par | Hcp | Sin especificar |
+|:---:|:---:|:---:|---:|
+| 1 | 4 | 6 | 333 |
+| 2 | 3 | 14 | 133 |
+| 3 | 5 | 4 | 476 |
+| 4 | 4 | 8 | 246 |
+| 5 | 5 | 16 | 485 |
+| 6 | 4 | 12 | 329 |
+| 7 | 4 | 2 | 335 |
+| 8 | 3 | 18 | 163 |
+| 9 | 4 | 10 | 357 |
+| 10 | 4 | 5 | 332 |
+| 11 | 3 | 17 | 161 |
+| 12 | 5 | 1 | 504 |
+| 13 | 5 | 11 | 434 |
+| 14 | 4 | 7 | 355 |
+| 15 | 4 | 3 | 362 |
+| 16 | 4 | 9 | 354 |
+| 17 | 4 | 15 | 243 |
+| 18 | 3 | 13 | 173 |
+
+Valor de campo / slope: sin especificar 71.9 / 135; sin especificar 78.5 / 141
+
+Fuentes: [federación](https://rfegolf.es/club/golf_del_sur?id=467), [otra web](https://www.allsquaregolf.com/golf-courses/spain/golf-del-sur)
+
+Notas: 27 hoyos (Norte, Sur, Links); solo una combinación de 18. Hoyos 10-18 parecen ser Links; la otra vuelta no se identifica como Norte o Sur; falta el tercer recorrido. Color de barras no indicado. AllSquare da otra tarjeta (blancas 5764, amarillas 5570, rojas 5078; Links primero, hándicap por vueltas de 9).
+
+#### Golf Las Américas
+
+Arona · Completa · [web](https://www.golflasamericas.com/)
+
+**Principal** · par 72
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Azules | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|---:|
+| 1 | 5 | 7 | 449 | 440 | 396 | 390 |
+| 2 | 4 | 3 | 381 | 373 | 329 | 318 |
+| 3 | 4 | 5 | 390 | 381 | 320 | 315 |
+| 4 | 4 | 15 | 255 | 248 | 215 | 203 |
+| 5 | 3 | 9 | 194 | 178 | 149 | 146 |
+| 6 | 4 | 1 | 431 | 414 | 365 | 363 |
+| 7 | 5 | 13 | 456 | 444 | 404 | 396 |
+| 8 | 3 | 17 | 168 | 161 | 139 | 131 |
+| 9 | 4 | 11 | 355 | 353 | 318 | 315 |
+| 10 | 4 | 4 | 434 | 418 | 365 | 358 |
+| 11 | 3 | 18 | 166 | 150 | 121 | 110 |
+| 12 | 4 | 6 | 320 | 307 | 280 | 272 |
+| 13 | 3 | 16 | 140 | 132 | 126 | 113 |
+| 14 | 4 | 14 | 258 | 251 | 219 | 207 |
+| 15 | 4 | 2 | 410 | 400 | 365 | 354 |
+| 16 | 5 | 12 | 449 | 442 | 395 | 387 |
+| 17 | 4 | 8 | 314 | 308 | 269 | 266 |
+| 18 | 5 | 10 | 469 | 460 | 398 | 382 |
+
+Valor de campo / slope: blancas 71.4 / 126; amarillas 70.4 / 124; azules 72.3 / 127
+
+Fuentes: [web del club](https://www.golflasamericas.com/en/the-course/), [federación](https://rfegolf.es/en/club/campo-de-golf-las-americas)
+
+Notas: Colores deducidos: los totales 6039/5860/5173/5026 coinciden con las tablas federativas. La web del club cita 6051 m.
+
+#### Grand Hotel Callao Pitch & Putt
+
+Adeje · Sin datos. Consta un pitch & putt de 9 hoyos del hotel, pero no se encontró tarjeta.
+
+#### Real Club de Golf de Tenerife
+
+Tacoronte · Completa
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 4 | 4 | 371 | 348 | 307 |
+| 2 | 3 | 6 | 206 | 194 | 168 |
+| 3 | 4 | 10 | 300 | 274 | 239 |
+| 4 | 4 | 2 | 355 | 347 | 310 |
+| 5 | 5 | 14 | 440 | 434 | 392 |
+| 6 | 4 | 18 | 251 | 246 | 198 |
+| 7 | 3 | 16 | 126 | 111 | 97 |
+| 8 | 4 | 12 | 316 | 307 | 286 |
+| 9 | 4 | 8 | 369 | 369 | 321 |
+| 10 | 5 | 1 | 429 | 419 | 382 |
+| 11 | 3 | 13 | 168 | 157 | 144 |
+| 12 | 4 | 3 | 352 | 336 | 282 |
+| 13 | 4 | 15 | 325 | 310 | 295 |
+| 14 | 3 | 5 | 190 | 165 | 139 |
+| 15 | 5 | 7 | 543 | 519 | 495 |
+| 16 | 3 | 11 | 174 | 164 | 140 |
+| 17 | 4 | 9 | 337 | 324 | 308 |
+| 18 | 5 | 17 | 488 | 479 | 447 |
+
+Valor de campo / slope: blancas 70.8 / 129; amarillas 69.6 / 130; rojas 71.8 / 122
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/real-club-de-golf-de-tenerife), [otra web](https://www.golfify.io/courses/real-club-de-golf-de-tenerife), [otra web](https://www.golfpass.com/travel-advisor/courses/23286-real-golf-club-de-tenerife/scorecard-and-layout)
+
+Notas: Ficha RFEG incoherente (varias tablas, totales 5766/5154/4910), no usada para metros. GolfPass da VC/slope 71.5/139, 70.1/137, 72.2/133 y rojas algo distintas en algún hoyo (hoyo 6: 217).
+
+#### Tecina Golf
+
+San Sebastián de la Gomera · Completa
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 4 | 6 | 420 | 389 | 364 |
+| 2 | 4 | 14 | 334 | 310 | 286 |
+| 3 | 5 | 8 | 500 | 478 | 459 |
+| 4 | 3 | 10 | 170 | 148 | 130 |
+| 5 | 4 | 2 | 434 | 400 | 367 |
+| 6 | 4 | 4 | 385 | 354 | 310 |
+| 7 | 5 | 12 | 476 | 448 | 421 |
+| 8 | 3 | 16 | 196 | 168 | 135 |
+| 9 | 4 | 18 | 242 | 235 | 201 |
+| 10 | 4 | 3 | 363 | 342 | 336 |
+| 11 | 3 | 17 | 160 | 145 | 116 |
+| 12 | 4 | 5 | 391 | 375 | 345 |
+| 13 | 4 | 11 | 383 | 291 | 273 |
+| 14 | 3 | 15 | 213 | 189 | 172 |
+| 15 | 4 | 13 | 378 | 340 | 307 |
+| 16 | 4 | 1 | 431 | 396 | 362 |
+| 17 | 5 | 7 | 459 | 448 | 413 |
+| 18 | 4 | 9 | 408 | 385 | 364 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/tecina-golf)
+
+Notas: Fuente única de tercero (total blancas coincide con GolfPass, cuyas distancias por hoyo no cuadran). Otras webs dan rojas 5217 y blancas 6291/6205. Entrada duplicada en OSM del mismo campo.
+
+#### Tecina Golf
+
+San Sebastián de la Gomera · Completa
+
+**Principal** · par 71
+
+| Hoyo | Par | Hcp | Blancas | Amarillas | Rojas |
+|:---:|:---:|:---:|---:|---:|---:|
+| 1 | 4 | 6 | 420 | 389 | 364 |
+| 2 | 4 | 14 | 334 | 310 | 286 |
+| 3 | 5 | 8 | 500 | 478 | 459 |
+| 4 | 3 | 10 | 170 | 148 | 130 |
+| 5 | 4 | 2 | 434 | 400 | 367 |
+| 6 | 4 | 4 | 385 | 354 | 310 |
+| 7 | 5 | 12 | 476 | 448 | 421 |
+| 8 | 3 | 16 | 196 | 168 | 135 |
+| 9 | 4 | 18 | 242 | 235 | 201 |
+| 10 | 4 | 3 | 363 | 342 | 336 |
+| 11 | 3 | 17 | 160 | 145 | 116 |
+| 12 | 4 | 5 | 391 | 375 | 345 |
+| 13 | 4 | 11 | 383 | 291 | 273 |
+| 14 | 3 | 15 | 213 | 189 | 172 |
+| 15 | 4 | 13 | 378 | 340 | 307 |
+| 16 | 4 | 1 | 431 | 396 | 362 |
+| 17 | 5 | 7 | 459 | 448 | 413 |
+| 18 | 4 | 9 | 408 | 385 | 364 |
+
+Fuentes: [otra web](https://www.allsquaregolf.com/golf-courses/spain/tecina-golf)
+
+Notas: Fuente única de tercero (total blancas coincide con GolfPass, cuyas distancias por hoyo no cuadran). Otras webs dan rojas 5217 y blancas 6291/6205. Entrada duplicada en OSM del mismo campo.
