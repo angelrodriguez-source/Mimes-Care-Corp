@@ -44,6 +44,12 @@ quien lo cambio, historial, aviso de repetidos y retirar el que sobra) y el cent
 green de cada hoyo en la ficha del campo, con los que trae OpenStreetMap ya puestos.
 Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Seccion Campos».
 
+Sin tocar la base ni la app: **greens aportados**. El fichero de greens y salidas de 213
+campos (`datos/greens-campos-espana.md`) se suma al catalogo: rellena los hoyos que el
+mapa no numeraba (unos 300 greens en un centenar de campos, y el doble de campos con los
+18) sin cambiar los que ya habia. Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), «Greens
+aportados».
+
 Con la v24: **mensajes en «Peña»**: chat del grupo, mensajes para uno a la vista de todos
 y conversaciones privadas, con aviso de sin leer en la barra y envio sin cobertura.
 Una revision independiente no consiguio leer un privado ajeno desde la app y encontro
@@ -206,6 +212,13 @@ rechazada por falta de sitio se puede reintentar.
   el green no esta dibujado se usa el final del trazado del hoyo, que puede no ser el
   centro. Un club con dos recorridos en el mismo recinto se queda sin greens del mapa
   (no se sabe de cual es cada hoyo)
+- [ ] Greens aportados que se han quedado fuera, por si alguien los confirma en el campo:
+  las filas «dudoso» y «deducido», los clubes con varios recorridos y los que salen en dos
+  bloques (`scripts/greens-aportados.py` dice cuales al pasarlo). En Sancti Petri Hills y
+  La Hacienda Links el fichero y el mapa no coinciden: se ha dejado lo que habia, sin
+  saber cual acierta
+- [ ] Las salidas de amarillas del fichero de greens no se usan: servirian para que el
+  Caddy diga lo que mide el hoyo desde la salida o para dibujarlo
 - [ ] Un hoyo dibujado al reves en el mapa y sin el contorno de su green no se detecta:
   su «green» sale en la salida. Se corrige a mano en la ficha
 - [ ] Una plantilla de partida cuyo campo se ha retirado cae sin avisar en otro campo

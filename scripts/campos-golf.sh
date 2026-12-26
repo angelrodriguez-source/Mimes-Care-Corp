@@ -15,6 +15,8 @@
 #   GREENS=1            1 = tercera consulta para el centro de cada green (si falla
 #                       se sigue sin ella y no se escribe greens-v1.json).
 #   SIN_RED=1           No descarga: reutiliza DIR_SALIDA/crudo/*.json (pruebas).
+#   APORTADOS=ruta      Greens que el mapa no numera (los deja scripts/greens-aportados.py).
+#                       Por defecto datos/greens-aportados.json; vacio = sin ellos.
 #   OVERPASS_URLS="..." Servidores Overpass, separados por espacios.
 #
 # Salida:
@@ -22,7 +24,7 @@
 #   DIR_SALIDA/greens-v1.json   [{"s":[lat,lon],"g":{"1":[lat,lon],...}}]: de cada campo
 #                               (por su centro, el mismo de campos.json) el centro
 #                               del green de cada hoyo, 5 decimales. Solo los campos
-#                               con algun hoyo numerado en el mapa
+#                               con algun hoyo numerado en el mapa o aportado
 #   DIR_SALIDA/ATRIBUCION.txt   Aviso de la licencia ODbL: acompana siempre a los JSON
 #   DIR_SALIDA/crudo/           Respuestas de Overpass sin procesar
 #
@@ -42,6 +44,7 @@ PAISES="${PAISES:-ES PT AD}"
 ENRIQUECER="${ENRIQUECER:-1}"
 GREENS="${GREENS:-1}"
 SIN_RED="${SIN_RED:-0}"
+APORTADOS="${APORTADOS-$(dirname "$0")/../datos/greens-aportados.json}"
 OVERPASS_URLS="${OVERPASS_URLS:-https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter}"
 # User-Agent generico: no identifica ni al proyecto ni a personas.
 UA="campos-golf/1.0 (script; curl)"
@@ -167,10 +170,10 @@ fi
 
 # --- Proceso -----------------------------------------------------------------
 
-python3 -I - "$CRUDO" "$SALIDA" "$PAISES" <<'PY'
+python3 -I - "$CRUDO" "$SALIDA" "$PAISES" "$APORTADOS" <<'PY'
 import gzip, json, math, os, re, sys, unicodedata
 
-crudo, salida, paises = sys.argv[1], sys.argv[2], sys.argv[3].split()
+crudo, salida, paises, aportados = sys.argv[1], sys.argv[2], sys.argv[3].split(), sys.argv[4]
 
 RE_MINIGOLF = re.compile(r"mini\s*-?\s*golf|miniature|golfito|crazy\s*golf", re.I)
 RE_PP = re.compile(r"pitch\s*(&|and|y|i|e|'?n'?|\+)\s*putt|\bp\s*&\s*p\b|\bpar\s*-?\s*3\b|\bpares\s*3\b", re.I)
@@ -180,6 +183,12 @@ HOYOS_PLAUSIBLES = {9, 18, 27, 36, 45, 54}
 GREEN_CERCA_M = 30
 # Y hasta aqui del principio, el hoyo esta dibujado al reves (del green a la salida)
 GREEN_ENCIMA_M = 15
+# Hasta aqui del centro de un campo, un aporte de greens es de ese campo
+APORTE_CERCA_M = 150
+# A mas de esto, el aporte y el mapa hablan de greens distintos...
+APORTE_DISTINTO_M = 30
+# ...y con mas hoyos asi que estos, su numeracion no es la del mapa: no entra
+APORTE_CHOQUES = 2
 
 
 def norm(s):
@@ -331,9 +340,27 @@ def cargar(nombre):
         return json.load(f).get("elements", [])
 
 
+def leer_aportes(ruta):
+    """Los greens aportados: [(nombre, centro, {hoyo: punto}, confirmado)]. Un fichero
+    que no se entiende para el catalogo: publicar sin ellos seria ir a peor."""
+    if not ruta:
+        return []
+    with open(ruta, encoding="utf-8") as f:
+        lista = json.load(f)
+    punto = lambda p: (float(p[0]), float(p[1])) if len(p) == 2 else None
+    aportes = [(a["n"], punto(a["s"]), {int(n): punto(p) for n, p in a["g"].items()},
+                a.get("f") is True) for a in lista]
+    for nombre, centro, greens, _ in aportes:
+        if not centro or not all(1 <= n <= 18 and p and abs(p[0]) <= 90 and abs(p[1]) <= 180
+                                 for n, p in greens.items()):
+            raise ValueError(f"aporte de greens mal escrito: {nombre}")
+    return aportes
+
+
+aportes = leer_aportes(aportados)
 stats = {"elementos": 0, "sin_nombre": 0, "minigolf": 0, "duplicados": 0,
          "h_etiqueta": 0, "h_contado": 0, "g_contorno": 0, "g_trazado": 0,
-         "g_repetidos": 0}
+         "g_repetidos": 0, "g_aportado": 0}
 # Paises con campos de los que no ha llegado (o no se ha podido leer) la consulta G
 sin_greens = []
 candidatos = []
@@ -523,6 +550,33 @@ datos = json.dumps(salida_json, ensure_ascii=False, separators=(",", ":")).encod
 with open(os.path.join(salida, "campos.json"), "wb") as f:
     f.write(datos + b"\n")
 
+# Greens aportados: rellenan los hoyos que el mapa no numera. Solo los confirmados en
+# el campo mandan sobre el mapa; el resto, si no casa con lo que el mapa si numera, o
+# si no se sabe de que campo es, se queda fuera.
+por_campo, sin_entrar = {}, []
+for nombre, centro, greens, confirmado in aportes:
+    d, i = min(((dist_m(*centro, x["lat"], x["lon"]), i) for i, x in enumerate(finales)))
+    if d > APORTE_CERCA_M:
+        sin_entrar.append(f"{nombre} (no esta en el catalogo)")
+    else:
+        por_campo.setdefault(i, []).append((nombre, greens, confirmado))
+for i, suyos in por_campo.items():
+    nombre, greens, confirmado = suyos[0]
+    mapa = finales[i]["_g"]
+    if len(suyos) > 1:
+        sin_entrar.append(f"{' / '.join(s[0] for s in suyos)} (mismo campo del catalogo)")
+        continue
+    choques = sum(1 for n, p in greens.items()
+                  if n in mapa and dist_m(*p, *mapa[n][0]) > APORTE_DISTINTO_M)
+    if choques > APORTE_CHOQUES and not confirmado:
+        sin_entrar.append(f"{nombre} ({choques} hoyos no casan con el mapa)")
+        continue
+    for n, p in greens.items():
+        if confirmado or n not in mapa:
+            mapa[n] = (p, "aportado")
+for aviso in sin_entrar:
+    print(f"AVISO: greens aportados sin entrar: {aviso}", file=sys.stderr)
+
 # Los greens van en su propio fichero: solo los baja quien abre la ficha de un campo.
 salida_greens = []
 for x in finales:
@@ -558,7 +612,8 @@ print(f"Hoyos: {stats['h_etiqueta']} por etiqueta, {stats['h_contado']} contados
       f"(golf=hole), {sin_h} sin dato ({pct(sin_h)})")
 if con_greens:
     print(f"Greens: {len(salida_greens)} campos, {stats['g_contorno']} por el contorno del "
-          f"green y {stats['g_trazado']} por el final del hoyo; {stats['g_repetidos']} "
+          f"green, {stats['g_trazado']} por el final del hoyo y {stats['g_aportado']} "
+          f"aportados ({len(sin_entrar)} aportes sin entrar); {stats['g_repetidos']} "
           f"numeros repetidos sin poner; {len(datos_g) / 1024:.1f} KB bruto, "
           f"{len(gzip.compress(datos_g, 9)) / 1024:.1f} KB gzip")
 else:
@@ -573,7 +628,11 @@ PY
 cat > "$SALIDA/ATRIBUCION.txt" <<EOF
 campos.json y greens-v1.json — bases de datos derivadas de OpenStreetMap
 Generadas el $(date -u +%Y-%m-%d) con campos-golf.sh (consultas Overpass de
-leisure=golf_course, golf=hole y golf=green).
+leisure=golf_course, golf=hole y golf=green) y los greens de
+datos/greens-aportados.json, que salen del mismo mapa y se han contrastado
+con la tarjeta del campo. Los de algun campo se han situado a mano sobre
+la ortofoto del PNOA (CC BY 4.0, cedido por (c) Instituto Geografico Nacional
+de Espana).
 
 Contiene informacion de OpenStreetMap (https://www.openstreetmap.org/), que se
 ofrece aqui bajo la Open Database License (ODbL) 1.0:

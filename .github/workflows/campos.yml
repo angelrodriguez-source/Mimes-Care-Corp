@@ -1,7 +1,8 @@
 # Catalogo de campos de golf
 #
 # Saca de OpenStreetMap los campos de golf con su ubicacion y el centro de sus
-# greens (scripts/campos-golf.sh) y los deja junto a la web, en gh-pages/datos/.
+# greens (scripts/campos-golf.sh, que les suma los de datos/greens-aportados.json) y
+# los deja junto a la web, en gh-pages/datos/.
 # MimesGolf los usa para proponer el campo mas cercano y medir lo que falta al green. No toca main ni la base de datos, y si falla la web sigue
 # con el catalogo anterior.
 name: Catalogo de campos
@@ -12,7 +13,7 @@ on:
     - cron: '17 3 3 * *' # el dia 3 de cada mes, de madrugada
   push:
     branches: [main]
-    paths: ['scripts/campos-golf.sh', '.github/workflows/campos.yml']
+    paths: ['scripts/campos-golf.sh', 'datos/greens-aportados.json', '.github/workflows/campos.yml']
 
 permissions:
   contents: read
