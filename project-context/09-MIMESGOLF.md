@@ -239,6 +239,68 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   fotos de partidas: no reciben nunca una foto sin campo ni fecha.
 - No hay comentarios ni avisos de publicaciones nuevas (ver pendientes).
 
+## El boton flotante: el (+) de cada seccion
+
+- **Que es**. En cada pantalla con barra hay un (+) redondo que flota (`components/BotonMas.vue`)
+  y añade lo que toca en ella. Con una sola cosa que añadir, la hace al tocarlo; con varias,
+  abre una hoja para elegir (y, si hace falta, una segunda eleccion: a quien).
+
+  | Pantalla | Lo que añade |
+  |---|---|
+  | Inicio y Numeros | una partida |
+  | Campos | un campo |
+  | Ligas / Retos | una liga / un reto (abre su ficha y la trae a la vista) |
+  | Peña | una foto en el muro, un mensaje en el chat, algo para un jugador (su hoja: mensaje, insulto o halago) y, quien lleva la lista, un jugador |
+  | Yo | una frase (insulto o halago) para la lista |
+  | Administracion | un jugador |
+
+- **Cada pantalla dice lo suyo**: pasa a `BotonMas` su lista de `AccionMas` (`utils/botonMas.ts`):
+  un texto, un icono y a donde lleva (`a`), lo que hace (`hacer`) o entre que se elige (`entre`).
+  No hay estado global ni registro: una pantalla nueva solo tiene que poner su `<BotonMas>`.
+  Con la lista vacia no sale (asi se quita mientras la ficha que abre esta a la vista).
+- **Se arrastra** a donde menos estorbe y ahi se queda (`components/BotonFlotante.vue`, que es
+  la pieza comun con el caddy). El sitio se guarda en el movil como proporcion del hueco libre
+  de la pantalla, no en puntos: vale igual al girar el movil. Menos de 8 px de arrastre es un
+  toque; soltarlo tras arrastrarlo no lo dispara. Con teclado, las flechas lo mueven.
+- **No se mete** bajo la barra ni en los bordes del movil, ni bajo la tarjeta del recorrido de
+  ejemplo: `RecorridoGuiado.vue` publica lo que ocupa en `--g-guia-arriba` y `--g-guia-abajo`.
+- Los botones de añadir que habia en las cabeceras de Campos, Ligas, Retos y Administracion
+  se han quitado: los sustituye el (+). «Nueva partida» en Inicio y «Publicar» en el muro siguen.
+- En las pantallas a toda pantalla (nueva partida, ficha de campo, mensajes, frases) no hay (+).
+
+## El caddy virtual
+
+- **Donde**. Dentro de una partida en juego, en «Apuntar», el boton flotante es el caddy
+  (`components/CaddyVirtual.vue`). Recuerda su sitio aparte del (+) y de serie sale abajo a la
+  izquierda: a la derecha estan los + y − de los golpes.
+- **Lo que dice**, para el hoyo que se esta mirando:
+  - lo que queda hasta el centro del green. Sale del GPS y del green marcado por el grupo (lo
+    mismo que la linea «Distancia al green»: comparten `utils/alGreen.ts`, asi el movil se sigue
+    una sola vez). Sin eso, antes de salir vale lo que mide el hoyo segun la tarjeta. Y siempre
+    se puede poner a mano, que manda sobre lo demas hasta cambiar de hoyo (simulador, green sin
+    marcar, sin permiso). A mas de 900 m del green no se usa la cifra: no se esta en el hoyo;
+  - el palo, con lo que hace con el, y el de mas y el de menos por si el golpe lo pide;
+  - si de uno no llega, con cual sale, lo que quedaria y con que;
+  - los golpes de ventaja del hoyo, los golpes que lleva (si apunta golpe a golpe) y lo que hizo
+    otras veces en ese hoyo de ese campo.
+- **Para quien**. De entrada, para quien lleva el movil; se puede pedir para otro de la partida
+  y entonces usa las distancias de ese jugador (viajan en su perfil, que el grupo ya recibe).
+- **Las distancias de cada uno** se ponen en «Yo», «Distancia con cada palo» (metros; todos los
+  palos menos el putt) y van en `perfil.distancias`, por id de palo. No ha hecho falta tocar la
+  base de datos: el perfil es un JSON libre con tope de tamaño. Quien rellena alguno recibe
+  consejo solo entre sus palos medidos (son los que lleva); quien no ha puesto ninguno, con
+  distancias tipicas de aficionado (`DISTANCIAS_TIPICAS`), y el caddy lo avisa.
+- **Como elige** (`logica/caddy.ts`, puro y con sus pruebas en `__tests__/caddy.spec.ts`):
+  el palo que deja mas cerca, contando doble lo que se queda corto (antes palo de sobra que no
+  llegar). Si aun asi quedan mas de 15 m, es «de uno no llegas» y da el plan. Por debajo de tres
+  cuartos de su palo mas corto es un golpe a medias; a 15 m o menos, a patear. El driver solo
+  sale en la salida: sin golpes apuntados en el hoyo y sin haberle comido un buen trozo (por lo
+  que mide el hoyo o, sin saberlo, por su par).
+- **El dibujo** del caddy es provisional (`components/DibujoCaddy.vue`): al llegar el definitivo
+  se cambia ahi y sale en el boton y en la hoja.
+- No sabe de viento, desnivel ni obstaculos, y no aprende las distancias de lo que se juega
+  (ver pendientes).
+
 ## Avisos de mensajes nuevos (notificaciones push)
 
 Sin servidor propio: los manda la base de datos. Las piezas, en orden:

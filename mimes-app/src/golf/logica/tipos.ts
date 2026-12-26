@@ -68,6 +68,8 @@ export interface Perfil {
   licencia?: string
   /** Cuanto detalle apunta de cada hoyo */
   detalle?: 'rapido' | 'normal' | 'completo'
+  /** Metros que hace con cada palo (por id de palo): con ellos recomienda el caddy */
+  distancias?: Record<string, number>
   plantillas?: Plantilla[]
 }
 

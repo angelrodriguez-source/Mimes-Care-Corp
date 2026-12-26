@@ -4,11 +4,14 @@
  * base de datos no le da estos datos a nadie mas.
  */
 import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { usePartidasStore } from '../stores/partidasStore'
 import { cambiarActivo, guardarJugador, listarJugadores, type Jugador } from '../services/golfService'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
+import BotonMas from '../components/BotonMas.vue'
+import { traerALaVista, type AccionMas } from '../utils/botonMas'
 
 const golf = useGolfStore()
 const store = usePartidasStore()
@@ -58,10 +61,15 @@ const ficha = ref<{ id?: string; apodo: string; email: string } | null>(null)
 const guardando = ref(false)
 const errorFicha = ref('')
 
+const formulario = ref<HTMLElement>()
 function abrirFicha(j?: Jugador) {
   errorFicha.value = ''
   ficha.value = { id: j?.id, apodo: j?.apodo ?? '', email: j?.email ?? '' }
+  traerALaVista(() => formulario.value)
 }
+const mas = computed<AccionMas[]>(() => (ficha.value ? [] : [{ texto: 'Añadir jugador', icono: 'persona', hacer: () => abrirFicha() }]))
+// Desde el (+) de «Peña» se llega ya con la ficha de alta abierta
+if (useRoute().query.nuevo) abrirFicha()
 // Con el correo basta. El apodo no sale del correo: lo ve todo el grupo y seria ensenarlo
 function apodoProvisional() {
   const usados = new Set(jugadores.value.map(j => j.apodo.trim().toLowerCase()))
@@ -97,14 +105,14 @@ async function alternarActivo(j: Jugador) {
   </header>
   <p class="g-ayuda">Solo entra en MimesGolf quien tenga aquí su correo de Google. Esta pantalla solo la ves tú.</p>
 
-  <form v-if="ficha" class="g-tarjeta ficha" @submit.prevent="guardar">
+  <form v-if="ficha" ref="formulario" class="g-tarjeta ficha" @submit.prevent="guardar">
     <h2>{{ ficha.id ? 'Corregir jugador' : 'Nuevo jugador' }}</h2>
     <label class="g-dato">
       Correo de Google
       <input v-model="ficha.email" class="g-control" type="email" autocomplete="off" placeholder="nombre@gmail.com" />
     </label>
     <p class="g-ayuda">Déjalo vacío para un invitado al que le apuntáis vosotros: no podrá entrar.</p>
-    <label class="g-dato">Apodo<input v-model="ficha.apodo" class="g-control" maxlength="30" autocomplete="off" /></label>
+    <label class="g-dato">Apodo<input v-model="ficha.apodo" class="g-control" data-primero maxlength="30" autocomplete="off" /></label>
     <p v-if="!ficha.id" class="g-ayuda">Si lo dejas vacío entra como «Jugador» con un número, y cada uno pone el suyo y su índice al entrar.</p>
     <p v-if="errorFicha" class="g-error" role="alert">{{ errorFicha }}</p>
     <div class="botones">
@@ -112,7 +120,6 @@ async function alternarActivo(j: Jugador) {
       <button type="button" class="g-enlace" @click="ficha = null">Cancelar</button>
     </div>
   </form>
-  <button v-else class="g-boton ancho anadir" @click="abrirFicha()"><IconoLinea nombre="mas" /> Añadir jugador</button>
 
   <p v-if="error" class="g-error" role="alert">{{ error }} <button class="g-enlace" @click="cargar">Reintentar</button></p>
   <p v-else-if="cargando" class="g-ayuda">Cargando…</p>
@@ -137,6 +144,7 @@ async function alternarActivo(j: Jugador) {
       </li>
     </ul>
   </template>
+  <BotonMas :acciones="mas" />
 </template>
 
 <style scoped>
@@ -145,7 +153,6 @@ async function alternarActivo(j: Jugador) {
 .ficha h2 { font-family: var(--g-titular); font-size: 26px; line-height: 1; }
 .ficha .g-ayuda { margin-top: 6px; }
 .botones { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
-.anadir { margin-top: 16px; }
 .g-rotulo span { font-family: 'Barlow', sans-serif; font-size: 14px; letter-spacing: 0; text-transform: none; }
 
 .jugadores { display: grid; gap: 8px; list-style: none; }

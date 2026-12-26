@@ -12,9 +12,12 @@ import { sinAcentos } from '../logica/cercania'
 import { sumaPar } from '../logica/puntuacion'
 import type { Campo } from '../logica/tipos'
 import IconoLinea from '../components/IconoLinea.vue'
+import BotonMas from '../components/BotonMas.vue'
+import type { AccionMas } from '../utils/botonMas'
 
 const store = usePartidasStore()
 const golf = useGolfStore()
+const mas: AccionMas[] = [{ texto: 'Añadir un campo', icono: 'mapa', a: { name: 'golf-campo', query: { vuelve: 'campos' } } }]
 
 const buscado = ref('')
 const vivos = computed(() => {
@@ -32,7 +35,6 @@ const puedeRetirar = (c: Campo) => golf.esAdmin || (!!golf.identidad && c.creado
 <template>
   <header class="g-cabecera">
     <h1 class="g-titulo">Campos</h1>
-    <RouterLink :to="{ name: 'golf-campo', query: { vuelve: 'campos' } }" class="g-boton claro bajo"><IconoLinea nombre="mas" :lado="18" /> Añadir</RouterLink>
   </header>
   <p class="g-ayuda">Cada campo se da de alta una vez y lo usamos todos: si alguien lo corrige, cambia para el grupo entero.</p>
 
@@ -66,6 +68,7 @@ const puedeRetirar = (c: Campo) => golf.esAdmin || (!!golf.identidad && c.creado
       </li>
     </ul>
   </template>
+  <BotonMas :acciones="mas" />
 </template>
 
 <style scoped>

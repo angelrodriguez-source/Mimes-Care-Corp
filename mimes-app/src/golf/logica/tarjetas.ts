@@ -6,7 +6,7 @@
  * teclear, y quien guarda el campo las repasa.
  */
 import { metrosEntre, sinAcentos } from './cercania'
-import type { Barra, Hoyo, Punto } from './tipos'
+import type { Barra, Campo, Hoyo, Punto } from './tipos'
 
 /** [nombre, valor de campo, slope, metros de cada hoyo] */
 export type BarraTarjeta = [nombre: string, valor: number | null, slope: number | null, metros: number[] | null]
@@ -84,4 +84,15 @@ export function metrosDe(r: RecorridoTarjeta | undefined, barra: string | null |
   if (!r || !barra) return null
   const buscada = sinAcentos(barra.trim())
   return r.b.find(([nombre]) => sinAcentos(nombre) === buscada)?.[3]?.[hoyo - 1] ?? null
+}
+
+/**
+ * Lo que mide un hoyo de un campo del grupo desde una barra: hace falta tener su
+ * tarjeta y que sus pares sean los guardados. En la segunda vuelta a un campo de 9,
+ * el hoyo 10 mide lo que el 1.
+ */
+export function metrosDelHoyo(tarjetas: TarjetaCampo[], campo: Campo | undefined, barra: string | null | undefined, hoyo: number): number | null {
+  if (!campo || campo.lat == null || campo.lon == null) return null
+  const recorrido = recorridoDe(tarjetaEn(tarjetas, [campo.lat, campo.lon])?.x, campo.hoyos)
+  return metrosDe(recorrido, barra, ((hoyo - 1) % campo.hoyos.length) + 1)
 }

@@ -48,8 +48,17 @@ function zonaLibre(): [number, number] {
   return arriba.value ? [caja.bottom + AIRE, innerHeight] : [0, caja.top - AIRE]
 }
 
+/** Lo que flota en la pantalla (el (+)) se aparta de la tarjeta: se le dice cuanto le quita por arriba y por abajo */
+const raiz = document.documentElement.style
+function reservar() {
+  const [desde, hasta] = zonaLibre()
+  raiz.setProperty('--g-guia-arriba', `${desde}px`)
+  raiz.setProperty('--g-guia-abajo', `${innerHeight - hasta}px`)
+}
+
 /** Rodea lo que se explica, sin meterse nunca debajo de la tarjeta */
 function medir() {
+  reservar()
   const el = paso.value.foco ? document.querySelector<HTMLElement>(paso.value.foco) : null
   const caja = el?.getBoundingClientRect()
   const [desde, hasta] = zonaLibre()
@@ -108,6 +117,8 @@ onMounted(() => {
 onUnmounted(() => {
   turno++
   clearInterval(reloj)
+  raiz.removeProperty('--g-guia-arriba')
+  raiz.removeProperty('--g-guia-abajo')
   window.removeEventListener('scroll', medir, { capture: true })
 })
 

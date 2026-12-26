@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** JugadoresView.vue — La peña: quien es quien, como vas contra cada uno y lo que os escribis. */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useGolfStore } from '../stores/golfStore'
 import { useMensajesStore } from '../stores/mensajesStore'
 import { usePartidasStore } from '../stores/partidasStore'
@@ -14,6 +14,8 @@ import BuzonPena from '../components/BuzonPena.vue'
 import FichaJugador from '../components/FichaJugador.vue'
 import MuroPena from '../components/MuroPena.vue'
 import IconoLinea from '../components/IconoLinea.vue'
+import BotonMas from '../components/BotonMas.vue'
+import type { AccionMas } from '../utils/botonMas'
 
 const golf = useGolfStore()
 const store = usePartidasStore()
@@ -35,6 +37,20 @@ const fichas = computed(() => store.datos.jugadores.filter(j => j.activo).map((j
 }).sort((a, b) => Number(b.yo) - Number(a.yo) || b.partidas - a.partidas || a.apodo.localeCompare(b.apodo, 'es')))
 const socios = computed(() => fichas.value.filter(j => !j.invitado))
 const invitados = computed(() => fichas.value.filter(j => j.invitado))
+// Lo que se añade en la peña: algo en el muro, o algo que decirle al grupo o a uno
+const muro = ref<InstanceType<typeof MuroPena>>()
+const mas = computed<AccionMas[]>(() => {
+  const otros = socios.value.filter(j => !j.yo)
+  return [
+    { texto: 'Publicar una foto', icono: 'camara', detalle: 'En el muro, con su texto: la ve toda la peña', hacer: () => muro.value?.elegirFoto() },
+    { texto: 'Escribir en el chat', icono: 'grupo', detalle: 'Un mensaje para toda la peña', a: { name: 'golf-mensajes' } },
+    ...(otros.length ? [{
+      texto: 'Decirle algo a uno', icono: 'mensaje' as const, detalle: 'Un mensaje, un insulto o un halago',
+      entre: otros.map(j => ({ texto: j.apodo, icono: 'persona' as const, hacer: () => verJugador(j.id) })),
+    }] : []),
+    ...(golf.esAdmin ? [{ texto: 'Añadir un jugador', icono: 'escudo' as const, detalle: 'A la lista de quien puede entrar', a: { name: 'golf-admin', query: { nuevo: '1' } } }] : []),
+  ]
+})
 /** Privados sin leer con cada uno */
 const sinLeer = computed(() => Object.fromEntries(mensajes.hilos.map(h => [h.hilo, h.sinLeer])))
 </script>
@@ -79,7 +95,7 @@ const sinLeer = computed(() => Object.fromEntries(mensajes.hilos.map(h => [h.hil
     </li>
   </ul>
 
-  <MuroPena />
+  <MuroPena ref="muro" />
 
   <template v-if="invitados.length">
     <h2 class="g-rotulo">Invitados</h2>
@@ -91,6 +107,7 @@ const sinLeer = computed(() => Object.fromEntries(mensajes.hilos.map(h => [h.hil
     </ul>
     <p class="g-ayuda nota">No tienen cuenta: les apuntáis vosotros. Toca su círculo para ponerles foto.</p>
   </template>
+  <BotonMas :acciones="mas" />
 </template>
 
 <style scoped>

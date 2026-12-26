@@ -91,6 +91,9 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 - ✅ Seccion Campos: un campo para todo el grupo, con quien lo dio de alta y quien lo
   cambio, aviso de repetidos, retirar el que sobra y el centro del green de cada hoyo
   (del mapa cuando lo trae, o pegando las coordenadas)
+- ✅ Caddy virtual dentro de la partida: lo que queda hasta el green (GPS, tarjeta o a mano) y
+  el palo recomendado con las distancias que cada uno pone en «Yo» · ⏭ que aprenda las
+  distancias de lo jugado
 - ✖ Mapas, obstaculos, caddie con desnivel y viento (necesitan datos de campos de pago)
 
 ### Estadisticas

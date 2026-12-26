@@ -1,13 +1,15 @@
 <script setup lang="ts">
 /** PerfilView.vue — Lo de cada uno: como se llama, su indice, su ficha y cuanto apunta. */
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
 import { useFotosStore } from '../stores/fotosStore'
 import { useMomentosStore } from '../stores/momentosStore'
 import { usePartidasStore } from '../stores/partidasStore'
+import { DISTANCIAS_TIPICAS, leerDistancias, METROS_MAX, METROS_MIN, PALOS_CON_DISTANCIA } from '../logica/caddy'
 import { golpesEnCsv } from '../logica/exportar'
+import { plantillasQueCaben } from '../logica/perfil'
 import { COLORES, colorDe, escribirIndice, hoy, inicialesDe, leerIndice } from '../logica/texto'
 import type { Perfil } from '../logica/tipos'
 import { FOTO_PERFIL } from '../utils/imagen'
@@ -16,8 +18,12 @@ import { EN_EJEMPLO, salirDeEjemplo } from '../guia/modo'
 import ElegirFoto from '../components/ElegirFoto.vue'
 import AvisosMovil from '../components/AvisosMovil.vue'
 import IconoLinea from '../components/IconoLinea.vue'
+import BotonMas from '../components/BotonMas.vue'
+import { traerALaVista, type AccionMas } from '../utils/botonMas'
 
 const router = useRouter()
+// Lo que aqui se añade es de la lista de la peña: sus frases
+const FRASE: AccionMas = { texto: 'Añadir un insulto o un halago', icono: 'mensaje', a: { name: 'golf-frases' } }
 const userStore = useUserStore()
 const golf = useGolfStore()
 const store = usePartidasStore()
@@ -26,6 +32,8 @@ const fotos = useFotosStore()
 
 const yo = computed(() => golf.identidad!)
 const bienvenida = golf.esNuevo
+// En la bienvenida no hay nada que añadir: primero se entra
+const mas = bienvenida ? [] : [FRASE]
 
 const DETALLES: { valor: NonNullable<Perfil['detalle']>; texto: string; ayuda: string }[] = [
   { valor: 'rapido', texto: 'Rápido', ayuda: 'Solo los golpes. Lo demás, si un juego lo pide.' },
@@ -39,6 +47,11 @@ const apodo = ref(alAbrir.apodo)
 const indice = ref(alAbrir.indice)
 const perfil = ref<Perfil>({ ...yo.value.perfil })
 const color = computed(() => colorDe(yo.value.id, perfil.value.color))
+/** Metros con cada palo, tal como estan en sus casillas (vacia = palo que no lleva o no ha medido) */
+const distancias = ref<Record<string, number | ''>>({ ...leerDistancias(yo.value.perfil?.distancias) })
+const palos = ref<HTMLElement>()
+// Desde el caddy se llega a poner las distancias: se traen a la vista
+if (useRoute().query.palos) traerALaVista(() => palos.value)
 const barras = computed(() => [...new Set(store.camposVivos.flatMap(c => c.barras.map(b => b.nombre)))])
 
 const foto = computed(() => fotos.urlDe(yo.value.id))
@@ -66,13 +79,22 @@ function guardar() {
   const licencia = (perfil.value.licencia ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
   if (licencia && !/^[A-Z0-9]{6,12}$/.test(licencia)) return void (error.value = 'Revisa la licencia: son entre 6 y 12 letras y cifras, como en tu carné.')
 
+  const medidas = leerDistancias(distancias.value)
+  const puestas = Object.values(distancias.value).filter(v => v !== '' && v != null).length
+  if (Object.keys(medidas).length !== puestas) return void (error.value = `Revisa las distancias de los palos: entre ${METROS_MIN} y ${METROS_MAX} metros.`)
+
   error.value = ''
   const { color: suColor, barra, detalle, lema } = perfil.value
+  const nuevo: Perfil = {
+    ...yo.value.perfil, color: suColor, barra, detalle, lema: lema?.trim() || undefined, licencia: licencia || undefined,
+    distancias: puestas ? medidas : undefined,
+  }
   store.guardarPerfil({
     ...(otroApodo ? { apodo: nombre } : {}),
     ...(indice.value.trim() !== alAbrir.indice ? { indice: numero ?? null } : {}),
-    // Las plantillas no se tocan aqui: van las que haya ahora, vengan de donde vengan
-    perfil: { ...yo.value.perfil, color: suColor, barra, detalle, lema: lema?.trim() || undefined, licencia: licencia || undefined },
+    // Las plantillas van las que haya ahora, vengan de donde vengan; solo si con lo nuevo ya
+    // no cabe todo en el perfil se cae la mas antigua (antes eso que no poder guardar)
+    perfil: { ...nuevo, plantillas: nuevo.plantillas && plantillasQueCaben(nuevo, nuevo.plantillas) },
   })
   Object.assign(alAbrir, { apodo: nombre, indice: indice.value.trim() })
   perfil.value.licencia = licencia || undefined
@@ -159,6 +181,21 @@ async function salir() {
       <p class="g-ayuda">{{ DETALLES.find(d => d.valor === (perfil.detalle ?? 'rapido'))!.ayuda }} Cuanto más apuntes, más te dirán tus números.</p>
     </div>
 
+    <!-- En la bienvenida, lo justo para entrar: las distancias se ponen despues -->
+    <div v-if="!bienvenida" ref="palos" class="g-dato palos" role="group" aria-label="Distancia con cada palo">
+      Distancia con cada palo <small>en metros</small>
+      <div class="bolsa">
+        <label v-for="p in PALOS_CON_DISTANCIA" :key="p.id">
+          {{ p.corto }}
+          <input
+            v-model.number="distancias[p.id]" class="g-control" type="number" inputmode="numeric" :min="METROS_MIN" :max="METROS_MAX"
+            :placeholder="String(DISTANCIAS_TIPICAS[p.id])" :aria-label="`Metros con ${p.nombre}`" @input="guardado = false"
+          />
+        </label>
+      </div>
+      <p class="g-ayuda">Lo que haces de media con cada uno: con eso te recomienda palo el caddy durante la partida. Rellena solo los que llevas. Sin ninguno, usa las distancias típicas (las que se ven en gris).</p>
+    </div>
+
     <label class="g-dato">Lema<input v-model="perfil.lema" class="g-control" maxlength="60" placeholder="Opcional. Lo ve la peña" autocomplete="off" @input="guardado = false" /></label>
 
     <p v-if="error" class="g-error" role="alert">{{ error }}</p>
@@ -200,6 +237,7 @@ async function salir() {
     </ul>
     <p class="g-ayuda pie">Tus datos son tuyos: la copia lleva todas las partidas, campos y ligas que hay en este móvil, y la hoja de cálculo, cada golpe apuntado.</p>
   </template>
+  <BotonMas :acciones="mas" />
 </template>
 
 <style scoped>
@@ -214,6 +252,11 @@ async function salir() {
 .colores button[aria-pressed='true'] { outline: 3px solid var(--g-tinta); outline-offset: 2px; }
 .g-dato .g-ayuda { margin-top: 6px; font-weight: 400; }
 .guardar { margin-top: 20px; }
+.palos { scroll-margin-top: calc(16px + env(safe-area-inset-top)); }
+.palos small { color: var(--g-tinta-suave); font-weight: 400; }
+.bolsa { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px 10px; margin-top: 8px; }
+.bolsa label { color: var(--g-tinta-suave); font-size: 15px; font-weight: 600; }
+.bolsa .g-control { min-width: 0; min-height: 46px; padding: 0 8px; text-align: center; }
 
 .enlaces { padding: 4px 16px; list-style: none; }
 .enlaces li { display: flex; align-items: center; min-height: 56px; }

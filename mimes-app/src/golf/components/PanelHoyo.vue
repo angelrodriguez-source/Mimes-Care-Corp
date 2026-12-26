@@ -21,7 +21,9 @@ import { esADistancia } from '../logica/partida'
 import { describirApunte } from '../logica/texto'
 import { apunteDeTiros, cogioCalle, escribirTiros, leerTiros, resumenDe, type Tiro } from '../logica/tiros'
 import { claveGolpe, limpiarExtra, SIN_APUNTAR, type Apunte, type Extra, type Golpe, type Partida, type Salida } from '../logica/tipos'
+import { usarAlGreen } from '../utils/alGreen'
 import AlbumMomentos from './AlbumMomentos.vue'
+import CaddyVirtual from './CaddyVirtual.vue'
 import ContadorGolpes from './ContadorGolpes.vue'
 import DistanciaGreen from './DistanciaGreen.vue'
 import FichaJugador from './FichaJugador.vue'
@@ -80,6 +82,8 @@ const hoyo = computed(() => props.partida.hoyos[indice.value]!)
 const miBarra = computed(() => (props.partida.jugadores.find(j => j.id === golf.identidad?.id) ?? props.partida.jugadores[0])?.barra ?? null)
 // Quien apunta «completo» tiene la salida a mano en la fila, sin abrir el detalle
 const conSalida = computed(() => golf.identidad?.perfil?.detalle === 'completo' && hoyo.value.par > 3)
+// Lo que queda hasta el green: lo ensenan la linea de distancia y el caddy
+const alGreen = usarAlGreen(() => props.partida.campoId, () => hoyo.value.n)
 const ultimo = computed(() => indice.value === props.partida.hoyos.length - 1)
 const todoApuntado = computed(() => props.partida.hoyos.every(h => completo(h.n)))
 
@@ -355,7 +359,7 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
     <button v-if="hayPasos && !resumen.length" class="g-icono" aria-label="Deshacer el último cambio" @click="deshacer"><IconoLinea nombre="deshacer" /></button>
   </header>
 
-  <DistanciaGreen v-if="partida.estado === 'en_juego'" :campo-id="partida.campoId" :hoyo="hoyo.n" />
+  <DistanciaGreen v-if="partida.estado === 'en_juego'" :al-green="alGreen" />
   <AlbumMomentos :partida="partida" :hoyo="hoyo.n" puede-anadir />
 
   <section v-if="titulares.length" class="g-panel juego" :aria-label="loHanJugadoTodos ? 'Qué ha pasado' : 'Qué me juego'">
@@ -517,6 +521,8 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
       </div>
     </template>
   </HojaInferior>
+
+  <CaddyVirtual v-if="partida.estado === 'en_juego'" :partida="partida" :hoyo="hoyo" :al-green="alGreen" :filas="todas" :recibe="fila => ctx.recibe(fila, hoyo)" />
 </template>
 
 <style scoped>

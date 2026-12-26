@@ -60,6 +60,24 @@ Su revision independiente no encontro agujeros de permisos; si un filtro de emot
 que dejaba pasar caracteres invisibles (ahora es por lista de lo que vale) y varios
 detalles de uso, corregidos con sus pruebas.
 
+Sin tocar la base de datos, despues de la v27: **el (+) flotante** en cada seccion (añade
+lo que toca en la pantalla: partida, campo, liga, reto, foto, mensaje, jugador; se arrastra
+y recuerda su sitio) y, dentro de la partida, **el caddy virtual**: lo que queda hasta el
+centro del green y el palo recomendado, con las distancias que cada uno pone en «Yo».
+Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), «El boton flotante» y «El caddy virtual».
+Pendiente y a saber:
+- [ ] **El dibujo definitivo del caddy**: el de ahora es provisional (`DibujoCaddy.vue`)
+- [ ] Que el caddy aprenda las distancias de lo jugado (hoy el golpe a golpe no guarda metros)
+- [ ] Viento, desnivel y obstaculos: sin datos de campos, no los sabe
+- [ ] El historial del hoyo no une las dos vueltas de un campo de 9 (el 10 no cuenta como el 1)
+- [ ] En un juego de una sola bola, la pareja comparte fila: el caddy da a cada uno su palo,
+  pero los golpes que lleva el hoyo son los de la pareja
+- Un boton flotante siempre tapa algo: por eso se arrastra. El caddy sale de serie abajo a la
+  izquierda (a la derecha estan los + y − de los golpes) y el (+) abajo a la derecha
+- La ficha de un reto se salia del ancho de la pantalla por sus campos de fecha: corregido de paso
+- Solo cubiertos por el recorrido en navegador (sin prueba unitaria): `BotonFlotante.vue`,
+  `CaddyVirtual.vue` y la distancia «desde el tee, segun la tarjeta»
+
 Con la v27: **el muro de la peña**: cualquiera publica una foto con su texto cuando
 quiera (no solo jugando), junto a las fotos de las partidas, y a todas se les puede dar
 «me gusta». Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), «El muro de la peña». Pendiente:

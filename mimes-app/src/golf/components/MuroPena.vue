@@ -65,12 +65,15 @@ function publicar() {
   void momentos.publicar(n.texto, n.imagen, n.mini)
   nueva.value = null
 }
+const selector = ref<InstanceType<typeof ElegirFoto>>()
+// Para el (+) de la pantalla: publicar empieza por elegir la foto
+defineExpose({ elegirFoto: () => selector.value?.abrir() })
 </script>
 
 <template>
   <div class="cabeza">
     <h2 class="g-rotulo">Muro</h2>
-    <ElegirFoto v-if="golf.identidad" :medidas="[FOTO_MOMENTO, FOTO_MURO]" nombre="Publicar una foto en el muro" @lista="elegida" @fallo="error = $event">
+    <ElegirFoto v-if="golf.identidad" ref="selector" :medidas="[FOTO_MOMENTO, FOTO_MURO]" nombre="Publicar una foto en el muro" @lista="elegida" @fallo="error = $event">
       <span class="g-boton claro bajo"><IconoLinea nombre="camara" :lado="18" /> Publicar</span>
     </ElegirFoto>
   </div>

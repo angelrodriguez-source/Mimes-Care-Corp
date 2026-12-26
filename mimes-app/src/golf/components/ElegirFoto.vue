@@ -9,6 +9,9 @@ import { encoger, type Medida } from '../utils/imagen'
 const props = defineProps<{ medidas: Medida[]; nombre: string }>()
 const emit = defineEmits<{ lista: [imagenes: string[]]; fallo: [texto: string] }>()
 const ocupado = ref(false)
+const entrada = ref<HTMLInputElement>()
+// Abre la camara o la galeria sin tocar lo de dentro. Ha de llamarse desde un toque del usuario
+defineExpose({ abrir: () => entrada.value?.click() })
 
 async function elegida(evento: Event) {
   const entrada = evento.target as HTMLInputElement
@@ -29,7 +32,7 @@ async function elegida(evento: Event) {
 
 <template>
   <label class="elegir" :aria-busy="ocupado">
-    <input type="file" accept="image/*" :aria-label="nombre" :disabled="ocupado" @change="elegida" />
+    <input ref="entrada" type="file" accept="image/*" :aria-label="nombre" :disabled="ocupado" @change="elegida" />
     <slot :ocupado="ocupado" />
   </label>
 </template>

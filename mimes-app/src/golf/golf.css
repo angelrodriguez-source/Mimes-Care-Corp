@@ -186,6 +186,9 @@ body.es-golf {
 
 /* ---------- Formularios: etiqueta encima del control ---------- */
 
+/* Una ficha que se abre desde el (+) se trae a la vista: que no quede pegada al borde */
+form.g-tarjeta { scroll-margin-top: calc(16px + env(safe-area-inset-top)); }
+
 .g-dato { display: block; margin-top: 18px; font-weight: 600; }
 .g-control {
   display: block;

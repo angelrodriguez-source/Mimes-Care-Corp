@@ -38,6 +38,13 @@ export const PASOS: PasoGuia[] = [
     foco: 'a.en-juego',
   },
   {
+    titulo: 'El botón (+)',
+    texto: 'Está en cada pantalla y añade lo que toca en ella: una partida, un campo, una liga, un mensaje, una foto. ¿Estorba donde está? Arrástralo: se queda donde lo sueltes.',
+    ruta: { name: 'golf-inicio' },
+    foco: 'button.flotante',
+    prueba: 'arrástralo a otro sitio de la pantalla.',
+  },
+  {
     titulo: 'Empezar una partida',
     texto: 'Eliges campo, quién juega y a qué: hay 34 formatos y se pueden jugar varios a la vez. Los golpes de ventaja los calcula la app con el índice de cada uno.',
     ruta: { name: 'golf-nueva' },
@@ -61,6 +68,15 @@ export const PASOS: PasoGuia[] = [
     foco: '[data-guia="tiros"]',
     sitio: 'arriba',
     prueba: 'toca «Golpe a golpe» y lleva la bola hasta el hoyo.',
+  },
+  {
+    titulo: 'El caddy',
+    texto: 'Dentro de la partida, el botón flotante es tu caddy: dice lo que queda hasta el centro del green y qué palo coger, con las distancias que pongas en «Yo». Sin GPS, se le dan los metros a mano.',
+    ruta: partida,
+    pulsa: pestana('hoyo'),
+    foco: 'button.flotante',
+    sitio: 'arriba',
+    prueba: 'tócalo y pon 120 metros a mano.',
   },
   {
     titulo: 'Una foto del hoyo',
@@ -116,7 +132,7 @@ export const PASOS: PasoGuia[] = [
     texto: 'Un reto es una meta con fecha: para toda la peña, con su clasificación, o solo para ti. Las insignias de abajo se ganan solas, jugando.',
     ruta: { name: 'golf-retos' },
     foco: '.reto',
-    prueba: 'crea uno con «Nuevo».',
+    prueba: 'crea uno con el (+).',
   },
   {
     titulo: 'Tus números',

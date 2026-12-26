@@ -11,8 +11,11 @@ import type { Partida } from '../logica/tipos'
 import AvisoRechazo from '../components/AvisoRechazo.vue'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
+import BotonMas from '../components/BotonMas.vue'
+import type { AccionMas } from '../utils/botonMas'
 
 const router = useRouter()
+const mas: AccionMas[] = [{ texto: 'Nueva partida', icono: 'bandera', a: { name: 'golf-nueva' } }]
 const golf = useGolfStore()
 const store = usePartidasStore()
 
@@ -171,6 +174,7 @@ const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
   <p v-if="!store.camposVivos.length" class="g-ayuda sin-campos">
     Aún no hay campos. <RouterLink :to="{ name: 'golf-campo' }" class="g-enlace">Añade el primero</RouterLink>: se hace una vez y queda para todos.
   </p>
+  <BotonMas :acciones="mas" />
 </template>
 
 <style scoped>

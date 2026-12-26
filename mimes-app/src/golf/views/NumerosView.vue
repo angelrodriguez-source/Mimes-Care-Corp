@@ -11,8 +11,12 @@ import { decimal, escribirIndice, fechaCorta } from '../logica/texto'
 import { PALOS, usoDePalos } from '../logica/tiros'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
+import BotonMas from '../components/BotonMas.vue'
+import type { AccionMas } from '../utils/botonMas'
 
 const RACHA = 6
+// Los numeros salen de las partidas: aqui lo que se añade es otra
+const mas: AccionMas[] = [{ texto: 'Nueva partida', icono: 'bandera', a: { name: 'golf-nueva' } }]
 
 const golf = useGolfStore()
 const store = usePartidasStore()
@@ -176,6 +180,7 @@ const cifras = computed(() => {
   </template>
 
   <p v-if="!e.partidas" class="g-tarjeta vacia">Cuando {{ store.apodo(jugador) }} cierre su primera partida, aquí saldrán sus números.</p>
+  <BotonMas :acciones="mas" />
 </template>
 
 <style scoped>

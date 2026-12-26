@@ -10,6 +10,8 @@ import { fechaCorta } from '../logica/texto'
 import type { Liga } from '../logica/tipos'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
+import BotonMas from '../components/BotonMas.vue'
+import { traerALaVista, type AccionMas } from '../utils/botonMas'
 
 const router = useRouter()
 const store = usePartidasStore()
@@ -29,6 +31,12 @@ const titular = computed(() => {
 })
 
 const ficha = ref<{ nombre: string; mejores: number | null } | null>(null)
+const formulario = ref<HTMLElement>()
+function nueva() {
+  ficha.value = { nombre: '', mejores: null }
+  traerALaVista(() => formulario.value)
+}
+const mas = computed<AccionMas[]>(() => (ficha.value ? [] : [{ texto: 'Nueva liga', icono: 'copa', hacer: nueva }]))
 function guardar() {
   if (!ficha.value?.nombre.trim()) return
   const nueva: Liga = { id: crypto.randomUUID(), nombre: ficha.value.nombre.trim(), mejores: ficha.value.mejores, activa: true }
@@ -41,15 +49,14 @@ function guardar() {
 <template>
   <header class="g-cabecera">
     <h1 class="g-titulo">Ligas</h1>
-    <button v-if="!ficha" class="g-boton claro bajo" @click="ficha = { nombre: '', mejores: null }"><IconoLinea nombre="mas" :lado="18" /> Nueva</button>
   </header>
   <div class="g-pestanas competir" role="group" aria-label="Competir">
     <button aria-pressed="true"><IconoLinea nombre="copa" :lado="18" /> Ligas</button>
     <button :aria-pressed="false" @click="router.replace({ name: 'golf-retos' })"><IconoLinea nombre="diana" :lado="18" /> Retos</button>
   </div>
 
-  <form v-if="ficha" class="g-tarjeta ficha" @submit.prevent="guardar">
-    <label class="g-dato">Nombre<input v-model="ficha.nombre" class="g-control" required maxlength="60" autocomplete="off" /></label>
+  <form v-if="ficha" ref="formulario" class="g-tarjeta ficha" @submit.prevent="guardar">
+    <label class="g-dato">Nombre<input v-model="ficha.nombre" class="g-control" data-primero required maxlength="60" autocomplete="off" /></label>
     <label class="g-dato">
       Qué partidas cuentan
       <select v-model="ficha.mejores" class="g-control">
@@ -108,6 +115,7 @@ function guardar() {
   <p v-else-if="!ficha" class="g-tarjeta vacia">
     Una liga suma los puntos de varias partidas. Crea la primera y elígela al empezar a jugar.
   </p>
+  <BotonMas :acciones="mas" />
 </template>
 
 <style scoped>

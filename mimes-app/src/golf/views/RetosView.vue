@@ -9,6 +9,8 @@ import { fechaCorta, hoy } from '../logica/texto'
 import type { Reto } from '../logica/tipos'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
+import BotonMas from '../components/BotonMas.vue'
+import { traerALaVista, type AccionMas } from '../utils/botonMas'
 
 const router = useRouter()
 const golf = useGolfStore()
@@ -40,6 +42,12 @@ const logradas = computed(() => insignias.value.filter(i => i.cuando).length)
 const finDeAno = () => `${hoy().slice(0, 4)}-12-31`
 const nuevo = () => ({ tipo: TIPOS_RETO[0]!.id, meta: TIPOS_RETO[0]!.metas[1]!, nombre: '', desde: hoy(), hasta: finDeAno(), personal: false })
 const ficha = ref<ReturnType<typeof nuevo> | null>(null)
+const formulario = ref<HTMLElement>()
+function abrirNuevo() {
+  ficha.value = nuevo()
+  traerALaVista(() => formulario.value)
+}
+const mas = computed<AccionMas[]>(() => (ficha.value ? [] : [{ texto: 'Nuevo reto', icono: 'diana', hacer: abrirNuevo }]))
 const tipoElegido = computed(() => tipoDe(ficha.value?.tipo ?? ''))
 const propuesto = computed(() => (ficha.value ? tipoElegido.value.cuanto(ficha.value.meta) : ''))
 const error = ref('')
@@ -75,14 +83,13 @@ function borrar(r: Pick<Reto, 'id' | 'nombre' | 'personal'>) {
 <template>
   <header class="g-cabecera">
     <h1 class="g-titulo">Retos</h1>
-    <button v-if="!ficha" class="g-boton claro bajo" @click="ficha = nuevo()"><IconoLinea nombre="mas" :lado="18" /> Nuevo</button>
   </header>
   <div class="g-pestanas" role="group" aria-label="Competir">
     <button :aria-pressed="false" @click="router.replace({ name: 'golf-ligas' })"><IconoLinea nombre="copa" :lado="18" /> Ligas</button>
     <button aria-pressed="true"><IconoLinea nombre="diana" :lado="18" /> Retos</button>
   </div>
 
-  <form v-if="ficha" class="g-tarjeta ficha" @submit.prevent="guardar">
+  <form v-if="ficha" ref="formulario" class="g-tarjeta ficha" @submit.prevent="guardar">
     <div class="g-dato primero" role="group" aria-label="Qué se cuenta">
       Qué se cuenta
       <div class="g-opciones envuelve">
@@ -171,6 +178,7 @@ function borrar(r: Pick<Reto, 'id' | 'nombre' | 'personal'>) {
     </li>
   </ul>
   <p class="g-ayuda nota">Las insignias caen por lo que pasa en el campo, en partidas de verdad con cada uno jugando su bola.</p>
+  <BotonMas :acciones="mas" />
 </template>
 
 <style scoped>
@@ -179,7 +187,9 @@ function borrar(r: Pick<Reto, 'id' | 'nombre' | 'personal'>) {
 .primero { margin-top: 0; }
 .g-dato .g-ayuda { margin-top: 6px; font-weight: 400; }
 .otra { flex: 1 1 80px; min-width: 0; text-align: center; }
-.fechas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* minmax(0): un campo de fecha no cede por debajo de su ancho natural y sacaba la ficha de la pantalla */
+.fechas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fechas .g-control { min-width: 0; padding-inline: 10px; }
 .botones { display: flex; align-items: center; gap: 18px; margin-top: 20px; }
 
 .retos { display: grid; gap: 12px; margin-top: 14px; list-style: none; }
