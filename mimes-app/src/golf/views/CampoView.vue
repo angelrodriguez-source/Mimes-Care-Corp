@@ -3,20 +3,27 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePartidasStore } from '../stores/partidasStore'
-import { cargarCatalogo, cargarTarjetas } from '../services/catalogoCampos'
+import { useGolfStore } from '../stores/golfStore'
+import { cargarCatalogo, cargarGreens, cargarTarjetas } from '../services/catalogoCampos'
 import { pedirUbicacion } from '../services/ubicacion'
 import { buscarCampos, escribirDistancia, type CampoCatalogo } from '../logica/cercania'
 import { barrasDe, hoyosDe, MISMO_SITIO, nombreCon, tarjetaEn, type RecorridoTarjeta, type TarjetaCampo } from '../logica/tarjetas'
+import { autoriaDe, cambiosDeGreens, greensEn, huellaDe, parecidos, type GreensCatalogo } from '../logica/campos'
 import { sumaPar } from '../logica/puntuacion'
 import { leerNumero } from '../logica/texto'
 import type { Punto } from '../logica/tipos'
+import GreensCampo from '../components/GreensCampo.vue'
+import HistorialCampo from '../components/HistorialCampo.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 
 const router = useRouter()
 const route = useRoute()
 const store = usePartidasStore()
+const golf = useGolfStore()
 const id = route.params.id as string | undefined
 const original = store.datos.campos.find(c => c.id === id)
+/** La tarjeta tal como estaba al abrir la ficha: si no se toca, no se vuelve a subir */
+const huellaAlAbrir = original && huellaDe(original)
 
 const texto = (n: number | null | undefined) => (n == null ? '' : String(n).replace('.', ','))
 
@@ -76,6 +83,36 @@ function usarAqui() {
 
 const error = ref('')
 
+// ---------- De todos: quien lo ha tocado, y que no este dos veces ----------
+
+/** Como esta ahora en la tienda: mientras la ficha esta abierta puede llegar un cambio de otro movil */
+const vivo = computed(() => store.datos.campos.find(c => c.id === id))
+const autoria = computed(() => (vivo.value ? autoriaDe(vivo.value, store.apodo) : ''))
+/** Lo retira (o lo recupera) quien lo dio de alta o un administrador */
+const puedeRetirar = computed(() => !!original && (golf.esAdmin || original.creadoPor === golf.identidad?.id))
+const retirado = computed(() => !!vivo.value?.retirado)
+/** Los de la lista que pueden ser este mismo campo */
+const yaEstan = computed(() => parecidos(store.datos.campos, {
+  id: original?.id, nombre: nombre.value, sitio: sitio.value,
+  // Al corregir uno guardado, el mismo sitio con otros pares es otro recorrido, no un repetido
+  ...(original ? { hoyos: visibles.value.map(h => ({ n: h.n, par: h.par, hcp: 0 })) } : {}),
+}))
+
+function retirar() {
+  if (!original || !confirm(`«${original.nombre}» dejará de ofrecerse al empezar una partida. Las partidas ya jugadas en él no cambian, y se puede recuperar. ¿Lo retiramos?`)) return
+  store.retirarCampo(original.id, true)
+  void router.replace({ name: 'golf-campos' })
+}
+
+// ---------- Greens: el centro de cada uno, y los que trae el mapa ----------
+
+const greens = ref({ ...original?.greens })
+const greensMapa = ref<GreensCatalogo[]>([])
+const delMapa = computed(() => greensEn(greensMapa.value, sitio.value))
+const listaGreens = ref<InstanceType<typeof GreensCampo>>()
+// Un campo nuevo que cambia de sitio empieza sin los greens del anterior
+watch(sitio, () => { if (!original) greens.value = {} })
+
 // ---------- La tarjeta, si se tiene la de ese sitio ----------
 
 const tarjetas = ref<TarjetaCampo[]>([])
@@ -115,6 +152,7 @@ watch(tarjeta, (t) => {
 
 onMounted(async () => {
   void cargarTarjetas().then(lista => (tarjetas.value = lista))
+  void cargarGreens().then(lista => (greensMapa.value = lista))
   catalogo.value = await cargarCatalogo()
   // Desde «Nueva partida» se llega con el campo de al lado ya elegido
   const propuesto = catalogo.value.find(c => `${c.lat},${c.lon}` === route.query.sitio)
@@ -141,17 +179,21 @@ function guardar() {
     return void (error.value = 'Revisa el slope: va de 55 a 155.')
   }
   if (new Set(b.map(x => x.nombre)).size < b.length) return void (error.value = 'Hay dos barras con el mismo nombre.')
+  if (listaGreens.value?.conErrores) return void (error.value = 'Revisa las coordenadas de los greens.')
 
   const campo = {
-    ...original, // lo que esta pantalla no toca, como los greens marcados
+    ...vivo.value, // lo que esta pantalla no toca, como quien lo dio de alta
     id: original?.id ?? crypto.randomUUID(),
     nombre: nombre.value.trim(),
     hoyos: h,
     barras: b.map(x => ({ nombre: x.nombre, valor: x.valor!, slope: x.slope! })),
     ...(sitio.value ? { lat: sitio.value[0], lon: sitio.value[1] } : {}),
   }
-  store.guardarCampo(campo)
-  void router.replace(original ? { name: 'golf-inicio' } : { name: 'golf-nueva', query: { campo: campo.id } })
+  // Sin tocar la tarjeta no se sube: si otro movil la corrigio con la ficha abierta, vale la suya
+  if (huellaDe(campo) !== huellaAlAbrir) store.guardarCampo(campo)
+  // Los greens suben aparte y solo los que cambian: asi no pisan los que marque otro mientras tanto
+  store.ponerGreens(campo.id, cambiosDeGreens(original?.greens, greens.value))
+  void router.replace(original || route.query.vuelve === 'campos' ? { name: 'golf-campos' } : { name: 'golf-nueva', query: { campo: campo.id } })
 }
 </script>
 
@@ -161,8 +203,21 @@ function guardar() {
     <h1 class="g-titulo">{{ original ? 'Corregir campo' : 'Nuevo campo' }}</h1>
   </header>
   <p class="g-ayuda">
-    {{ original ? 'Las partidas ya empezadas no cambian: guardan su propia copia.' : 'Búscalo: de casi todos los de España sale la tarjeta rellena. Solo se hace una vez y lo ve todo el grupo.' }}
+    {{ original ? 'Lo que cambies aquí cambia para todo el grupo. Las partidas ya empezadas no: guardan su propia copia.' : 'Búscalo: de casi todos los de España sale la tarjeta rellena. Solo se hace una vez y lo ve todo el grupo.' }}
   </p>
+  <p v-if="autoria" class="g-ayuda autoria">{{ autoria }}</p>
+
+  <section v-if="retirado" class="g-tarjeta aviso" aria-label="Campo retirado">
+    <p><strong>Campo retirado.</strong> No se ofrece al empezar una partida.</p>
+    <button v-if="puedeRetirar" type="button" class="g-enlace" @click="store.retirarCampo(original!.id, false)">Recuperar</button>
+  </section>
+  <section v-else-if="yaEstan.length" class="g-tarjeta aviso" aria-label="Puede estar repetido" role="status">
+    <p>
+      <strong>{{ original ? 'Puede estar repetido' : 'Puede que ya esté en la lista' }}:</strong>
+      <template v-for="(c, i) in yaEstan" :key="c.id">{{ i ? ', ' : ' ' }}<RouterLink :to="{ name: 'golf-campo', params: { id: c.id } }" class="g-enlace">{{ c.nombre }}</RouterLink></template>.
+      {{ original ? 'Si es el mismo campo, conviene dejar uno solo.' : 'Si es el mismo campo, usa ese; si es otro recorrido, sigue.' }}
+    </p>
+  </section>
 
   <section class="g-tarjeta sitio" aria-label="Dónde está" data-guia="buscar-campo">
     <p v-if="sitio" class="situado">
@@ -244,9 +299,18 @@ function guardar() {
     </div>
     <button type="button" class="g-enlace" @click="barras.push({ nombre: '', valor: '', slope: '' })">Añadir barra</button>
 
+    <GreensCampo ref="listaGreens" :key="String(sitio)" v-model="greens" :cuantos="cuantos" :del-mapa="delMapa" :solos="!original" />
+
     <p v-if="error" class="g-error" role="alert">{{ error }}</p>
     <button class="g-boton ancho guardar">Guardar campo</button>
   </form>
+
+  <template v-if="original">
+    <HistorialCampo :campo-id="original.id" />
+    <button v-if="puedeRetirar && !retirado" type="button" class="g-enlace retirar" @click="retirar">
+      <IconoLinea nombre="papelera" :lado="18" /> Retirar este campo (está repetido o sobra)
+    </button>
+  </template>
 </template>
 
 <style scoped>
@@ -260,6 +324,12 @@ function guardar() {
 .barra { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 12px; font-size: 15px; }
 .barra .g-control { padding: 0 10px; font-size: 17px; }
 .guardar { margin-top: 24px; }
+.autoria { margin-top: 2px; font-size: 14px; }
+.aviso { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-left: 4px solid var(--g-bandera); }
+.aviso p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.aviso .g-enlace { flex: none; }
+.aviso p .g-enlace { font-weight: 600; }
+.retirar { display: flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--g-error); }
 
 .sitio { margin-top: 14px; padding: 14px; }
 .sitio h2 { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 600; }

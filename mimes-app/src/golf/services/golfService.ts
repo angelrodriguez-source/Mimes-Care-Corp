@@ -5,7 +5,7 @@
 import { supabase } from '../../services/supabase'
 import { conLimite } from '../utils/conLimite'
 import { EN_EJEMPLO } from '../guia/modo'
-import type { Ajustes, Apunte, Campo, Extra, Juego, JugadorBasico, Liga, Momento, Participante, Partida, PartidaVista, Perfil, Reto } from '../logica/tipos'
+import type { Ajustes, Apunte, CambioCampo, Campo, Extra, Juego, JugadorBasico, Liga, Momento, Participante, Partida, PartidaVista, Perfil, Reto } from '../logica/tipos'
 
 export type Rol = 'admin' | 'jugador'
 
@@ -165,6 +165,11 @@ export const descargar = (desde: string | null) => llamar<Novedades>('golf_sincr
 export const subirCampo = (campo: Campo) => llamar<null>('golf_guardar_campo', { p: campo })
 export const subirGreen = (campo: string, hoyo: number, punto: [number, number] | null) =>
   llamar<null>('golf_marcar_green', { p_campo: campo, p_hoyo: hoyo, p_lat: punto?.[0] ?? null, p_lon: punto?.[1] ?? null })
+/** Varios greens de una vez: con punto se ponen, con null se borran, y los demas se quedan */
+export const subirGreens = (campo: string, greens: Record<string, [number, number] | null>) =>
+  llamar<null>('golf_poner_greens', { p_campo: campo, p_greens: greens })
+export const subirRetiro = (campo: string, retirar: boolean) => llamar<null>('golf_retirar_campo', { p_campo: campo, p_retirar: retirar })
+export const historialCampo = (campo: string) => llamar<CambioCampo[]>('golf_historial_campo', { p_campo: campo })
 export const subirPerfil = (cambios: CambiosPerfil) => llamar<null>('golf_guardar_perfil', { p: cambios })
 export const subirLiga = (liga: Liga) => llamar<null>('golf_guardar_liga', { p: liga })
 export const subirInvitado = (id: string, apodo: string) => llamar<null>('golf_crear_invitado', { p_id: id, p_apodo: apodo })

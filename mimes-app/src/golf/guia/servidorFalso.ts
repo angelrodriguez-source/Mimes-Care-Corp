@@ -99,6 +99,8 @@ export async function atender(funcion: string, p: any): Promise<unknown> {
         campos: copia(datos.campos), ligas: copia(datos.ligas), retos: copia(datos.retos), partidas: cambiadas,
       } satisfies Novedades
     }
+    case 'golf_historial_campo':
+      return []
     case 'golf_apuntar':
       return (p.p_golpes as { jugador: string; hoyo: number; version: number }[]).map(g => ({ jugador: g.jugador, hoyo: g.hoyo, version: g.version + 1 }))
     case 'golf_poner_foto': {

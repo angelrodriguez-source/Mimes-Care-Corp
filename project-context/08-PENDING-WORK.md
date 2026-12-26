@@ -39,6 +39,11 @@ y metros por hoyo de 450 campos, en `datos/tarjetas*`) dentro de la app: «Nuevo
 sale relleno al elegir el campo y el hoyo dice lo que mide. Detalle en
 [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Tarjetas de los campos».
 
+Con la v23: seccion **Campos** en la barra (un campo para todos, quien lo dio de alta y
+quien lo cambio, historial, aviso de repetidos y retirar el que sobra) y el centro del
+green de cada hoyo en la ficha del campo, con los que trae OpenStreetMap ya puestos.
+Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Seccion Campos».
+
 Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
 estan corregidos, cada uno con su prueba: quien llega tarde ya no reabre los hoyos
 jugados (se le apunta raya) y sus golpes esperan a que suba su alta; deshacer no
@@ -99,6 +104,19 @@ rechazada por falta de sitio se puede reintentar.
 - [ ] Cambiar una partida empezada entre «juntos» y «a distancia» no pide confirmacion
 - [ ] La licencia federativa solo la pone cada uno en su perfil; el admin la ve pero no la edita
 - [ ] Chat de la peña y mensajes entre jugadores (apuntado en `IDEAS.md`)
+- [ ] Retirar un campo repetido no pasa sus partidas al que se queda: siguen con su copia
+  de los hoyos y con el nombre que tenian
+- [ ] Los greens del mapa solo existen donde OpenStreetMap tiene los hoyos numerados; si
+  el green no esta dibujado se usa el final del trazado del hoyo, que puede no ser el
+  centro. Un club con dos recorridos en el mismo recinto se queda sin greens del mapa
+  (no se sabe de cual es cada hoyo)
+- [ ] Un hoyo dibujado al reves en el mapa y sin el contorno de su green no se detecta:
+  su «green» sale en la salida. Se corrige a mano en la ficha
+- [ ] Una plantilla de partida cuyo campo se ha retirado cae sin avisar en otro campo
+- [ ] Si la web se publicara sin su migracion, un cambio de greens o una retirada en cola
+  frenaria la subida de lo demas (hoy no pasa: se migra antes de publicar)
+- [ ] Dos moviles que corrigen la misma tarjeta sin cobertura: vale la ultima que sube
+  (la anterior queda en el historial del campo)
 - [ ] Las tarjetas de los campos salen de resumenes de busqueda, no de la tarjeta de cada
   campo: hay que repasarlas al guardar. Lo mas flojo es el valor de campo y el slope (y si
   son de caballeros o de damas, que se deduce de la longitud). De los 506 del catalogo,

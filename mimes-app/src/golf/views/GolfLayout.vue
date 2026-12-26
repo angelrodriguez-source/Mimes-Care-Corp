@@ -20,12 +20,14 @@ const route = useRoute()
 
 const SECCIONES: { ruta: string; texto: string; icono: NombreIcono; tambien?: string }[] = [
   { ruta: 'golf-inicio', texto: 'Inicio', icono: 'bandera' },
+  { ruta: 'golf-campos', texto: 'Campos', icono: 'mapa' },
   { ruta: 'golf-ligas', texto: 'Ligas', icono: 'copa', tambien: 'golf-retos' },
   { ruta: 'golf-numeros', texto: 'Números', icono: 'barras' },
   { ruta: 'golf-jugadores', texto: 'Peña', icono: 'grupo' },
   { ruta: 'golf-yo', texto: 'Yo', icono: 'persona' },
 ]
 const AVISOS: Record<string, string> = {
+  GF003: 'Eso solo lo puede cambiar quien lo creó o un administrador: se queda como estaba.',
   GF007: 'Ese apodo ya lo usa otro jugador: se queda el que tenías.',
   [AVISO_DESHACER]: 'Parte de ese hoyo la cambió otro móvil después: eso no se ha deshecho.',
 }
@@ -99,7 +101,8 @@ function volverAEntrar() {
       <button @click="partidas.avisoSuelto = null">Vale</button>
     </p>
 
-    <main class="contenido" :class="{ entera: route.meta.sinBarra }"><RouterView /></main>
+    <!-- Con clave: pasar de una ficha a otra de la misma pantalla (otro campo, otra partida) la monta de nuevo -->
+    <main class="contenido" :class="{ entera: route.meta.sinBarra }"><RouterView :key="route.path" /></main>
 
     <nav v-if="!route.meta.sinBarra" class="barra" aria-label="MimesGolf">
       <RouterLink v-for="s in SECCIONES" :key="s.ruta" :to="{ name: s.ruta }" exact-active-class="activo" :class="{ activo: route.name === s.tambien }">

@@ -37,7 +37,7 @@ const apodo = ref(alAbrir.apodo)
 const indice = ref(alAbrir.indice)
 const perfil = ref<Perfil>({ ...yo.value.perfil })
 const color = computed(() => colorDe(yo.value.id, perfil.value.color))
-const barras = computed(() => [...new Set(store.datos.campos.flatMap(c => c.barras.map(b => b.nombre)))])
+const barras = computed(() => [...new Set(store.camposVivos.flatMap(c => c.barras.map(b => b.nombre)))])
 
 const foto = computed(() => fotos.urlDe(yo.value.id))
 const errorFoto = ref('')

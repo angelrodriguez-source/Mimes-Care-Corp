@@ -35,12 +35,12 @@ const miId = golf.identidad?.id
 const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
 const plantilla = plantillas.value.find(p => p.id === route.query.plantilla)
 const anterior = store.partidas.find(p => p.jugadores.some(j => j.id === miId)) ?? store.partidas[0]
-const existe = (id: unknown) => store.datos.campos.some(c => c.id === id)
+const existe = (id: unknown) => store.camposVivos.some(c => c.id === id)
 
 // ---------- Campo y recorrido ----------
 
-const campoId = ref([route.query.campo, plantilla?.campoId, anterior?.campoId, store.datos.campos[0]?.id].find(existe) as string | undefined ?? '')
-const campo = computed(() => store.datos.campos.find(c => c.id === campoId.value))
+const campoId = ref([route.query.campo, plantilla?.campoId, anterior?.campoId, store.camposVivos[0]?.id].find(existe) as string | undefined ?? '')
+const campo = computed(() => store.camposVivos.find(c => c.id === campoId.value))
 const deNueve = computed(() => campo.value?.hoyos.length === 9)
 
 const [desdeInicial, cuantosInicial] = (plantilla?.recorrido ?? '').split(':').map(Number)
@@ -86,7 +86,7 @@ async function mirarCerca(preguntando: boolean) {
 }
 /** El campo del grupo que esta al lado, si lo hay */
 function campoAMano(aqui: Punto) {
-  const [c] = masCercanos(store.datos.campos, aqui, c => (c.lat != null && c.lon != null ? [c.lat, c.lon] : null))
+  const [c] = masCercanos(store.camposVivos, aqui, c => (c.lat != null && c.lon != null ? [c.lat, c.lon] : null))
   return c && c.metros <= CERCA_M ? { nuestro: c.x, metros: c.metros } : null
 }
 /** El del catalogo que esta al lado: si el grupo ya lo tenia sin situar, lo situa y lo devuelve */
@@ -96,7 +96,7 @@ async function campoPublico(aqui: Punto, preguntando: boolean) {
     if (preguntando) avisoCerca.value = 'No hay ningún campo conocido a menos de 4 km.'
     return null
   }
-  const mismo = store.datos.campos.find(x => x.lat == null && sinAcentos(x.nombre) === sinAcentos(c.x.n))
+  const mismo = store.camposVivos.find(x => x.lat == null && sinAcentos(x.nombre) === sinAcentos(c.x.n))
   if (!mismo) {
     cerca.value = { publico: c.x, metros: c.metros }
     return null
@@ -260,9 +260,9 @@ function empezar() {
 
   <form @submit.prevent="empezar">
     <h2 class="g-rotulo">Dónde</h2>
-    <div v-if="store.datos.campos.length" class="g-tarjeta">
+    <div v-if="store.camposVivos.length" class="g-tarjeta">
       <select v-model="campoId" class="g-control campo" aria-label="Campo">
-        <option v-for="c in store.datos.campos" :key="c.id" :value="c.id">{{ c.nombre }}</option>
+        <option v-for="c in store.camposVivos" :key="c.id" :value="c.id">{{ c.nombre }}</option>
       </select>
       <template v-if="campo">
         <div class="g-opciones justas" role="group" aria-label="Recorrido">

@@ -88,6 +88,9 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
   barras) y metros del hoyo desde tu barra. Sale de internet: se repasa antes de guardar
 - ✅ Distancia al centro del green: los greens los marca el grupo la primera vez que pasa
   (`DistanciaGreen.vue`) y quedan para todos. Sin mapas ni datos de pago
+- ✅ Seccion Campos: un campo para todo el grupo, con quien lo dio de alta y quien lo
+  cambio, aviso de repetidos, retirar el que sobra y el centro del green de cada hoyo
+  (del mapa cuando lo trae, o pegando las coordenadas)
 - ✖ Mapas, obstaculos, caddie con desnivel y viento (necesitan datos de campos de pago)
 
 ### Estadisticas

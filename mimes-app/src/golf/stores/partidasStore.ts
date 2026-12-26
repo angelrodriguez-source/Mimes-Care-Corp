@@ -17,6 +17,7 @@ import {
   claveGolpe, fundir, limpiarExtra, SIN_APUNTAR,
   type Apunte, type Campo, type Golpe, type JugadorBasico, type Liga, type Partida, type Punto, type Reto,
 } from '../logica/tipos'
+import { huellaDe } from '../logica/campos'
 import { filasDe } from '../logica/motor/catalogo'
 import { enMarcha as estaEnMarcha, enPausa, esADistancia } from '../logica/partida'
 import { useFotosStore } from './fotosStore'
@@ -32,6 +33,9 @@ type Operacion = { grupo: string } & (
   | { tipo: 'cambios'; cambios: CambiosPartida }
   | { tipo: 'golpes' }
   | { tipo: 'green'; hoyo: number; punto: Punto | null }
+  /** Varios greens de una vez: con punto se ponen, con null se borran */
+  | { tipo: 'greens'; greens: Record<string, Punto | null> }
+  | { tipo: 'retirar'; si: boolean }
   | { tipo: 'perfil'; cambios: CambiosPerfil }
   | { tipo: 'reto'; reto: Reto | { id: string; borrado: true } }
   /** Foto de perfil de `jugador`, JPEG en base64; sin imagen, se quita */
@@ -119,6 +123,12 @@ function apunteDe(g: Apunte): Apunte {
   const { golpes, raya, putts, salida, penalidad, bunker, extra } = g
   return { golpes, raya, putts, salida, penalidad, bunker, extra: extra === undefined ? undefined : limpiarExtra(extra) }
 }
+/** Los greens de un campo con varios puestos (o borrados, con null) */
+function conGreens(greens: Campo['greens'], cambios: Record<string, Punto | null>): NonNullable<Campo['greens']> {
+  const puestos = Object.entries({ ...greens, ...cambios }).filter((par): par is [string, Punto] => par[1] !== null)
+  return Object.fromEntries(puestos)
+}
+
 /** Los greens de un campo con uno marcado (o borrado, sin punto) */
 function conGreen(greens: Campo['greens'], hoyo: number, punto: Punto | null): NonNullable<Campo['greens']> {
   const { [hoyo]: _anterior, ...resto } = greens ?? {}
@@ -204,9 +214,34 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     else lista[i] = valor
   }
 
+  /** Los campos que se ofrecen: todos menos los retirados */
+  const camposVivos = computed(() => datos.value.campos.filter(c => !c.retirado))
+
   function guardarCampo(campo: Campo) {
-    poner(datos.value.campos, campo)
-    encolar({ grupo: campo.id, tipo: 'campo', campo: copia(campo) })
+    // Guardar sin haber cambiado la tarjeta no sube nada ni lo pone a nombre de quien guarda
+    const antes = datos.value.campos.find(c => c.id === campo.id)
+    if (antes && huellaDe(antes) === huellaDe(campo)) return
+    // Quien y cuando, ya en el movil: el servidor dira lo mismo al subir
+    const yo = golf.identidad?.id
+    const firmado: Campo = { ...campo, creadoPor: campo.creadoPor ?? yo, editadoPor: yo, editadoEn: new Date().toISOString() }
+    poner(datos.value.campos, firmado)
+    encolar({ grupo: campo.id, tipo: 'campo', campo: copia(firmado) })
+  }
+
+  /** Pone (o borra, con null) el centro de varios greens de una vez */
+  function ponerGreens(campoId: string, greens: Record<string, Punto | null>) {
+    const campo = datos.value.campos.find(c => c.id === campoId)
+    if (!campo || !Object.keys(greens).length) return
+    campo.greens = conGreens(campo.greens, greens)
+    encolar({ grupo: campoId, tipo: 'greens', greens: copia(greens) })
+  }
+
+  /** Retira un campo repetido (o lo recupera): deja de ofrecerse, pero no se borra */
+  function retirarCampo(campoId: string, si: boolean) {
+    const campo = datos.value.campos.find(c => c.id === campoId)
+    if (!campo || !!campo.retirado === si) return
+    campo.retirado = si
+    encolar({ grupo: campoId, tipo: 'retirar', si })
   }
 
   /** Marca (o borra, sin punto) el centro de un green */
@@ -493,6 +528,8 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
         return (await servicio.subirFoto(imagen, op.jugador === golf.identidad?.id ? null : op.jugador)).fallo
       }
       case 'green': return (await servicio.subirGreen(op.grupo, op.hoyo, op.punto)).fallo
+      case 'greens': return (await servicio.subirGreens(op.grupo, op.greens)).fallo
+      case 'retirar': return (await servicio.subirRetiro(op.grupo, op.si)).fallo
       case 'perfil': return (await servicio.subirPerfil(op.cambios)).fallo
       case 'invitado': return (await servicio.subirInvitado(op.grupo, op.apodo)).fallo
       case 'partida': return (await servicio.subirPartida(op.partida)).fallo
@@ -518,7 +555,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
       const f = await subir(op)
       if (userId !== usuario) return null // ha cambiado la cuenta a mitad
       if (f?.tipo === 'conexion') return f
-      if (f && (op.tipo === 'green' || op.tipo === 'perfil' || op.tipo === 'foto')) {
+      if (f && (op.tipo === 'green' || op.tipo === 'greens' || op.tipo === 'retirar' || op.tipo === 'perfil' || op.tipo === 'foto')) {
         // Ajustes sueltos: si el servidor no los quiere, se dejan ir y vale lo que el tenga
         datos.value.cola.splice(datos.value.cola.indexOf(op), 1)
         avisoSuelto.value = f.codigo
@@ -553,9 +590,12 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     void fotos.alDia(d.jugadores, () => new Set(datos.value.cola.flatMap(op => (op.tipo === 'foto' ? [op.jugador] : []))))
     // Greens y perfil suben como cambios sueltos: lo que sigue en cola se vuelve a poner encima
     for (const op of d.cola) {
-      if (op.tipo === 'green') {
+      if (op.tipo === 'green' || op.tipo === 'greens' || op.tipo === 'retirar') {
         const campo = d.campos.find(c => c.id === op.grupo)
-        if (campo) campo.greens = conGreen(campo.greens, op.hoyo, op.punto)
+        if (!campo) continue
+        if (op.tipo === 'green') campo.greens = conGreen(campo.greens, op.hoyo, op.punto)
+        else if (op.tipo === 'greens') campo.greens = conGreens(campo.greens, op.greens)
+        else campo.retirado = op.si
       } else if (op.tipo === 'perfil') {
         const yo = d.jugadores.find(j => j.id === golf.identidad?.id)
         if (yo) Object.assign(yo, copia(op.cambios))
@@ -660,7 +700,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
 
   return {
     datos, partidas, enJuego, enMarcha, pendientes, dudasDe, sincronizando, fallo, sinEspacio, avisoSuelto,
-    apodo, guardarCampo, marcarGreen, guardarPerfil, ponerFoto, guardarLiga, guardarReto, borrarReto, crearInvitado, crearPartida, editarPartida, pausar, terminar, reabrir, marcarCompartida,
+    apodo, camposVivos, guardarCampo, marcarGreen, ponerGreens, retirarCampo, guardarPerfil, ponerFoto, guardarLiga, guardarReto, borrarReto, crearInvitado, crearPartida, editarPartida, pausar, terminar, reabrir, marcarCompartida,
     apuntar, apuntarHoyo, pasosDe, deshacer, resolver,
     sincronizar, reintentar, descartar, exportar,
   }

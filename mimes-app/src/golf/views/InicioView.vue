@@ -62,7 +62,8 @@ const conDudas = computed(() => store.partidas.filter(p => store.dudasDe(p)))
 const ultima = computed(() => store.partidas.find(p => p.jugadores.some(j => j.id === miId.value)) ?? store.partidas[0])
 const otraVez = computed(() => {
   const p = ultima.value
-  return p ? repetir(p, store.datos.campos.find(c => c.id === p.campoId), store.datos.jugadores, hoy()) : null
+  // Si su campo se ha retirado no se ofrece: no se empieza otra partida en el repetido
+  return p ? repetir(p, store.camposVivos.find(c => c.id === p.campoId), store.datos.jugadores, hoy()) : null
 })
 const resumenUltima = computed(() => {
   const p = otraVez.value
@@ -167,17 +168,9 @@ const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
   </template>
   <button v-if="cerradas.length > mostrar" class="g-enlace" @click="mostrar += POR_PAGINA">Ver más</button>
 
-  <h2 class="g-rotulo">Campos <RouterLink :to="{ name: 'golf-campo' }" class="g-enlace anadir">Añadir</RouterLink></h2>
-  <ul v-if="store.datos.campos.length" class="g-tarjeta campos">
-    <li v-for="c in store.datos.campos" :key="c.id">
-      <RouterLink :to="{ name: 'golf-campo', params: { id: c.id } }">
-        <IconoLinea nombre="bandera" :lado="20" />
-        <span>{{ c.nombre }}</span>
-        <small>{{ c.hoyos.length }} hoyos</small>
-      </RouterLink>
-    </li>
-  </ul>
-  <p v-else class="g-ayuda">Aún no hay campos. El primero se copia de la tarjeta y queda para todos.</p>
+  <p v-if="!store.camposVivos.length" class="g-ayuda sin-campos">
+    Aún no hay campos. <RouterLink :to="{ name: 'golf-campo' }" class="g-enlace">Añade el primero</RouterLink>: se hace una vez y queda para todos.
+  </p>
 </template>
 
 <style scoped>
@@ -231,10 +224,5 @@ const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
 .partidas .juegos { color: var(--g-tinta-suave); }
 
 .anadir { min-height: 0; font-family: 'Barlow', sans-serif; font-size: 16px; letter-spacing: 0; text-transform: none; }
-.campos { padding: 4px 16px; list-style: none; }
-.campos li + li { border-top: 1px solid var(--g-linea); }
-.campos a { display: flex; align-items: center; gap: 10px; min-height: 54px; color: inherit; text-decoration: none; }
-.campos span { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-.campos small { color: var(--g-tinta-suave); font-size: 15px; }
-.campos svg { flex: none; color: var(--g-calle); }
+.sin-campos { margin-top: 18px; }
 </style>

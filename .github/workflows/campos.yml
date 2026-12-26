@@ -1,8 +1,8 @@
 # Catalogo de campos de golf
 #
-# Saca de OpenStreetMap los campos de golf con su ubicacion (scripts/campos-golf.sh)
-# y los deja junto a la web, en gh-pages/datos/. MimesGolf los usa para proponer
-# el campo mas cercano. No toca main ni la base de datos, y si falla la web sigue
+# Saca de OpenStreetMap los campos de golf con su ubicacion y el centro de sus
+# greens (scripts/campos-golf.sh) y los deja junto a la web, en gh-pages/datos/.
+# MimesGolf los usa para proponer el campo mas cercano y medir lo que falta al green. No toca main ni la base de datos, y si falla la web sigue
 # con el catalogo anterior.
 name: Catalogo de campos
 
@@ -36,6 +36,7 @@ jobs:
           name: campos
           path: |
             salida/campos.json
+            salida/greens-v1.json
             salida/ATRIBUCION.txt
           retention-days: 7
 

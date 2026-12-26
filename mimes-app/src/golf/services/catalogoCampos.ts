@@ -1,10 +1,11 @@
 /**
  * catalogoCampos.ts — Lo que se sabe de los campos sin que nadie lo teclee: dos
- * archivos que se publican junto a la web. El catalogo (nombre y sitio, de
- * OpenStreetMap, ver scripts/campos-golf.sh) y las tarjetas (pares, handicaps
- * y barras, ver scripts/tarjetas-app.py).
+ * archivos que se publican junto a la web. El catalogo (nombre y sitio) y los
+ * greens salen de OpenStreetMap (scripts/campos-golf.sh); las tarjetas (pares,
+ * handicaps y barras), de scripts/tarjetas-app.py.
  */
 import type { CampoCatalogo } from '../logica/cercania'
+import { esGreensCatalogo, type GreensCatalogo } from '../logica/campos'
 import { esTarjeta, type TarjetaCampo } from '../logica/tarjetas'
 
 const DIRECCION = `${import.meta.env.BASE_URL}datos/campos.json`
@@ -65,4 +66,15 @@ export function cargarTarjetas(): Promise<TarjetaCampo[]> {
     return (lista ?? []).filter(esTarjeta)
   })
   return tarjetas
+}
+
+let greens: Promise<GreensCatalogo[]> | null = null
+
+/** El centro de los greens que trae OpenStreetMap, campo a campo. Como las tarjetas: sin red no hay */
+export function cargarGreens(): Promise<GreensCatalogo[]> {
+  greens ??= bajar<unknown>(`${import.meta.env.BASE_URL}datos/greens-v1.json`).then((lista) => {
+    if (!lista) greens = null
+    return (lista ?? []).filter(esGreensCatalogo)
+  })
+  return greens
 }

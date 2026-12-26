@@ -24,8 +24,26 @@ export interface Campo {
   barras: Barra[]
   lat?: number | null
   lon?: number | null
-  /** Centro de cada green, por numero de hoyo: lo marca quien pasa por alli */
+  /** Centro de cada green, por numero de hoyo: del mapa, tecleado o marcado por quien pasa por alli */
   greens?: Record<string, Punto>
+  /** Quien lo dio de alta y quien lo toco por ultima vez (id de jugador) */
+  creadoPor?: string
+  /** Sin fecha en los campos anteriores a que se apuntara */
+  creadoEn?: string | null
+  editadoPor?: string
+  editadoEn?: string
+  /** Repetido o dado de alta por error: no se ofrece, pero las partidas jugadas en el siguen igual */
+  retirado?: boolean
+}
+
+/** Un cambio apuntado en el historial de un campo */
+export interface CambioCampo {
+  id: number
+  por: string
+  que: 'creado' | 'tarjeta' | 'greens' | 'retirado' | 'recuperado'
+  cuando: string
+  /** 'tarjeta': lo que habia antes. 'greens': los hoyos tocados */
+  detalle?: { nombre?: string; hoyos?: Hoyo[] | number[]; barras?: Barra[] } | null
 }
 
 /** Una partida guardada para repetirla con un toque */

@@ -48,6 +48,7 @@ const router = createRouter({
         // `sinBarra`: pantallas de trabajo, a toda la altura y con su propia flecha de volver
         { path: 'nueva', name: 'golf-nueva', component: () => import('../golf/views/NuevaPartidaView.vue'), meta: { sinBarra: true } },
         { path: 'partida/:id', name: 'golf-partida', component: () => import('../golf/views/PartidaView.vue'), meta: { sinBarra: true } },
+        { path: 'campos', name: 'golf-campos', component: () => import('../golf/views/CamposView.vue') },
         { path: 'campo/:id?', name: 'golf-campo', component: () => import('../golf/views/CampoView.vue'), meta: { sinBarra: true } },
         { path: 'ligas', name: 'golf-ligas', component: () => import('../golf/views/LigasView.vue') },
         { path: 'retos', name: 'golf-retos', component: () => import('../golf/views/RetosView.vue') },

@@ -188,6 +188,24 @@ El golpe a golpe no tiene tabla: va en `golf_golpes.extra.tiros` como un texto c
 («Dc.7g.P.Po» = driver a calle, hierro 7 a green, dos putts). El progreso de los retos
 tampoco se guarda: se calcula en el movil con las partidas.
 
+### Campos de todos: autoria, historial, retirada y greens (v23)
+
+Solo anade. `golf_campos` gana `creado_en`, `actualizado_por`, `retirado_en` y
+`retirado_por` (los campos anteriores quedan sin fecha de alta).
+
+| Tabla | Que guarda |
+|-------|------------|
+| `golf_campos_historial` | Los cambios de cada campo: quien, que (`creado`, `tarjeta`, `greens`, `retirado`, `recuperado`), cuando y un `detalle` (la tarjeta anterior, o los hoyos tocados). Guarda el alta, los ultimos 40 de tarjeta y retirada, y los ultimos 20 de greens. Cerrada: se lee por funcion |
+
+| Funcion | Que hace |
+|---------|----------|
+| `golf_guardar_campo(p)` | La misma, pero apunta quien lo crea y quien lo cambia. Si no cambia nada (nombre, hoyos, barras, sitio) no deja rastro |
+| `golf_poner_greens(campo, greens)` | Pone o borra (con null) varios greens de una vez; los que no se nombran se quedan. Si no cambia nada no deja rastro; los del mismo jugador en 6 horas van en un solo apunte. `golf_marcar_green` pasa por ella |
+| `golf_retirar_campo(campo, retirar)` | Retira o recupera un campo. Solo quien lo creo o el admin (`GF003`). No borra nada |
+| `golf_historial_campo(campo)` | Los cambios de un campo, del mas reciente al primero |
+| `golf_sincronizar` | Ademas, en cada campo: `creadoPor`, `creadoEn`, `editadoPor`, `editadoEn` y `retirado` |
+| `golf_greens_ok`, `golf_campo_apuntar` | Internas: validan los greens y escriben el historial. Cerradas a todos |
+
 La v15 (`_heartbeat`, `keepalive_ping()`) es el latido del keepalive. La v17 cierra
 `log_pm` y `create_starter_mime` y guarda solo el nombre de pila de Google.
 

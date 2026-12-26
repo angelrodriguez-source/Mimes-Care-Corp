@@ -89,7 +89,7 @@ barras distintas por sexo, foto de la tarjeta, premios de liga, evolucion del in
 
 `.github/workflows/campos.yml` ejecuta `scripts/campos-golf.sh` (a mano, el dia 3 de cada
 mes y cuando cambia el guion): consulta Overpass, limpia duplicados y minigolf, y deja
-`datos/campos.json` y `datos/ATRIBUCION.txt` en `gh-pages`. El despliegue de la web usa
+`datos/campos.json`, `datos/greens-v1.json` y `datos/ATRIBUCION.txt` en `gh-pages`. El despliegue de la web usa
 `keep_files`, asi que no los borra. La app lo lee con `services/catalogoCampos.ts`
 (copia de una semana en el movil) y calcula cercanias en `logica/cercania.ts`.
 
@@ -97,6 +97,37 @@ mes y cuando cambia el guion): consulta Overpass, limpia duplicados y minigolf, 
 - La ubicacion del jugador no sale del movil. Lo que se guarda es donde esta el campo.
 - Sin catalogo (aun no generado, o sin red) todo sigue funcionando: se puede guardar como
   sitio del campo el punto donde esta el movil.
+
+## Seccion Campos: uno para todos
+
+Un campo se da de alta una vez y lo usa todo el grupo. Tiene su seccion en la barra
+(`CamposView.vue`) y su ficha (`CampoView.vue`).
+
+- **Quien lo ha tocado**: cada campo dice quien lo dio de alta y quien hizo el ultimo
+  cambio (`autoriaDe`). La ficha tiene «Ver quien lo ha tocado»: lo que guarda
+  `golf_campos_historial` (el alta, los ultimos 40 cambios de tarjeta con lo que habia
+  antes, retiradas y recuperaciones, y los ultimos 20 apuntes de greens; los que marca el
+  mismo jugador en unas horas se juntan en uno). Cualquier jugador corrige la tarjeta: por eso
+  queda apuntado. Guardar sin cambiar la tarjeta no la sube ni cambia de quien es el
+  ultimo cambio (`huellaDe`): si otro movil la corrigio con la ficha abierta, vale la suya.
+- **Repetidos**: `logica/campos.ts` da por posible repetido el que se llama igual (sin
+  «club», «golf», «campo de»...) o esta a menos de 300 m con los mismos pares (dos
+  recorridos del mismo club no cuentan). La lista los señala y, al dar de alta uno, la
+  ficha avisa de los que ya hay y enlaza a ellos.
+- **Retirar**: el repetido no se borra, se retira (`golf_retirar_campo`): deja de
+  ofrecerse al empezar una partida y pasa a «Retirados», de donde se puede recuperar. Lo
+  hace quien lo dio de alta o un administrador. Las partidas jugadas en el no cambian
+  (guardan su copia de los hoyos) ni se pasan al otro campo.
+- **Greens**: la ficha tiene el centro del green de cada hoyo (`GreensCampo.vue`), como
+  «latitud, longitud» que se pega de cualquier mapa. Salen de tres sitios: los que trae
+  OpenStreetMap (`datos/greens-v1.json`, que genera `scripts/campos-golf.sh` con los
+  hoyos numerados del mapa: el centro del contorno del green o, si no esta dibujado, el
+  final del trazado del hoyo; si falta la consulta de algun pais no se publica y se queda
+  el fichero anterior), los que se teclean y los que se marcan en el campo desde
+  «Distancia al green». En un campo nuevo los del mapa llegan puestos; en uno guardado se
+  ofrecen con un boton y solo rellenan los que faltan. Suben aparte de la tarjeta y solo
+  los que cambian (`golf_poner_greens`), para no pisar los que marque otro a la vez.
+  Muchos campos no tienen los hoyos numerados en el mapa: esos se rellenan a mano.
 
 ## Tarjetas de los campos
 

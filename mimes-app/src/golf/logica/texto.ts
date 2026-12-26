@@ -14,6 +14,10 @@ export const hoy = () => diaDe(new Date())
 export const fechaCorta = (fecha: string) =>
   new Date(`${fecha}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 
+/** Un instante del servidor, como dia: «3 abr 2027» */
+export const diaDeMarca = (iso: string) =>
+  new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+
 export const decimal = (n: number, cifras = 1) =>
   n.toLocaleString('es-ES', { minimumFractionDigits: cifras, maximumFractionDigits: cifras })
 
