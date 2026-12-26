@@ -103,14 +103,17 @@ async function quitar() {
 header { display: flex; align-items: center; gap: 8px; padding: calc(6px + env(safe-area-inset-top)) 8px 6px; }
 header strong { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 header .g-icono { color: #fff; }
-.lienzo { flex: 1; min-height: 0; display: grid; place-items: center; }
+.lienzo { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; overflow: hidden; }
 .lienzo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .lienzo .borrosa { width: 100%; filter: blur(6px); }
 footer { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); }
 .pie { display: flex; align-items: center; gap: 12px; }
-.texto { font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
+/* Un texto largo no le quita el sitio a la foto: se desplaza dentro de su hueco */
+.texto { max-height: 32dvh; overflow-y: auto; font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; white-space: pre-line; }
 small { color: #b9cfc2; font-size: 14px; }
 .aviso { margin-bottom: 8px; color: var(--g-aviso); font-size: 15px; }
 .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .acciones:empty { display: none; }
+/* Sobre el fondo oscuro del visor, los botones claros van en blanco */
+.acciones .g-boton { border-color: rgba(255, 255, 255, 0.55); background: transparent; color: #fff; }
 </style>

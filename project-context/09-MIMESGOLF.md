@@ -220,11 +220,21 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   campo y su hoyo, y desde el visor llevan a la partida), de lo mas nuevo a lo mas viejo
   y de 24 en 24 (`golf_muro`). Lo que espera a subir sale lo primero.
 - **«Me gusta»** en cualquier foto del muro (`golf_gustar`): se marca al momento y se
-  deshace si el servidor no lo admite; sin cobertura no se encola (no se queda a medias).
-  Lo que aun no ha subido no admite «me gusta». El numero se refresca al abrir «Peña».
+  deshace si el servidor no lo admite; sin cobertura no se encola (no se queda a medias),
+  y con uno de camino otro toque no cuenta. Si la foto ya no esta, sale del muro. Lo que
+  aun no ha subido no admite «me gusta». El numero se refresca al abrir «Peña».
+- **El texto** se guarda sin huecos de varias lineas en blanco (lo quitan el movil,
+  `textoDePublicacion`, y el servidor): una publicacion no ocupa pantallas con nada. En
+  el visor un texto largo se desplaza en su hueco, sin pisar la foto.
+- **Lo que espera a subir se reintenta solo** con la app abierta, haya o no partida en
+  juego (`GolfLayout`, cada vuelta del reloj; el almacen espera su tiempo tras un corte).
+- **Las listas se guardan en el movil como copia plana** (`guardarLista`): lo que sale
+  del almacen es reactivo y IndexedDB no sabe copiarlo; hay una prueba que lo vigila.
 - **Quitar**: quien la colgo o el administrador, desde el visor. Con ella se van sus
   «me gusta».
-- **Limites**: veinte publicaciones por jugador y dia, ademas del tope total de fotos.
+- **Limites**: veinte publicaciones por jugador y dia (de una en una por jugador, para
+  que dos subidas a la vez no se lo salten), ademas del tope total de fotos, que
+  comparten con las de partida: las publicaciones no caducan.
 - **Las versiones anteriores de la app** piden `golf_momentos`, que sigue dando solo
   fotos de partidas: no reciben nunca una foto sin campo ni fecha.
 - No hay comentarios ni avisos de publicaciones nuevas (ver pendientes).

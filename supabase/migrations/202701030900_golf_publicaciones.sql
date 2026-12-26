@@ -43,7 +43,8 @@ DECLARE
   v_yo UUID := public.golf_exigir_jugador();
   v_partida public.golf_partidas;
   v_hoyo INTEGER := (p ->> 'hoyo')::int;
-  v_texto TEXT := btrim(COALESCE(p ->> 'texto', ''));
+  -- Sin huecos de varias lineas en blanco: una publicacion no ocupa pantallas enteras con nada
+  v_texto TEXT := regexp_replace(btrim(COALESCE(p ->> 'texto', ''), E' \t\r\n'), '(\s*\n){3,}', E'\n\n', 'g');
 BEGIN
   IF EXISTS (SELECT 1 FROM public.golf_momentos WHERE id = (p ->> 'id')::uuid) THEN RETURN; END IF;
 
@@ -54,6 +55,9 @@ BEGIN
     END IF;
   ELSIF v_hoyo IS NOT NULL THEN
     RAISE EXCEPTION 'Una publicacion no es de ningun hoyo' USING ERRCODE = '22023';
+  ELSE
+    -- De una en una por jugador: dos subidas a la vez no se saltan el tope del dia
+    PERFORM pg_advisory_xact_lock(hashtextextended('golf_publicar:' || v_yo::text, 0));
   END IF;
   -- Las fotos de una partida borrada hace mas de un mes ya no las ve nadie: dejan su sitio
   DELETE FROM public.golf_momentos mo USING public.golf_partidas pa
@@ -68,7 +72,9 @@ BEGIN
 
   INSERT INTO public.golf_momentos (id, partida_id, hoyo, autor, texto, imagen, mini)
   VALUES ((p ->> 'id')::uuid, v_partida.id, v_hoyo, v_yo, left(v_texto, CASE WHEN v_partida.id IS NULL THEN 500 ELSE 140 END),
-          public.golf_imagen(p ->> 'imagen', 600000), public.golf_imagen(p ->> 'mini', 40000));
+          public.golf_imagen(p ->> 'imagen', 600000), public.golf_imagen(p ->> 'mini', 40000))
+  -- La misma foto llegando dos veces a la vez (dos pestañas con la misma cola): vale la primera
+  ON CONFLICT (id) DO NOTHING;
   -- Para que los demas moviles se enteren en su siguiente descarga
   UPDATE public.golf_partidas SET actualizada_en = NOW() WHERE id = v_partida.id;
 END;
@@ -157,7 +163,12 @@ BEGIN
     RAISE EXCEPTION 'Esa foto ya no esta' USING ERRCODE = 'GF002';
   END IF;
   IF p_si THEN
-    INSERT INTO public.golf_momentos_gustan (momento, jugador) VALUES (p_id, v_yo) ON CONFLICT DO NOTHING;
+    BEGIN
+      INSERT INTO public.golf_momentos_gustan (momento, jugador) VALUES (p_id, v_yo) ON CONFLICT DO NOTHING;
+    EXCEPTION WHEN foreign_key_violation THEN
+      -- La han quitado justo ahora
+      RAISE EXCEPTION 'Esa foto ya no esta' USING ERRCODE = 'GF002';
+    END;
   ELSE
     DELETE FROM public.golf_momentos_gustan WHERE momento = p_id AND jugador = v_yo;
   END IF;

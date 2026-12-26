@@ -13,7 +13,8 @@ const partidas = reactive({
 })
 vi.mock('../stores/partidasStore', () => ({ usePartidasStore: () => partidas }))
 
-import { useMomentosStore } from '../stores/momentosStore'
+import { textoDePublicacion, useMomentosStore } from '../stores/momentosStore'
+import * as baul from '../utils/baul'
 
 const BIEN = { datos: null, fallo: null }
 const SIN_RED = { datos: null, fallo: { tipo: 'conexion', codigo: 'LIMITE' } }
@@ -323,6 +324,88 @@ describe('el muro', () => {
     await m.gustar('a')
     expect(servicio.gustar).toHaveBeenLastCalledWith('a', false)
     expect(m.muro[0]).toMatchObject({ gustan: 3, meGusta: false })
+  })
+
+  it('con un «me gusta» de camino, otro toque no cuenta', async () => {
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a', { gustan: 2 })], fallo: null })
+    await m.cargar()
+    let soltar!: (v: unknown) => void
+    servicio.gustar.mockReturnValueOnce(new Promise((r) => { soltar = r }))
+    const primero = m.gustar('a')
+    expect(await m.gustar('a')).toBeNull()
+    expect(servicio.gustar).toHaveBeenCalledTimes(1)
+    expect(m.muro[0]).toMatchObject({ gustan: 3, meGusta: true })
+    soltar({ datos: { gustan: 3, meGusta: true }, fallo: null })
+    await primero
+    servicio.gustar.mockResolvedValueOnce({ datos: { gustan: 2, meGusta: false }, fallo: null })
+    await m.gustar('a')
+    expect(servicio.gustar).toHaveBeenCalledTimes(2)
+  })
+
+  it('si la foto ya no esta, sale del muro sin perder lo demas', async () => {
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a'), delMuro('bb')], fallo: null })
+    await m.cargar()
+    const noEsta = { datos: null, fallo: { tipo: 'rechazo', codigo: 'GF002' } }
+    servicio.gustar.mockResolvedValueOnce(noEsta)
+    expect(await m.gustar('a')).toEqual(noEsta.fallo)
+    expect(m.muro.map(x => x.id)).toEqual(['bb'])
+    expect(servicio.verMuro).toHaveBeenCalledTimes(1)
+  })
+
+  it('lo que sube mientras se espera una descarga del muro no desaparece al llegar', async () => {
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a')], fallo: null })
+    await m.cargar()
+    let soltar!: (v: unknown) => void
+    servicio.verMuro.mockReturnValueOnce(new Promise((r) => { soltar = r }))
+    const descarga = m.cargar()
+    await pausa()
+    await m.publicar('Recien colgada', 'IMAGEN', 'mini')
+    await pausa()
+    expect(m.pendientes).toHaveLength(0)
+    // La respuesta salio del servidor antes de que llegara la publicacion
+    soltar({ datos: [delMuro('a')], fallo: null })
+    await descarga
+    expect(m.muro.map(x => x.texto)).toEqual(['Recien colgada', 'a'])
+    // La siguiente descarga ya manda: si no viene, es que la han quitado
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a')], fallo: null })
+    await m.cargar()
+    expect(m.muro.map(x => x.texto)).toEqual(['a'])
+  })
+
+  it('«ver más antiguo» solo se ofrece con muro descargado, no con lo que espera a subir', async () => {
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce(SIN_RED)
+    await m.cargar()
+    servicio.subirMomento.mockResolvedValueOnce(SIN_RED)
+    await m.publicar('Sin red', 'IMAGEN', 'mini')
+    await pausa()
+    expect(m.muro).toHaveLength(1)
+    expect(m.hayMasAntiguo).toBe(false)
+  })
+
+  it('lo que se guarda en el movil se puede copiar: IndexedDB no admite objetos reactivos', async () => {
+    const guardar = vi.spyOn(baul, 'guardar')
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a'), delMuro('bb')], fallo: null })
+    await m.cargar()
+    await m.publicar('Nueva', 'IMAGEN', 'mini')
+    await pausa()
+    servicio.gustar.mockResolvedValueOnce({ datos: { gustan: 1, meGusta: true }, fallo: null })
+    await m.gustar('a')
+    await m.borrar('bb')
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a')], fallo: null })
+    await m.cargar()
+    expect(guardar.mock.calls.filter(([clave]) => clave.includes('lista:')).length).toBeGreaterThanOrEqual(4)
+    for (const [clave, valor] of guardar.mock.calls) expect(() => structuredClone(valor), clave).not.toThrow()
+    guardar.mockRestore()
+  })
+
+  it('el texto de una publicacion no lleva huecos de varias lineas en blanco', () => {
+    expect(textoDePublicacion('  Uno\n\n\n \n\nDos\nTres \n\n')).toBe('Uno\n\nDos\nTres')
+    expect(textoDePublicacion('x'.repeat(600))).toHaveLength(500)
   })
 
   it('si el «me gusta» no llega, se deshace y se dice', async () => {

@@ -236,11 +236,11 @@ export type MomentoListado = Omit<Momento, 'mini' | 'fecha'> & { mini: string | 
 /** Los de una partida. `yaTengo`: ids cuya miniatura no hace falta bajar otra vez */
 export const verMomentos = (partida: string, yaTengo: string[] = []) =>
   llamar<MomentoListado[]>('golf_momentos', { p_partida: partida, p_antes: null, p_sin: yaTengo }, LIMITE_LISTA_MS)
-/** La imagen entera, en base64. null = ya no esta */
 /** El muro: publicaciones y fotos de partidas de toda la peña, de lo mas nuevo a lo mas viejo */
 export const verMuro = (antes: string | null = null, yaTengo: string[] = []) =>
   llamar<MomentoListado[]>('golf_muro', { p_antes: antes, p_sin: yaTengo }, LIMITE_LISTA_MS)
 export const gustar = (id: string, si: boolean) => llamar<{ gustan: number; meGusta: boolean }>('golf_gustar', { p_id: id, p_si: si })
+/** La imagen entera, en base64. null = ya no esta */
 export const verMomento = (id: string) => llamar<string | null>('golf_momento', { p_id: id }, LIMITE_FOTO_MS)
 export const borrarMomento = (id: string) => llamar<null>('golf_borrar_momento', { p_id: id })
 

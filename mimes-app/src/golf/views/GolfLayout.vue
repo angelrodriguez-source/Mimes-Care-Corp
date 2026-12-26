@@ -66,6 +66,9 @@ function mirar() {
   vueltas++
   const conPrisa = partidas.enMarcha.length || partidas.pendientes
   if (conPrisa || (partidas.enJuego.length && vueltas % VUELTAS_SIN_PRISA === 0)) void partidas.sincronizar()
+  // Lo que espera a subir sin depender de una partida (una publicacion del muro) tampoco
+  // la espera: el almacen ya deja pasar su tiempo tras cada corte
+  if (momentos.pendientes.some(p => !p.rechazo)) void momentos.subir()
   // Los mensajes, cada minuto: el aviso de «sin leer» no espera a que haya partida
   if (vueltas % VUELTAS_MENSAJES === 0) void mensajes.alDia()
 }

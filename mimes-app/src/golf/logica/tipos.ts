@@ -98,7 +98,6 @@ export interface Reto {
   creadoPor: string
 }
 
-/** Una foto unida a una partida y, si se quiere, a un hoyo */
 /** Una foto con su texto: de una partida (y quiza de un hoyo) o, sin partida, una publicacion del muro */
 export interface Momento {
   id: string

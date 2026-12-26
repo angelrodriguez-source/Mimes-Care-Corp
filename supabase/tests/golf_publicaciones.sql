@@ -96,6 +96,13 @@ RESET ROLE;
 SELECT pg_temp.comprobar((SELECT char_length(texto) = 500 FROM public.golf_momentos WHERE id = '00000000-0000-0000-0000-0000000000f2'), 'el texto de una publicacion llega a 500');
 SELECT pg_temp.falla($$UPDATE public.golf_momentos SET hoyo = 3 WHERE id = '00000000-0000-0000-0000-0000000000f2'$$, '23514', 'la tabla no admite una publicacion con hoyo');
 SELECT pg_temp.falla($$UPDATE public.golf_momentos SET texto = repeat('x', 501) WHERE id = '00000000-0000-0000-0000-0000000000f2'$$, '23514', 'ni con mas texto');
+-- Sin huecos de lineas en blanco, y repetir la subida (la misma foto dos veces) no falla ni duplica
+SET LOCAL ROLE authenticated;
+SELECT public.golf_subir_momento(pg_temp.momento('e1', E'  \n Uno\n\n\n \n\n\nDos\nTres \n\n'));
+SELECT public.golf_subir_momento(pg_temp.momento('e1', 'Otra vez'));
+RESET ROLE;
+SELECT pg_temp.comprobar((SELECT texto = E'Uno\n\nDos\nTres' FROM public.golf_momentos WHERE id = '00000000-0000-0000-0000-0000000000e1'), 'una publicacion no guarda huecos de varias lineas en blanco, y repetirla no la cambia');
+DELETE FROM public.golf_momentos WHERE id = '00000000-0000-0000-0000-0000000000e1';
 
 -- Las fotos de partida siguen como estaban, y salen tambien en el muro
 SELECT pg_temp.entrar('luis@prueba.test');

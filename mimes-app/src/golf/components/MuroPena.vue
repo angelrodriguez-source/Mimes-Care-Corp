@@ -25,7 +25,7 @@ const momentos = useMomentosStore()
 
 const RECHAZOS: Record<string, string> = {
   GF008: 'El servidor no admite esta foto.',
-  GF009: 'Hoy no caben más publicaciones. Prueba mañana.',
+  GF009: 'No caben más publicaciones: hay un tope de veinte al día y otro de espacio. Prueba más tarde o quita alguna antigua.',
 }
 
 const abierto = ref<Momento | Pendiente | null>(null)
@@ -43,12 +43,12 @@ const esPendiente = (m: Momento | Pendiente) => momentos.pendientes.some(p => p.
 const rechazoDe = (m: Momento | Pendiente) => ('rechazo' in m && m.rechazo ? RECHAZOS[m.rechazo] ?? `No ha subido (código ${m.rechazo}).` : '')
 /** «Hoy 10:32 · El Robledal · hoyo 7» */
 const pie = (m: Momento | Pendiente) => [cuandoFue(m.en, hoy(), fechaCorta), m.campo, m.hoyo ? `hoyo ${m.hoyo}` : ''].filter(Boolean).join(' · ')
-const descrita = (m: Momento | Pendiente) => `Foto de ${store.apodo(m.autor)}${m.campo ? ` en ${m.campo}` : ''}${m.texto ? `: ${m.texto}` : ''}`
+/** El texto no va aqui: se lee justo debajo */
+const descrita = (m: Momento | Pendiente) => `Ver la foto de ${store.apodo(m.autor)}${m.campo ? ` en ${m.campo}` : ''}`
 
 async function gustar(m: Momento | Pendiente) {
   const fallo = await momentos.gustar(m.id)
   error.value = fallo ? (fallo.codigo === 'GF002' ? 'Esa foto ya no está.' : `No se ha guardado tu «me gusta». ${explicarFallo(fallo.codigo)}`) : ''
-  if (fallo?.codigo === 'GF002') void momentos.cargar()
 }
 
 // ---------- Publicar ----------
@@ -94,7 +94,7 @@ function publicar() {
       </footer>
     </li>
   </ul>
-  <button v-if="momentos.muro.length && !momentos.muralEntero" class="g-enlace mas" :disabled="pidiendo" @click="mas">{{ pidiendo ? 'Buscando…' : 'Ver más antiguo' }}</button>
+  <button v-if="momentos.hayMasAntiguo" class="g-enlace mas" :disabled="pidiendo" @click="mas">{{ pidiendo ? 'Buscando…' : 'Ver más antiguo' }}</button>
 
   <HojaInferior v-model="hojaAbierta" titulo="Publicar en el muro">
     <form v-if="nueva" class="nueva" @submit.prevent="publicar">

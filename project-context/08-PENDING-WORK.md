@@ -67,6 +67,16 @@ quiera (no solo jugando), junto a las fotos de las partidas, y a todas se les pu
 - [ ] Aviso (notificacion) de publicaciones nuevas: hoy solo avisan los mensajes
 - [ ] Publicar solo texto (hoy la foto es obligatoria; el texto solo va por el chat)
 - [ ] El «me gusta» no se encola sin cobertura, y su numero solo se refresca al abrir «Peña»
+- [ ] Las fotos de partida se ven en el muro a todo el ancho con su miniatura de 360 px
+  (solo las publicaciones llevan la de 600)
+- [ ] El tope total de fotos (unos 300 MB) lo comparten publicaciones y fotos de partida, y
+  las publicaciones no caducan: si se llena, el admin solo puede quitar de una en una
+
+Una revision independiente del muro (sin fallos graves: permisos y compatibilidad bien)
+encontro que una publicacion cortada no se reintentaba sola sin partida en juego, que un
+texto largo pisaba la foto en el visor y que la misma foto llegando dos veces a la vez
+daba error. Corregido con sus pruebas, junto a detalles menores (tope del dia con subidas
+simultaneas, toques dobles en «me gusta», huecos de lineas en blanco).
 
 Con la v26: **avisos de mensajes nuevos** (notificaciones push), que se activan en «Yo»
 o desde el recordatorio de «Peña». Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion
