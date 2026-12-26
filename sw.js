@@ -13,8 +13,8 @@
  *  - Assets con hash de Vite (/assets/): cache primero (son inmutables)
  *  - Resto: red con fallback a cache
  */
-const CACHE = 'mimes-094ab5bdfb'
-const PRECACHE = ["./","./manifest.webmanifest","./icon.svg","./icon-mimes.svg","assets/AdminView-Cpn42RL3.css","assets/AdminView-DwafRpQN.js","assets/AvisoRechazo-CKGNKcEz.js","assets/AvisoRechazo-DS1qGoia.css","assets/CampoView-BqeKUCoR.css","assets/CampoView-DwwW60nl.js","assets/CamposView-CnnXzhld.css","assets/CamposView-D5oWpc5h.js","assets/EditorJuegos-DjIE0P0t.js","assets/EditorJuegos-NGP4CpSm.css","assets/ElegirFoto-BKdi-V0Z.js","assets/ElegirFoto-CtaIpR_P.css","assets/EnDirectoView-B85G3sca.js","assets/EnDirectoView-C_ri6F_-.css","assets/EstrenoView-9bx9mC6S.js","assets/EstrenoView-C8OE200q.css","assets/FichaJugador-D6_rtuWV.css","assets/FichaJugador-zBU-3SpR.js","assets/GolfLayout-ChyHT-dB.js","assets/GolfLayout-Cx0ivim8.css","assets/GuiaView-BsDNxwVL.js","assets/GuiaView-DSIA2com.css","assets/IconoLinea-CRG4Icyu.js","assets/IconoLinea-CavUI1vW.css","assets/InicioView-Cgazs55i.css","assets/InicioView-DdFpahZ2.js","assets/JugadoresView-BduxBsT9.css","assets/JugadoresView-DrHnrA6l.js","assets/LigasView-C8gnOV5m.css","assets/LigasView-I3jupHbY.js","assets/MensajesView-CjAHu5RD.css","assets/MensajesView-CwRqK31D.js","assets/NuevaPartidaView-B-zUEWKv.js","assets/NuevaPartidaView-ybTgTVqr.css","assets/NumerosView-B_ookMYy.js","assets/NumerosView-DBxjx-k_.css","assets/PanelTarjeta-ClHuPOyr.css","assets/PanelTarjeta-bohziu1B.js","assets/PartidaView-BrIV8L1x.css","assets/PartidaView-BvnD1HRZ.js","assets/PerfilView-CXPfwwMh.css","assets/PerfilView-qy39Q26p.js","assets/PortadaView-Bg6n8u4n.css","assets/PortadaView-Dg0KUG6X.js","assets/RecorridoGuiado-CPZMAtDD.js","assets/RecorridoGuiado-CcrEli2b.css","assets/RetosView-BC1y5cwb.js","assets/RetosView-DefDrdSU.css","assets/VisorMomento-DGuydHxJ.css","assets/VisorMomento-DRAOJINo.js","assets/barlow-condensed-latin-700-normal-CFHEgImR.woff2","assets/barlow-latin-400-normal-DyBztEuM.woff2","assets/barlow-latin-600-normal-DtvI2-pW.woff2","assets/baul-DM0b2l54.js","assets/ejemplo-B0x35mcf.js","assets/estadisticas-BUEUVWcx.js","assets/golf-DOteCi3y.css","assets/golfStore-tYBgiGPV.js","assets/index-8isJy04j.js","assets/index-Dp4litj5.css","assets/mensajesStore-BTC-nwE7.js","assets/modo-CymXunc2.js","assets/momentosStore-D0l0FN1c.js","assets/partida-BwiqrWIM.js","assets/partidasStore-f0UmBygu.js","assets/preload-helper-BrnjTagj.js","assets/recorrido-D1G5QgxM.js","assets/reparto-C0EMB7-W.js","assets/rolldown-runtime-lhHHWwHU.js","assets/runtime-core.esm-bundler-N1m86hAF.js","assets/servidorFalso-23nRNhFQ.js","assets/supabase-B8s4kTDl.js","assets/tiros-CrvQ84pl.js","assets/ubicacion-BkLNPpLG.js"]
+const CACHE = 'mimes-7be4ab8d78'
+const PRECACHE = ["./","./manifest.webmanifest","./icon.svg","./icon-mimes.svg","assets/AdminView-CBL6EvP8.js","assets/AdminView-Cpn42RL3.css","assets/AvisoRechazo-CgSm2Sxq.js","assets/AvisoRechazo-DS1qGoia.css","assets/AvisosMovil-BVCMPFA1.js","assets/AvisosMovil-DOfHhIrV.css","assets/CampoView-BqeKUCoR.css","assets/CampoView-eSKVTj5B.js","assets/CamposView-CnnXzhld.css","assets/CamposView-JtSDrRwc.js","assets/EditorJuegos-4H8On9k6.js","assets/EditorJuegos-Q64VgI8d.css","assets/ElegirFoto-BJidhwac.js","assets/ElegirFoto-CtaIpR_P.css","assets/ElegirFrase-L0pDNZs5.js","assets/ElegirFrase-YsV-RbVt.css","assets/EnDirectoView-Bkbgdcgs.js","assets/EnDirectoView-C_ri6F_-.css","assets/EstrenoView-C8OE200q.css","assets/EstrenoView-xMZo18uc.js","assets/FichaJugador-BArM93pf.css","assets/FichaJugador-CGjCni0t.js","assets/FrasesView-Bndm-LVi.js","assets/FrasesView-C3_jqy8l.css","assets/GolfLayout-DKmiE5hY.js","assets/GolfLayout-gRza1psO.css","assets/GuiaView-B3tNdlXX.js","assets/GuiaView-DSIA2com.css","assets/HojaInferior-DW7OPAk7.js","assets/HojaInferior-DYyghOIK.css","assets/HojaJugador-DdrO5QqB.js","assets/HojaJugador-PQlgtpRH.css","assets/IconoLinea-KA0-b0x3.css","assets/IconoLinea-qBUwtOlV.js","assets/InicioView-CTpalPoC.js","assets/InicioView-Cgazs55i.css","assets/JugadoresView-B9bwYL9-.js","assets/JugadoresView-CAB7MB5q.css","assets/LigasView-C8gnOV5m.css","assets/LigasView-Q5VIO8JD.js","assets/MensajesView-ChfLmt3V.js","assets/MensajesView-vkjUbboi.css","assets/NuevaPartidaView-CLfqRIcy.js","assets/NuevaPartidaView-ybTgTVqr.css","assets/NumerosView-BaE9SV-C.js","assets/NumerosView-DBxjx-k_.css","assets/PanelTarjeta-ClHuPOyr.css","assets/PanelTarjeta-r6bFwEpG.js","assets/PartidaView-BrIV8L1x.css","assets/PartidaView-FcTNtUn2.js","assets/PerfilView-BVCVUuza.css","assets/PerfilView-DbgnkXa5.js","assets/PortadaView-Bg6n8u4n.css","assets/PortadaView-Bv7ZB10v.js","assets/RecorridoGuiado-CLSAim-0.js","assets/RecorridoGuiado-CcrEli2b.css","assets/RetosView-BfkYSAMt.js","assets/RetosView-DefDrdSU.css","assets/VisorMomento-B4aqR2qt.js","assets/VisorMomento-DGuydHxJ.css","assets/avisos-C3sXICjq.js","assets/barlow-condensed-latin-700-normal-CFHEgImR.woff2","assets/barlow-latin-400-normal-DyBztEuM.woff2","assets/barlow-latin-600-normal-DtvI2-pW.woff2","assets/baul-PZYG20JI.js","assets/ejemplo-BzREsHaB.js","assets/estadisticas-CvMH_2il.js","assets/golf-DOteCi3y.css","assets/golfStore-BtA1IoKS.js","assets/index-BwDkpNrk.js","assets/index-Dp4litj5.css","assets/mensajesStore-BvpOaB21.js","assets/modo-BXDZZfIC.js","assets/momentosStore-DKC58P09.js","assets/partida-BsbdI1Bn.js","assets/partidasStore-CwwEzzKq.js","assets/pinia-Cd9yRmSC.js","assets/piques-BoSiY9Q1.js","assets/preload-helper-BrnjTagj.js","assets/recorrido-DghzwGHe.js","assets/reparto-CtfFsrcq.js","assets/rolldown-runtime-lhHHWwHU.js","assets/runtime-core.esm-bundler-N1m86hAF.js","assets/servidorFalso-E785OX2L.js","assets/supabase-FwAd5LiP.js","assets/tiros-pbjuplJ_.js","assets/ubicacion-N9zMWBwp.js"]
 
 self.addEventListener('install', (event) => {
   // 'reload': sin pasar por la cache HTTP, que podria dar el HTML anterior
@@ -71,4 +71,107 @@ self.addEventListener('fetch', (event) => {
 
   // Resto: red primero, cache si estamos offline
   event.respondWith(fetch(request).catch(() => caches.match(request, { ignoreVary: true })))
+})
+
+// ---------- Avisos de mensajes nuevos (MimesGolf) ----------
+//
+// El aviso llega vacio: solo despierta. Que hay sin leer se le pregunta al
+// servidor con la llave que dejo la app al activar los avisos
+// (src/golf/utils/avisos.ts): un secreto que solo conocen este navegador y
+// el servidor. Siempre se enseña algo: un aviso que no enseña nada hace
+// que el navegador retire el permiso.
+const ETIQUETA = 'mensajes'
+const PENA = 'pena'
+
+function leerLlave() {
+  return new Promise((resolve) => {
+    const abrir = indexedDB.open('mimesgolf-avisos', 1)
+    abrir.onupgradeneeded = () => abrir.result.createObjectStore('datos')
+    abrir.onerror = () => resolve(null)
+    abrir.onsuccess = () => {
+      try {
+        const pedido = abrir.result.transaction('datos').objectStore('datos').get('llave')
+        pedido.onsuccess = () => resolve(pedido.result ?? null)
+        pedido.onerror = () => resolve(null)
+      } catch {
+        resolve(null)
+      }
+    }
+  })
+}
+
+/** Lo que hay sin leer, o null si no se ha podido preguntar */
+async function queHay() {
+  const llave = await leerLlave()
+  if (!llave) return null
+  const res = await fetch(llave.url, {
+    method: 'POST',
+    headers: { apikey: llave.clave, Authorization: `Bearer ${llave.clave}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_secreto: llave.secreto }),
+    signal: AbortSignal.timeout(8000),
+  })
+  return res.ok ? res.json() : null
+}
+
+/** Titulo, texto y conversacion de la notificacion */
+function redactar(hay) {
+  if (hay?.prueba) return { titulo: 'MimesGolf', texto: 'Los avisos funcionan en este móvil 👍', hilo: PENA }
+  // No se ha podido preguntar: algo hay, aunque no se sepa que
+  if (!hay) return { titulo: 'MimesGolf', texto: 'Tienes mensajes nuevos', hilo: PENA }
+  // Ya lo ha leido en otro movil, o lo han borrado: el aviso hay que ensenarlo igual
+  if (!hay.n) return { titulo: 'MimesGolf', texto: 'Estás al día: no te queda nada por leer', hilo: PENA }
+  const mas = hay.n > 1 ? `\n(y ${hay.n - 1} más sin leer)` : ''
+  if (hay.clase) {
+    const hace = hay.clase === 'insulto' ? 'insulta' : 'halaga'
+    const titulo = hay.paraMi ? `${hay.de} te ${hace}` : `${hay.de} ${hace} en el chat`
+    return { titulo, texto: `${hay.emoji ?? ''} ${hay.texto}${mas}`.trim(), hilo: hay.hilo }
+  }
+  const donde = hay.privado ? '' : hay.paraMi ? ' · Para ti' : ' · Chat de la peña'
+  return { titulo: `${hay.de}${donde}`, texto: `${hay.texto}${mas}`, hilo: hay.hilo }
+}
+
+/** Las ventanas de esta app (en el mismo dominio puede haber otras webs) */
+async function ventanasDeLaApp() {
+  const todas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  return todas.filter((v) => v.url.startsWith(self.registration.scope))
+}
+
+async function avisar() {
+  const hay = await queHay().catch(() => null)
+  const ventanas = await ventanasDeLaApp()
+  // Con la app abierta, que se ponga al dia ya
+  ventanas.forEach((v) => v.postMessage('MENSAJES'))
+  const delante = ventanas.some((v) => v.visibilityState === 'visible')
+  if (hay && !hay.prueba) self.navigator.setAppBadge?.(hay.n).catch(() => {})
+  const { titulo, texto, hilo } = redactar(hay)
+  await self.registration.showNotification(titulo, {
+    body: texto,
+    tag: ETIQUETA,
+    // Con la app delante no hace falta que suene: ya se esta viendo
+    renotify: !delante,
+    silent: delante || hay?.n === 0,
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    lang: 'es',
+    data: { hilo },
+  })
+}
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(avisar())
+})
+
+/** Abre la conversacion de un aviso: en la app ya abierta, o en una nueva */
+async function abrirAviso(hilo) {
+  const [abierta] = await ventanasDeLaApp()
+  if (!abierta) return self.clients.openWindow(`./#/golf/mensajes${hilo === PENA ? '' : `/${hilo}`}`)
+  // La app cambia de pantalla ella sola, este en la que este: aqui no se sabe cual es
+  // (la direccion que se ve de la ventana es la de cuando se cargo)
+  await abierta.focus().catch(() => {})
+  abierta.postMessage({ abrir: hilo })
+}
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(abrirAviso(event.notification.data?.hilo ?? PENA))
 })
