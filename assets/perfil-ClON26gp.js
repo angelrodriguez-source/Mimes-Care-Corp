@@ -1,0 +1,1 @@
+function e(t){if(typeof t!=`object`||!t)return 0;let n=Object.values(t),r=Math.max(0,n.length-1)+(Array.isArray(t)?0:n.length);return n.reduce((t,n)=>t+e(n),r)}function t(t){let n=JSON.stringify(t);return new TextEncoder().encode(n).length+e(JSON.parse(n))}function n(e,n){let r=[...n];for(;r.length&&t({...e,plantillas:r})>5600;)r.pop();return r}export{n as t};
