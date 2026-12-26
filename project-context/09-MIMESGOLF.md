@@ -129,6 +129,36 @@ Un campo se da de alta una vez y lo usa todo el grupo. Tiene su seccion en la ba
   los que cambian (`golf_poner_greens`), para no pisar los que marque otro a la vez.
   Muchos campos no tienen los hoyos numerados en el mapa: esos se rellenan a mano.
 
+## Mensajes de la peña
+
+En «Peña», arriba, estan los mensajes (`components/BuzonPena.vue`); cada conversacion se
+abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>`).
+
+- **Dos clases de conversacion**. El **chat de la peña** lo ve todo el grupo; un mensaje
+  puede ir «Para» un jugador y sigue a la vista de todos (al destinatario le sale marcado
+  «Para ti»). Las **privadas** son entre dos: solo las ven quien escribe y quien recibe,
+  ni el administrador. Desde el chat se manda un privado marcando «Solo lo ve X», y
+  desde un privado se deja algo a la vista con «Que lo vea toda la peña». Solo se
+  escribe a quien tiene cuenta y sigue de alta: los invitados no reciben.
+- **Quien ve que lo decide el servidor** (`golf_mensajes`): al movil de cada uno solo
+  bajan los mensajes que puede ver. La logica de a que conversacion va cada uno, que
+  queda por leer y como se junta lo que llega es `logica/mensajes.ts` (pura, con tests).
+- **Sin leer**: se apunta en el servidor hasta donde ha leido cada uno en cada
+  conversacion (`golf_mensajes_leidos`), asi que el aviso es el mismo en todos sus
+  moviles. Sale en la barra (sobre «Peña») y en cada conversacion. Abrir la conversacion
+  es leerla; la marca usa la hora del servidor, no la del movil.
+- **Sin cobertura**: lo escrito queda en el movil («Esperando cobertura») y sube solo;
+  el id lo pone el movil, asi que reenviarlo no lo duplica. Lo guarda
+  `stores/mensajesStore.ts` aparte de las partidas (`mimesgolf-mensajes-<usuario>`, los
+  400 ultimos; los anteriores se piden con «Ver anteriores»).
+- **Cuando llegan**: no hay tiempo real. Se mira al abrir la app, al volver a ella, cada
+  minuto, y cada 12 segundos con una conversacion abierta.
+- **Borrar**: quien lo escribio, siempre; el administrador, solo lo que ve todo el
+  grupo. En el servidor queda la fila sin texto, para que desaparezca tambien de los
+  demas moviles. No hay edicion.
+- **Limites**: 500 caracteres por mensaje y 300 mensajes por jugador y dia.
+- No hay avisos con la app cerrada (notificaciones push), ni fotos en los mensajes.
+
 ## Tarjetas de los campos
 
 Ademas del sitio, de casi todos los campos de España se tiene la tarjeta: par y handicap

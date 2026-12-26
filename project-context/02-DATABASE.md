@@ -206,6 +206,24 @@ Solo anade. `golf_campos` gana `creado_en`, `actualizado_por`, `retirado_en` y
 | `golf_sincronizar` | Ademas, en cada campo: `creadoPor`, `creadoEn`, `editadoPor`, `editadoEn` y `retirado` |
 | `golf_greens_ok`, `golf_campo_apuntar` | Internas: validan los greens y escriben el historial. Cerradas a todos |
 
+### Mensajes de la peña (v24)
+
+Solo anade. Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Mensajes de la peña».
+
+| Tabla | Que guarda |
+|-------|------------|
+| `golf_mensajes` | Un mensaje: `de`, `para` (NULL = toda la peña), `privado` (solo lo ven los dos; exige `para`), `texto` (hasta 500), `creado_en`, `cambiado_en` y `borrado_en` (borrado = fila sin texto). El id lo pone el movil. Cerrada |
+| `golf_mensajes_leidos` | Hasta que momento ha leido cada jugador cada conversacion (`'pena'` o el id del otro). Cerrada |
+
+| Funcion | Que hace |
+|---------|----------|
+| `golf_enviar_mensaje(p)` | Guarda un mensaje de quien llama. Repetir el mismo id no hace nada. El destinatario ha de tener cuenta y estar de alta (`GF002`); 300 al dia (`GF009`) |
+| `golf_mensajes(desde)` | Lo que puede ver quien llama: lo no privado y los privados en los que esta. Sin `desde`, los 300 ultimos; con el, lo cambiado desde entonces (tambien los borrados, para quitarlos). Devuelve ademas sus marcas de leido y la hora del servidor |
+| `golf_mensajes_antes(hilo, antes)` | Los 50 anteriores de una conversacion |
+| `golf_leer_mensajes(hilo, hasta)` | Apunta hasta donde ha leido quien llama; nunca retrocede ni pasa de ahora |
+| `golf_borrar_mensaje(id)` | Quien lo escribio; el admin, solo los no privados (`GF003`). Un privado ajeno «no existe» (`GF002`) |
+| `golf_mensaje_json`, `golf_hilo_ok` | Internas. Cerradas a todos |
+
 La v15 (`_heartbeat`, `keepalive_ping()`) es el latido del keepalive. La v17 cierra
 `log_pm` y `create_starter_mime` y guarda solo el nombre de pila de Google.
 

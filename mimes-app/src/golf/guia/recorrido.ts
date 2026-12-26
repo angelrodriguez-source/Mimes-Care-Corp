@@ -126,9 +126,16 @@ export const PASOS: PasoGuia[] = [
   },
   {
     titulo: 'La peña',
-    texto: 'Todos los del grupo y cómo vas contra cada uno. Debajo, los momentos: las últimas fotos de todas las partidas.',
+    texto: 'Todos los del grupo y cómo vas contra cada uno. Arriba, los mensajes; debajo, los momentos: las últimas fotos de todas las partidas.',
     ruta: { name: 'golf-jugadores' },
     foco: '.socios li',
+  },
+  {
+    titulo: 'Mensajes',
+    texto: 'El chat de la peña lo ve todo el grupo, aunque el mensaje vaya para uno. Y a cada jugador se le puede escribir en privado: eso solo lo veis los dos.',
+    ruta: { name: 'golf-jugadores' },
+    foco: '.hilos',
+    prueba: 'abre el chat y contesta a Luis.',
   },
   {
     titulo: 'Tu ficha',
@@ -139,7 +146,7 @@ export const PASOS: PasoGuia[] = [
   },
   {
     titulo: 'Los campos',
-    texto: 'Un campo se da de alta una vez, copiando su tarjeta. El buscador conoce más de 600 campos de España y sabe cuál tienes más cerca.',
+    texto: 'Un campo se da de alta una vez y vale para todos: en «Campos» se ve quién lo tocó. El buscador conoce más de 600 campos de España y sabe cuál tienes más cerca.',
     ruta: { name: 'golf-campo' },
     foco: '[data-guia="buscar-campo"]',
   },

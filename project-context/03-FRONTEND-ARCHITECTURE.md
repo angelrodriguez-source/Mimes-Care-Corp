@@ -47,6 +47,8 @@ Las rutas anteriores (`/dashboard`, `/care/:id`, `/explore`) redirigen a las nue
 - `services/golfService.ts`: unico sitio que habla con Supabase. Distingue fallo de conexion y rechazo.
 - `services/catalogoCampos.ts`: los archivos publicos que se publican con la web: el catalogo de campos (`datos/campos.json`), sus tarjetas (`datos/tarjetas-v1.json`, que casa `logica/tarjetas.ts`) y sus greens (`datos/greens-v1.json`).
 - `logica/campos.ts`: campos que parecen el mismo, autoria, greens del mapa y lectura de un punto pegado. `views/CamposView.vue` es la seccion; `views/CampoView.vue`, la ficha.
+- `logica/mensajes.ts` y `stores/mensajesStore.ts`: el chat de la peña y los mensajes privados, con su cola sin cobertura y las marcas de leido. `components/BuzonPena.vue` los lista en «Peña»; `views/MensajesView.vue` es una conversacion.
+- `views/GolfLayout.vue` monta cada pantalla con clave por ruta: pasar de una ficha a otra (otro campo, otra conversacion) la crea de nuevo.
 - `stores/golfStore.ts`: quien ha entrado. `stores/partidasStore.ts`: partidas, campos, ligas y
   retos, guardados primero en el movil y subidos con una cola (ver 09-MIMESGOLF.md).
 - `stores/fotosStore.ts`: fotos de perfil del grupo (una clave de `localStorage` por cuenta).

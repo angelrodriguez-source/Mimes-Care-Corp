@@ -4,6 +4,7 @@ import { defineAsyncComponent, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
+import { useMensajesStore } from '../stores/mensajesStore'
 import { useMomentosStore } from '../stores/momentosStore'
 import { AVISO_DESHACER, usePartidasStore } from '../stores/partidasStore'
 import { explicarFallo } from '../services/golfService'
@@ -34,6 +35,7 @@ const AVISOS: Record<string, string> = {
 const golf = useGolfStore()
 const userStore = useUserStore()
 const partidas = usePartidasStore()
+const mensajes = useMensajesStore()
 const momentos = useMomentosStore()
 // Las fotos suben detras de lo demas: su partida tiene que estar ya en el servidor
 watch(() => partidas.sincronizando, (enMarcha) => { if (!enMarcha && !partidas.fallo && momentos.pendientes.length) void momentos.subir() })
@@ -47,23 +49,32 @@ function reintentar() {
   void golf.comprobar()
   // Ha vuelto la red, o lo pide quien mira: las fotos no esperan su turno
   void partidas.sincronizar().then(() => momentos.subir(true))
+  void mensajes.alDia()
 }
 
 // Con una partida en marcha se mira cada poco lo que apuntan los demas; si solo las
 // hay a distancia (o en pausa), de tarde en tarde: nadie esta esperando el hoyo
 const CADA_MS = 20000
 const VUELTAS_SIN_PRISA = 6
+const VUELTAS_MENSAJES = 3
 let vueltas = 0
 let reloj: ReturnType<typeof setInterval>
 function mirar() {
   vueltas++
   const conPrisa = partidas.enMarcha.length || partidas.pendientes
-  if (conPrisa || (partidas.enJuego.length && vueltas % VUELTAS_SIN_PRISA === 0)) alVolver()
+  if (conPrisa || (partidas.enJuego.length && vueltas % VUELTAS_SIN_PRISA === 0)) void partidas.sincronizar()
+  // Los mensajes, cada minuto: el aviso de «sin leer» no espera a que haya partida
+  if (vueltas % VUELTAS_MENSAJES === 0) void mensajes.alDia()
 }
-const alVolver = () => { if (!document.hidden) void partidas.sincronizar() }
+function alVolver() {
+  if (document.hidden) return
+  void partidas.sincronizar()
+  void mensajes.alDia()
+}
 
 onMounted(() => {
   void partidas.sincronizar()
+  void mensajes.alDia()
   reloj = setInterval(mirar, CADA_MS)
   window.addEventListener('online', reintentar)
   document.addEventListener('visibilitychange', alVolver)
@@ -107,6 +118,7 @@ function volverAEntrar() {
     <nav v-if="!route.meta.sinBarra" class="barra" aria-label="MimesGolf">
       <RouterLink v-for="s in SECCIONES" :key="s.ruta" :to="{ name: s.ruta }" exact-active-class="activo" :class="{ activo: route.name === s.tambien }">
         <IconoLinea :nombre="s.icono" /> {{ s.texto }}
+        <b v-if="s.ruta === 'golf-jugadores' && mensajes.sinLeer" class="aviso" :aria-label="`${mensajes.sinLeer} mensajes sin leer`">{{ mensajes.sinLeer > 99 ? '99+' : mensajes.sinLeer }}</b>
       </RouterLink>
     </nav>
     <RecorridoGuiado v-if="EN_EJEMPLO" />
@@ -160,6 +172,20 @@ function volverAEntrar() {
   letter-spacing: 0.02em;
   text-decoration: none;
 }
+.barra a { position: relative; }
 .barra a.activo { border-top-color: var(--g-bandera); color: #fff; }
+.aviso {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--g-bandera);
+  color: var(--g-bandera-tinta);
+  font-size: 12.5px;
+  line-height: 20px;
+  text-align: center;
+}
 .barra a:focus-visible { outline-offset: -4px; }
 </style>

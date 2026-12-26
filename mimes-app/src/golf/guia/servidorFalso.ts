@@ -8,6 +8,7 @@
  */
 import { usePartidasStore } from '../stores/partidasStore'
 import type { Jugador, Novedades } from '../services/golfService'
+import type { Mensaje } from '../logica/mensajes'
 import type { Momento, Partida, PartidaVista } from '../logica/tipos'
 import * as baul from '../utils/baul'
 import { USUARIO, YO } from './ejemplo'
@@ -19,6 +20,9 @@ interface Estado {
   momentos: MomentoEntero[]
   /** Enlace para seguirla, por partida */
   enlaces?: Record<string, string>
+  mensajes?: Mensaje[]
+  /** Hasta donde ha leido quien mira, por conversacion */
+  leidos?: Record<string, string>
 }
 
 const CLAVE = `${USUARIO}:servidor`
@@ -101,6 +105,19 @@ export async function atender(funcion: string, p: any): Promise<unknown> {
     }
     case 'golf_historial_campo':
       return []
+    case 'golf_mensajes':
+      return { ahora: new Date().toISOString(), mensajes: copia(e.mensajes ?? []), leidos: { ...e.leidos } }
+    case 'golf_mensajes_antes':
+      return []
+    case 'golf_enviar_mensaje':
+      e.mensajes = [...(e.mensajes ?? []).filter(m => m.id !== p.p.id), { ...p.p, de: YO, en: new Date().toISOString() }]
+      break
+    case 'golf_leer_mensajes':
+      e.leidos = { ...e.leidos, [p.p_hilo]: p.p_hasta }
+      break
+    case 'golf_borrar_mensaje':
+      e.mensajes = (e.mensajes ?? []).map(m => (m.id === p.p_id ? { ...m, texto: '', borrado: true } : m))
+      break
     case 'golf_apuntar':
       return (p.p_golpes as { jugador: string; hoyo: number; version: number }[]).map(g => ({ jugador: g.jugador, hoyo: g.hoyo, version: g.version + 1 }))
     case 'golf_poner_foto': {

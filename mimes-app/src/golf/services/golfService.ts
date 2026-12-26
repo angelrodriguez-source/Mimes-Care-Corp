@@ -5,6 +5,7 @@
 import { supabase } from '../../services/supabase'
 import { conLimite } from '../utils/conLimite'
 import { EN_EJEMPLO } from '../guia/modo'
+import type { Leidos, Mensaje } from '../logica/mensajes'
 import type { Ajustes, Apunte, CambioCampo, Campo, Extra, Juego, JugadorBasico, Liga, Momento, Participante, Partida, PartidaVista, Perfil, Reto } from '../logica/tipos'
 
 export type Rol = 'admin' | 'jugador'
@@ -170,6 +171,17 @@ export const subirGreens = (campo: string, greens: Record<string, [number, numbe
   llamar<null>('golf_poner_greens', { p_campo: campo, p_greens: greens })
 export const subirRetiro = (campo: string, retirar: boolean) => llamar<null>('golf_retirar_campo', { p_campo: campo, p_retirar: retirar })
 export const historialCampo = (campo: string) => llamar<CambioCampo[]>('golf_historial_campo', { p_campo: campo })
+export interface NovedadesMensajes {
+  ahora: string
+  mensajes: Mensaje[]
+  leidos: Leidos
+}
+export const bajarMensajes = (desde: string | null) => llamar<NovedadesMensajes>('golf_mensajes', { p_desde: desde })
+export const mensajesAntes = (hilo: string, antes: string) => llamar<Mensaje[]>('golf_mensajes_antes', { p_hilo: hilo, p_antes: antes })
+export const enviarMensaje = (m: Pick<Mensaje, 'id' | 'para' | 'privado' | 'texto'>) =>
+  llamar<null>('golf_enviar_mensaje', { p: { id: m.id, para: m.para, privado: m.privado, texto: m.texto } })
+export const leerMensajes = (hilo: string, hasta: string) => llamar<null>('golf_leer_mensajes', { p_hilo: hilo, p_hasta: hasta })
+export const borrarMensaje = (id: string) => llamar<null>('golf_borrar_mensaje', { p_id: id })
 export const subirPerfil = (cambios: CambiosPerfil) => llamar<null>('golf_guardar_perfil', { p: cambios })
 export const subirLiga = (liga: Liga) => llamar<null>('golf_guardar_liga', { p: liga })
 export const subirInvitado = (id: string, apodo: string) => llamar<null>('golf_crear_invitado', { p_id: id, p_apodo: apodo })

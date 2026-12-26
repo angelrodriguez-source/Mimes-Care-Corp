@@ -6,6 +6,7 @@
  * partida, y los golpes de un sorteo con semilla fija: el ejemplo es
  * siempre el mismo y sus numeros cuadran.
  */
+import type { Mensaje } from '../logica/mensajes'
 import { montarPartida } from '../logica/partida'
 import { handicapDeCampo } from '../logica/puntuacion'
 import { escribirTiros, type Tiro } from '../logica/tiros'
@@ -204,6 +205,17 @@ export function pintar(escena: keyof typeof PALETAS, ancho: number, alto: number
   return lienzo.toDataURL('image/jpeg', 0.82).split(',')[1] ?? ''
 }
 
+/** Lo que se ha escrito la peña inventada: algo en el chat de todos y un privado */
+function mensajesDeEjemplo(): Mensaje[] {
+  const hace = (horas: number) => new Date(Date.now() - horas * 3600_000).toISOString()
+  return [
+    { id: id(301), de: LUIS, para: null, privado: false, texto: '¿El sábado a las 9 en El Ejemplo? Reservo yo.', en: hace(26) },
+    { id: id(302), de: EVA, para: null, privado: false, texto: 'Me apunto. Esta vez me llevo yo los skins.', en: hace(25) },
+    { id: id(303), de: LUIS, para: YO, privado: false, texto: 'Ana, te toca traer las bolas.', en: hace(3) },
+    { id: id(304), de: EVA, para: YO, privado: true, texto: 'No le digas a Luis que he estado dando clases.', en: hace(2) },
+  ]
+}
+
 /**
  * Deja el ejemplo en la pestaña. Se llama antes de entrar en el modo, asi
  * que escribe en `sessionStorage` a proposito: lo guardado de verdad no se toca.
@@ -219,5 +231,6 @@ export async function sembrar() {
   await servidor.sembrar({
     fotos: Object.fromEntries(CON_FOTO.map(f => [f.jugador, { v: 1, imagen: pintar(f.escena, 192, 192) }])),
     momentos: momentos.map((m, i) => ({ ...m, mini: pintar(FOTOS[i]!.escena, 360, 360), imagen: pintar(FOTOS[i]!.escena, 1200, 900) })),
+    mensajes: mensajesDeEjemplo(),
   })
 }

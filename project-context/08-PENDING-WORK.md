@@ -44,6 +44,10 @@ quien lo cambio, historial, aviso de repetidos y retirar el que sobra) y el cent
 green de cada hoyo en la ficha del campo, con los que trae OpenStreetMap ya puestos.
 Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Seccion Campos».
 
+Con la v24: **mensajes en «Peña»**: chat del grupo, mensajes para uno a la vista de todos
+y conversaciones privadas, con aviso de sin leer en la barra y envio sin cobertura.
+Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Mensajes de la peña».
+
 Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
 estan corregidos, cada uno con su prueba: quien llega tarde ya no reabre los hoyos
 jugados (se le apunta raya) y sus golpes esperan a que suba su alta; deshacer no
@@ -103,7 +107,9 @@ rechazada por falta de sitio se puede reintentar.
 - [ ] A distancia, a quien se apunta se elige cada vez que se entra en «Apuntar» (no se recuerda)
 - [ ] Cambiar una partida empezada entre «juntos» y «a distancia» no pide confirmacion
 - [ ] La licencia federativa solo la pone cada uno en su perfil; el admin la ve pero no la edita
-- [ ] Chat de la peña y mensajes entre jugadores (apuntado en `IDEAS.md`)
+- [ ] Mensajes: no avisan con la app cerrada (notificaciones push) ni llevan fotos; llegan
+  al abrir la app, al volver a ella y cada minuto (cada 12 s con la conversacion abierta)
+- [ ] Mensajes: no se pueden editar, solo borrar; a un invitado (sin cuenta) no se le escribe
 - [ ] Retirar un campo repetido no pasa sus partidas al que se queda: siguen con su copia
   de los hoyos y con el nombre que tenian
 - [ ] Los greens del mapa solo existen donde OpenStreetMap tiene los hoyos numerados; si

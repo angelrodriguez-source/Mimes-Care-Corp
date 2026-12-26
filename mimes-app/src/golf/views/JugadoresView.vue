@@ -8,6 +8,7 @@ import { calcularJuego, cuentaParaNumeros, juegoPrincipal } from '../logica/moto
 import { escribirIndice } from '../logica/texto'
 import { FOTO_PERFIL } from '../utils/imagen'
 import ElegirFoto from '../components/ElegirFoto.vue'
+import BuzonPena from '../components/BuzonPena.vue'
 import FichaJugador from '../components/FichaJugador.vue'
 import MuralMomentos from '../components/MuralMomentos.vue'
 import IconoLinea from '../components/IconoLinea.vue'
@@ -40,6 +41,9 @@ const invitados = computed(() => fichas.value.filter(j => j.invitado))
   </header>
   <p class="g-ayuda">{{ socios.length }} {{ socios.length === 1 ? 'jugador' : 'jugadores' }}<template v-if="invitados.length"> y {{ invitados.length }} {{ invitados.length === 1 ? 'invitado' : 'invitados' }}</template>.</p>
 
+  <BuzonPena />
+
+  <h2 class="g-rotulo">Jugadores</h2>
   <ul class="socios">
     <li v-for="j in socios" :key="j.id">
       <RouterLink :to="{ name: 'golf-numeros', query: { jugador: j.id } }" class="g-tarjeta">

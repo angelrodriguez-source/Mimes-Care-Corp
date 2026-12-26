@@ -117,13 +117,6 @@
 - Los hijos empiezan como bebes (escala 30%) y crecen mas lento que en cesion normal
 - Posibilidad de que los hijos tengan personalidades nuevas o raras (mutaciones)
 
-## MimesGolf: chat de la peña y mensajes entre jugadores
-
-Pedido como «para hacer después». Un chat del grupo en «Peña» y, además, mensajes
-dirigidos a un jugador concreto. Quien escribe elige si el mensaje para uno lo ve solo
-esa persona o lo ve todo el grupo aunque vaya dirigido a ella. Necesita tabla nueva,
-funciones con sus permisos (quién lee qué) y aviso de mensajes sin leer.
-
 ---
 
 *Última actualización: 2026-04-10*
