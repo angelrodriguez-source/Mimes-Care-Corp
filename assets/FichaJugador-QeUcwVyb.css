@@ -1,0 +1,1 @@
+.fichas[data-v-ccea6990]{flex:none;display:inline-flex}.ficha[data-v-ccea6990]{width:var(--lado);height:var(--lado);border:2px solid var(--g-tarjeta);color:#fff;font-family:var(--g-titular);font-size:calc(var(--lado) * .42);letter-spacing:.02em;border-radius:50%;place-items:center;line-height:1;display:grid}.ficha+.ficha[data-v-ccea6990]{margin-left:calc(var(--lado) * -.3)}
