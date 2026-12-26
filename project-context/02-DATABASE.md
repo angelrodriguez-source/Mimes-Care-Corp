@@ -270,6 +270,25 @@ Las cuatro, cerradas (RLS y sin permisos).
 La v15 (`_heartbeat`, `keepalive_ping()`) es el latido del keepalive. La v17 cierra
 `log_pm` y `create_starter_mime` y guarda solo el nombre de pila de Google.
 
+
+### Publicaciones en el muro y «me gusta» (v27)
+
+Solo anade (`202701030900_golf_publicaciones.sql`). Una publicacion es un momento **sin partida**:
+`golf_momentos.partida_id` pasa a admitir NULL. Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), «El muro de la peña».
+
+| Tabla | Que guarda |
+|-------|------------|
+| `golf_momentos` | Ademas de las fotos de partida, las publicaciones: sin partida ni hoyo, y con texto de hasta 500 letras (el pie de una foto de partida sigue en 140). Lo vigila `golf_momentos_forma` |
+| `golf_momentos_gustan` | A quien le gusta que foto (`momento`, `jugador`). Cerrada; se va con la foto o con el jugador |
+
+| RPC | Que hace |
+|-----|----------|
+| `golf_subir_momento(p)` | Redefinida: `partida` es opcional. Sin ella es una publicacion (con `hoyo` → `22023`); veinte por jugador y dia (`GF009`), ademas del tope total |
+| `golf_muro(antes, sin)` | El muro: publicaciones y fotos de partidas vivas, de 24 en 24, con miniatura, `gustan` y `meGusta`. `partida`, `campo` y `fecha` van a null en una publicacion |
+| `golf_gustar(id, si)` | Pone o quita el «me gusta» de quien llama. Devuelve `{gustan, meGusta}`. `GF002` si la foto no esta (o su partida esta borrada) |
+| `golf_momento(id)`, `golf_borrar_momento(id)` | Redefinidas para admitir publicaciones: la quita quien la subio o el admin |
+| `golf_momentos(partida, antes, sin)` | **No cambia**: sigue dando solo fotos de partidas. La usan el album de una partida y las versiones de la app anteriores al muro, que no saben de fotos sin partida |
+
 ## Row Level Security (RLS)
 
 Todas las tablas tienen RLS activado. Sin politicas, nadie puede leer ni escribir.

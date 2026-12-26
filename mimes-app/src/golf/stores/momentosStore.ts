@@ -1,5 +1,6 @@
 /**
- * momentosStore.ts — Las fotos del grupo, unidas a una partida y a un hoyo.
+ * momentosStore.ts — Las fotos del grupo: las de una partida (unidas a un
+ * hoyo) y las publicaciones del muro, que no son de ninguna.
  *
  * Una foto hecha en el campo se guarda primero en el movil (en el baul, que
  * aguanta su peso) y sube cuando hay red y la partida ya esta en el
@@ -9,6 +10,7 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import * as servicio from '../services/golfService'
+import { diaDe, hoy } from '../logica/texto'
 import type { Momento, Partida } from '../logica/tipos'
 import * as baul from '../utils/baul'
 import { useGolfStore } from './golfStore'
@@ -23,6 +25,9 @@ type Guardada = Pendiente & { imagen: string }
 
 /** Lista de todo el grupo */
 const MURAL = 'mural'
+/** Lo que trae el muro de cada vez: si llegan menos, no hay mas */
+const TANDA_MURO = 24
+export const LARGO_PUBLICACION = 500
 const MAX_IMAGENES = 30
 /**
  * Tras un corte no se reintenta enseguida: una foto son muchos datos para
@@ -69,6 +74,9 @@ export const useMomentosStore = defineStore('golf-momentos', () => {
     return [...pendientes.value.filter(p => p.partida === partida && !subidos.some(s => s.id === p.id)).reverse(), ...subidos]
   }
   const mural = computed(() => listas.value[MURAL] ?? [])
+  /** El muro: las publicaciones que aun no han subido y lo que ya ve toda la peña */
+  const muro = computed<(Momento | Pendiente)[]>(() =>
+    [...pendientes.value.filter(p => p.partida === null && !mural.value.some(s => s.id === p.id)).reverse(), ...mural.value])
 
   // ---------- Hacer una foto ----------
 
@@ -82,8 +90,21 @@ export const useMomentosStore = defineStore('golf-momentos', () => {
     void subir(true)
   }
 
+  /** Cuelga una foto con su texto en el muro: no es de ninguna partida */
+  async function publicar(texto: string, imagen: string, mini: string) {
+    const nuevo: Guardada = {
+      id: crypto.randomUUID(), partida: null, campo: null, fecha: hoy(), hoyo: null,
+      autor: golf.identidad!.id, texto: texto.trim().slice(0, LARGO_PUBLICACION), en: new Date().toISOString(), mini, imagen,
+    }
+    pendientes.value.push(sinImagen(nuevo))
+    await baul.guardar(clave(`pendiente:${nuevo.id}`), nuevo)
+    void subir(true)
+  }
+
   /** Por que una foto no se manda ahora: su partida ya no existe, o aun no ha subido */
-  function situacion(partida: string): 'sin_partida' | 'espera' | 'lista' {
+  function situacion(partida: string | null): 'sin_partida' | 'espera' | 'lista' {
+    // Una publicacion no espera a nada
+    if (!partida) return 'lista'
     const d = partidas.datos
     if (!d.partidas[partida]) {
       // Que no este en el movil solo quiere decir que no existe si la ultima descarga
@@ -143,8 +164,9 @@ export const useMomentosStore = defineStore('golf-momentos', () => {
         }
         // Ya esta arriba: pasa a las listas y su imagen se queda para verla sin red
         const { rechazo: _rechazo, ...subido } = p
+        // En su partida siempre; en el muro, si ya se ha cargado (si no, vendra al cargarlo)
         for (const lista of [partida, MURAL]) {
-          if (listas.value[lista] || lista === partida) listas.value[lista] = [subido, ...(listas.value[lista] ?? []).filter(m => m.id !== id)]
+          if (lista && (listas.value[lista] || lista === partida)) listas.value[lista] = [subido, ...(listas.value[lista] ?? []).filter(m => m.id !== id)]
         }
         await recordar(id, imagen)
         soltar(id)
@@ -160,7 +182,7 @@ export const useMomentosStore = defineStore('golf-momentos', () => {
 
   // ---------- Ver ----------
 
-  /** Trae los de una partida o, sin ella, los ultimos del grupo. Sin red vale lo guardado */
+  /** Trae los de una partida o, sin ella, lo ultimo del muro. Sin red vale lo guardado */
   async function cargar(partida: string | null = null) {
     const lista = partida ?? MURAL
     const quien = usuario.value
@@ -170,27 +192,28 @@ export const useMomentosStore = defineStore('golf-momentos', () => {
     }
     // Las miniaturas que ya estan en el movil no se bajan otra vez
     const tengo = new Map(Object.values(listas.value).flat().map(m => [m.id, m.mini]))
-    const res = await servicio.verMomentos(partida, null, [...tengo.keys()])
+    const res = await (partida ? servicio.verMomentos(partida, [...tengo.keys()]) : servicio.verMuro(null, [...tengo.keys()]))
     if (usuario.value !== quien) return
     fallo.value = res.fallo
     if (!res.datos) return
     const nuevos = conMiniatura(res.datos, tengo)
     listas.value[lista] = nuevos
-    if (!partida) muralEntero.value = res.datos.length < 24
+    if (!partida) muralEntero.value = res.datos.length < TANDA_MURO
     void baul.guardar(clave(`lista:${lista}`), nuevos)
   }
 
+  /** Como los usa la app: con su miniatura (la que llega o la que ya habia) y siempre con dia */
   const conMiniatura = (lista: servicio.MomentoListado[], tengo = new Map<string, string>()): Momento[] =>
     lista.flatMap((m) => {
       const mini = m.mini ?? tengo.get(m.id)
-      return mini ? [{ ...m, mini }] : []
+      return mini ? [{ ...m, mini, fecha: m.fecha ?? diaDe(new Date(m.en)) }] : []
     })
 
   /** Mas fotos antiguas del mural */
   async function masAntiguos() {
     const ultimo = mural.value.at(-1)
     if (!ultimo || muralEntero.value) return
-    const res = await servicio.verMomentos(null, ultimo.en)
+    const res = await servicio.verMuro(ultimo.en)
     fallo.value = res.fallo
     if (!res.datos) return
     if (!res.datos.length) muralEntero.value = true
@@ -235,6 +258,24 @@ export const useMomentosStore = defineStore('golf-momentos', () => {
     return null
   }
 
+  /** Da o quita mi «me gusta». Se ve al momento; si no llega al servidor, se deshace y devuelve el fallo */
+  async function gustar(id: string): Promise<servicio.Fallo | null> {
+    const poner = (cambio: Pick<Momento, 'gustan' | 'meGusta'>) => {
+      for (const [lista, momentos] of Object.entries(listas.value)) {
+        if (momentos.some(m => m.id === id)) listas.value[lista] = momentos.map(m => (m.id === id ? { ...m, ...cambio } : m))
+      }
+    }
+    const antes = mural.value.find(m => m.id === id)
+    if (!antes) return null
+    const si = !antes.meGusta
+    poner({ meGusta: si, gustan: Math.max(0, (antes.gustan ?? 0) + (si ? 1 : -1)) })
+    const quien = usuario.value
+    const res = await servicio.gustar(id, si)
+    if (usuario.value !== quien) return null
+    poner(res.datos ?? { meGusta: antes.meGusta, gustan: antes.gustan })
+    return res.fallo
+  }
+
   /** Vuelve a intentar una foto que el servidor no quiso: puede haber sitio ahora */
   async function reintentar(id: string) {
     const p = pendientes.value.find(x => x.id === id)
@@ -248,5 +289,5 @@ export const useMomentosStore = defineStore('golf-momentos', () => {
     await subir(true)
   }
 
-  return { pendientes, mural, muralEntero, fallo, de, anadir, subir, cargar, masAntiguos, imagenDe, borrar, reintentar }
+  return { pendientes, muro, muralEntero, fallo, de, anadir, publicar, subir, cargar, masAntiguos, imagenDe, borrar, reintentar, gustar }
 })

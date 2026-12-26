@@ -126,7 +126,7 @@ export const PASOS: PasoGuia[] = [
   },
   {
     titulo: 'La peña',
-    texto: 'Todos los del grupo y cómo vas contra cada uno. Arriba, los mensajes; debajo, los momentos: las últimas fotos de todas las partidas.',
+    texto: 'Todos los del grupo y cómo vas contra cada uno. Arriba, los mensajes; debajo, el muro: lo que publica cada uno (una foto con su texto, cuando sea) y las fotos de las partidas. A todo se le puede dar «me gusta».',
     ruta: { name: 'golf-jugadores' },
     foco: '.socios li',
   },

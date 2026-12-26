@@ -109,12 +109,13 @@ function partida(n: number, o: { haceDias: number; quien: string[]; juegos: Jueg
 const STABLEFORD: Juego = { id: 'j1', formato: 'stableford' }
 const SKINS: Juego = { id: 'j2', formato: 'skins', valor: 1 }
 
-/** Fotos del ejemplo: en que partida y hoyo van, y que se pinta en cada una */
-export const FOTOS: { partida: number; hoyo: number | null; autor: string; texto: string; escena: 'green' | 'atardecer' | 'bunker' }[] = [
+/** Fotos del ejemplo: en que partida y hoyo van (sin partida, una publicacion del muro), y que se pinta en cada una */
+export const FOTOS: { partida: number | null; hoyo: number | null; autor: string; texto: string; escena: 'green' | 'atardecer' | 'bunker'; gustan?: number }[] = [
   { partida: 6, hoyo: 3, autor: LUIS, texto: 'A un palmo en el 3', escena: 'green' },
   { partida: 5, hoyo: 18, autor: EVA, texto: 'El 18 al caer la tarde', escena: 'atardecer' },
   { partida: 5, hoyo: 7, autor: YO, texto: 'Luis y su búnker de siempre', escena: 'bunker' },
   { partida: 4, hoyo: null, autor: YO, texto: 'Foto de grupo… sin el grupo', escena: 'green' },
+  { partida: null, hoyo: null, autor: EVA, texto: 'Estrenando campo de prácticas. Este año bajo de 90, apuntadlo.', escena: 'atardecer', gustan: 2 },
 ]
 /** Quien tiene foto de perfil en el ejemplo */
 export const CON_FOTO: { jugador: string; escena: 'green' | 'atardecer' | 'bunker' }[] = [{ jugador: EVA, escena: 'atardecer' }]
@@ -135,8 +136,13 @@ export function datosDeEjemplo(ahora = new Date()) {
     { id: id(71), nombre: 'Diez vueltas este invierno', tipo: 'vueltas', meta: 10, desde: dia(40, ahora), hasta: dia(-50, ahora), personal: true, creadoPor: YO },
   ]
   const momentos: Omit<Momento, 'mini'>[] = FOTOS.map((f, i) => {
-    const p = lista[f.partida - 1]!
-    return { id: id(200 + i), partida: p.id, campo: p.campo, fecha: p.fecha, hoyo: f.hoyo, autor: f.autor, texto: f.texto, en: new Date(Date.parse(`${p.fecha}T10:00:00`) + i * 60000).toISOString() }
+    const p = f.partida ? lista[f.partida - 1]! : null
+    // Una publicacion no es de ninguna partida: se colgo ayer por la tarde
+    const fecha = p?.fecha ?? dia(1, ahora)
+    return {
+      id: id(200 + i), partida: p?.id ?? null, campo: p?.campo ?? null, fecha, hoyo: f.hoyo, autor: f.autor, texto: f.texto,
+      en: new Date(Date.parse(`${fecha}T${p ? '10' : '19'}:00:00`) + i * 60000).toISOString(), gustan: f.gustan ?? 0, meGusta: false,
+    }
   })
   return {
     jugadores: JUGADORES, campos: [CAMPO], ligas: [LIGA], retos, momentos,

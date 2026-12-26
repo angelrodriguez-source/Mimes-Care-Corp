@@ -5,8 +5,8 @@ import { useRouter } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
 import { useMensajesStore } from '../stores/mensajesStore'
 import { usePartidasStore } from '../stores/partidasStore'
-import { PENA, horaDe, nombreDeDia, type Hilo } from '../logica/mensajes'
-import { diaDe, fechaCorta, hoy } from '../logica/texto'
+import { PENA, cuandoFue, type Hilo } from '../logica/mensajes'
+import { fechaCorta, hoy } from '../logica/texto'
 import { EN_EJEMPLO } from '../guia/modo'
 import AvisosMovil from './AvisosMovil.vue'
 import FichaJugador from './FichaJugador.vue'
@@ -29,11 +29,7 @@ const destino = (h: Hilo) => ({ name: 'golf-mensajes', params: h.hilo === PENA ?
 const resumen = (h: Hilo) => (h.ultimo
   ? `${h.ultimo.de === yo.value ? 'Tú' : store.apodo(h.ultimo.de)}: ${h.ultimo.emoji ? `${h.ultimo.emoji} ` : ''}${h.ultimo.texto}`
   : h.hilo === PENA ? 'Aún no ha escrito nadie' : '')
-/** Hoy, la hora; otro dia, el dia */
-function cuando(iso: string): string {
-  const dia = diaDe(new Date(iso))
-  return dia === hoy() ? horaDe(iso) : nombreDeDia(dia, hoy(), fechaCorta)
-}
+const cuando = (iso: string) => cuandoFue(iso, hoy(), fechaCorta)
 function escribirA(e: Event) {
   const id = (e.target as HTMLSelectElement).value
   if (id) void router.push({ name: 'golf-mensajes', params: { hilo: id } })

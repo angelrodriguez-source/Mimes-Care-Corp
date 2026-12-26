@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { reactive } from 'vue'
 
-const servicio = vi.hoisted(() => ({ subirMomento: vi.fn(), verMomentos: vi.fn(), verMomento: vi.fn(), borrarMomento: vi.fn() }))
+const servicio = vi.hoisted(() => ({ subirMomento: vi.fn(), verMomentos: vi.fn(), verMuro: vi.fn(), gustar: vi.fn(), verMomento: vi.fn(), borrarMomento: vi.fn() }))
 vi.mock('../services/golfService', () => servicio)
 const golf = reactive({ identidad: null as { userId: string; id: string } | null })
 vi.mock('../stores/golfStore', () => ({ useGolfStore: () => golf }))
@@ -40,6 +40,7 @@ async function abrir() {
 beforeEach(() => {
   Object.values(servicio).forEach(f => f.mockReset().mockResolvedValue(BIEN))
   servicio.verMomentos.mockResolvedValue({ datos: [], fallo: null })
+  servicio.verMuro.mockResolvedValue({ datos: [], fallo: null })
   partidas.datos = { desde: '2026-12-26T10:00:00Z', partidas: { p1: {} }, cola: [] }
   partidas.fallo = null
 })
@@ -227,11 +228,11 @@ describe('listas de fotos', () => {
     const m = await abrir()
     servicio.verMomentos.mockResolvedValueOnce({ datos: [momento('a', 'mini-a')], fallo: null })
     await m.cargar('p1')
-    expect(servicio.verMomentos).toHaveBeenLastCalledWith('p1', null, [])
+    expect(servicio.verMomentos).toHaveBeenLastCalledWith('p1', [])
 
     servicio.verMomentos.mockResolvedValueOnce({ datos: [momento('bb', 'mini-b'), momento('a', null)], fallo: null })
     await m.cargar('p1')
-    expect(servicio.verMomentos).toHaveBeenLastCalledWith('p1', null, ['a'])
+    expect(servicio.verMomentos).toHaveBeenLastCalledWith('p1', ['a'])
     expect(m.de('p1').map(x => x.mini)).toEqual(['mini-b', 'mini-a'])
   })
 
@@ -242,3 +243,95 @@ describe('listas de fotos', () => {
     expect(m.de('p1').map(x => x.id)).toEqual(['bb'])
   })
 })
+
+describe('el muro', () => {
+  const delMuro = (id: string, mas: object = {}) => ({ id, partida: null, campo: null, fecha: null, hoyo: null, autor: 'j2', texto: id, en: `2026-12-26T10:00:0${id.length}Z`, mini: `mini-${id}`, gustan: 0, meGusta: false, ...mas })
+
+  it('una publicacion no es de ninguna partida: sube sin esperar a nada y sale la primera', async () => {
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a')], fallo: null })
+    await m.cargar()
+    partidas.datos.cola = [{ tipo: 'partida', grupo: 'p1' }]
+    await m.publicar('  Palos nuevos  ', 'IMAGEN', 'mini')
+    await pausa()
+    expect(servicio.subirMomento).toHaveBeenCalledWith({ id: expect.any(String), partida: null, hoyo: null, texto: 'Palos nuevos', imagen: 'IMAGEN', mini: 'mini' })
+    expect(m.pendientes).toHaveLength(0)
+    expect(m.muro.map(x => x.texto)).toEqual(['Palos nuevos', 'a'])
+    expect(m.muro[0]).toMatchObject({ partida: null, campo: null, autor: 'j1' })
+  })
+
+  it('sin cobertura la publicacion se ve en el muro mientras espera, y no se repite al subir', async () => {
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a')], fallo: null })
+    await m.cargar()
+    servicio.subirMomento.mockResolvedValueOnce(SIN_RED)
+    await m.publicar('Sin red', 'IMAGEN', 'mini')
+    await pausa()
+    expect(m.pendientes).toHaveLength(1)
+    expect(m.muro.map(x => x.texto)).toEqual(['Sin red', 'a'])
+    await m.subir(true)
+    await pausa()
+    expect(m.pendientes).toHaveLength(0)
+    expect(m.muro.map(x => x.texto)).toEqual(['Sin red', 'a'])
+  })
+
+  it('las fotos de partida que esperan no se cuelan en el muro', async () => {
+    const m = await abrir()
+    servicio.subirMomento.mockResolvedValueOnce(SIN_RED)
+    await m.anadir(P, 3, 'Del hoyo 3', 'IMAGEN', 'mini')
+    await pausa()
+    expect(m.de('p1')).toHaveLength(1)
+    expect(m.muro).toHaveLength(0)
+  })
+
+  it('lo que llega sin dia (una publicacion) toma el del momento en que se colgo', async () => {
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a'), { ...delMuro('bb'), partida: 'p1', campo: 'Prueba', fecha: '2026-12-20' }], fallo: null })
+    await m.cargar()
+    expect(m.muro.map(x => x.fecha)).toEqual([expect.stringMatching(/^2026-12-2[56]$/), '2026-12-20'])
+  })
+
+  it('pide lo mas antiguo a partir de lo ultimo que tiene, y sabe cuando no hay mas', async () => {
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce({ datos: Array.from({ length: 24 }, (_, i) => delMuro(`m${i}`, { en: `2026-12-26T10:${String(59 - i).padStart(2, '0')}:00Z` })), fallo: null })
+    await m.cargar()
+    expect(m.muralEntero).toBe(false)
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('vieja', { en: '2026-12-01T10:00:00Z' })], fallo: null })
+    await m.masAntiguos()
+    expect(servicio.verMuro).toHaveBeenLastCalledWith('2026-12-26T10:36:00Z')
+    expect(m.muro).toHaveLength(25)
+    servicio.verMuro.mockResolvedValueOnce({ datos: [], fallo: null })
+    await m.masAntiguos()
+    expect(m.muralEntero).toBe(true)
+  })
+
+  it('el «me gusta» se ve al momento y queda como diga el servidor', async () => {
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a', { gustan: 2 })], fallo: null })
+    await m.cargar()
+    let soltar!: (v: unknown) => void
+    servicio.gustar.mockReturnValueOnce(new Promise((r) => { soltar = r }))
+    const espera = m.gustar('a')
+    expect(m.muro[0]).toMatchObject({ gustan: 3, meGusta: true })
+    expect(servicio.gustar).toHaveBeenCalledWith('a', true)
+    // Entre tanto le ha gustado a alguien mas
+    soltar({ datos: { gustan: 4, meGusta: true }, fallo: null })
+    expect(await espera).toBeNull()
+    expect(m.muro[0]).toMatchObject({ gustan: 4, meGusta: true })
+
+    servicio.gustar.mockResolvedValueOnce({ datos: { gustan: 3, meGusta: false }, fallo: null })
+    await m.gustar('a')
+    expect(servicio.gustar).toHaveBeenLastCalledWith('a', false)
+    expect(m.muro[0]).toMatchObject({ gustan: 3, meGusta: false })
+  })
+
+  it('si el «me gusta» no llega, se deshace y se dice', async () => {
+    const m = await abrir()
+    servicio.verMuro.mockResolvedValueOnce({ datos: [delMuro('a', { gustan: 2 })], fallo: null })
+    await m.cargar()
+    servicio.gustar.mockResolvedValueOnce(SIN_RED)
+    expect(await m.gustar('a')).toEqual(SIN_RED.fallo)
+    expect(m.muro[0]).toMatchObject({ gustan: 2, meGusta: false })
+  })
+})
+

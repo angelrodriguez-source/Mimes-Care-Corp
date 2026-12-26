@@ -146,16 +146,35 @@ export async function atender(funcion: string, p: any): Promise<unknown> {
     case 'golf_ver_fotos':
       return (p.p_ids as string[]).flatMap(id => (e.fotos[id] ? [{ id, ...e.fotos[id] }] : []))
     case 'golf_subir_momento': {
-      const m = p.p as { id: string; partida: string; hoyo: number | null; texto: string; imagen: string; mini: string }
-      const suya = datos.partidas[m.partida]
-      if (suya && !e.momentos.some(x => x.id === m.id)) {
-        e.momentos.push({ ...m, campo: suya.campo, fecha: suya.fecha, autor: YO, en: new Date().toISOString() })
-        tocadas.add(m.partida)
+      const m = p.p as { id: string; partida: string | null; hoyo: number | null; texto: string; imagen: string; mini: string }
+      if (e.momentos.some(x => x.id === m.id)) break
+      const en = new Date().toISOString()
+      // Sin partida es una publicacion del muro
+      const suya = m.partida ? datos.partidas[m.partida] : undefined
+      if (suya) {
+        e.momentos.push({ ...m, campo: suya.campo, fecha: suya.fecha, autor: YO, en })
+        tocadas.add(suya.id)
+      } else if (!m.partida) {
+        e.momentos.push({ ...m, campo: null, fecha: en.slice(0, 10), autor: YO, en })
       }
       break
     }
+    case 'golf_muro': {
+      const tiene = new Set<string>(p.p_sin ?? [])
+      return e.momentos.filter(m => !p.p_antes || m.en < p.p_antes).sort((a, b) => b.en.localeCompare(a.en)).slice(0, MURAL)
+        .map(m => ({ ...sinImagen(m), gustan: m.gustan ?? 0, meGusta: !!m.meGusta, mini: tiene.has(m.id) ? null : m.mini }))
+    }
+    case 'golf_gustar': {
+      const m = e.momentos.find(x => x.id === p.p_id)
+      if (!m) return { gustan: 0, meGusta: false }
+      m.gustan = Math.max(0, (m.gustan ?? 0) + (p.p_si ? 1 : 0) - (m.meGusta ? 1 : 0))
+      m.meGusta = !!p.p_si
+      await guardar()
+      return { gustan: m.gustan, meGusta: m.meGusta }
+    }
     case 'golf_momentos': {
-      const lista = e.momentos.filter(m => (p.p_partida ? m.partida === p.p_partida : !p.p_antes || m.en < p.p_antes))
+      // Como el servidor de verdad: sin partida, lo ultimo de las partidas (no las publicaciones)
+      const lista = e.momentos.filter(m => (p.p_partida ? m.partida === p.p_partida : !!m.partida && (!p.p_antes || m.en < p.p_antes)))
       const tiene = new Set<string>(p.p_sin ?? [])
       return lista.sort((a, b) => b.en.localeCompare(a.en)).slice(0, p.p_partida ? undefined : MURAL)
         .map(m => ({ ...sinImagen(m), mini: tiene.has(m.id) ? null : m.mini }))
@@ -164,7 +183,7 @@ export async function atender(funcion: string, p: any): Promise<unknown> {
       return e.momentos.find(m => m.id === p.p_id)?.imagen ?? null
     case 'golf_borrar_momento': {
       const m = e.momentos.find(x => x.id === p.p_id)
-      if (m) tocadas.add(m.partida)
+      if (m?.partida) tocadas.add(m.partida)
       e.momentos = e.momentos.filter(x => x.id !== p.p_id)
       break
     }

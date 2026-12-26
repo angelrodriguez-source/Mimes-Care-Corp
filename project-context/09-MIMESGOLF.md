@@ -207,6 +207,28 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   las dos listas han de ir a la par. Igual con la frase (`golf_frase_limpia` y
   `limpiarFrase`): en una linea y sin caracteres que no se ven.
 
+## El muro de la peña: publicaciones con foto y texto
+
+- **Publicar no es solo jugando**. En «Peña», «Publicar» (`components/MuroPena.vue`) cuelga
+  una foto con su texto (hasta 500 letras, con saltos de linea) cuando sea. La foto es
+  obligatoria; lo que es solo texto va por el chat.
+- **Una publicacion es un momento sin partida** (`golf_momentos` con `partida_id` a NULL).
+  Reutiliza todo el camino de las fotos de partida (`momentosStore`): se encoge en el
+  movil, se guarda en IndexedDB, sube sola y sin cobertura espera con su nube. Como no
+  depende de ninguna partida, sube en cuanto hay red.
+- **El muro junta las dos cosas**: publicaciones y fotos de las partidas (estas dicen su
+  campo y su hoyo, y desde el visor llevan a la partida), de lo mas nuevo a lo mas viejo
+  y de 24 en 24 (`golf_muro`). Lo que espera a subir sale lo primero.
+- **«Me gusta»** en cualquier foto del muro (`golf_gustar`): se marca al momento y se
+  deshace si el servidor no lo admite; sin cobertura no se encola (no se queda a medias).
+  Lo que aun no ha subido no admite «me gusta». El numero se refresca al abrir «Peña».
+- **Quitar**: quien la colgo o el administrador, desde el visor. Con ella se van sus
+  «me gusta».
+- **Limites**: veinte publicaciones por jugador y dia, ademas del tope total de fotos.
+- **Las versiones anteriores de la app** piden `golf_momentos`, que sigue dando solo
+  fotos de partidas: no reciben nunca una foto sin campo ni fecha.
+- No hay comentarios ni avisos de publicaciones nuevas (ver pendientes).
+
 ## Avisos de mensajes nuevos (notificaciones push)
 
 Sin servidor propio: los manda la base de datos. Las piezas, en orden:
@@ -312,7 +334,7 @@ de cada hoyo, barras con valor y slope, y metros por hoyo.
   versiona y se resuelve entre moviles como los golpes. Al meterla, golpes, putts, bunker y
   penalidad salen solos. Un golpe a golpe a medias no es un resultado: «Confirmar hoyo»
   avisa y, si se insiste, deja a ese jugador sin apuntar.
-- **Fotos de las partidas** (`momentosStore`): la foto se encoge en el movil, se guarda en
+- **Fotos de las partidas y publicaciones del muro** (`momentosStore`): la foto se encoge en el movil, se guarda en
   IndexedDB y sube sola; sin cobertura espera. No sube antes que su partida; se suelta
   solo si la partida no esta tras una descarga entera y sin fallo (si aun no ha bajado,
   espera); y tras un corte no se reintenta hasta pasados unos minutos, el doble cada vez

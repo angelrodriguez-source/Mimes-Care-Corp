@@ -37,13 +37,14 @@ watch([() => props.momento, dialogo], async ([m, el]) => {
 
 const donde = computed(() => {
   const m = props.momento
-  return m ? [m.campo, m.hoyo ? `hoyo ${m.hoyo}` : ''].filter(Boolean).join(' · ') : ''
+  return m ? [m.campo, m.hoyo ? `hoyo ${m.hoyo}` : ''].filter(Boolean).join(' · ') || 'Muro de la peña' : ''
 })
+const partida = computed(() => (props.momento?.partida ? store.datos.partidas[props.momento.partida] : undefined))
 // La quita quien la hizo, quien creo la partida o el admin
 const puedeQuitar = computed(() => {
   const m = props.momento
   const yo = golf.identidad?.id
-  return !!m && (m.autor === yo || golf.esAdmin || store.datos.partidas[m.partida]?.creadaPor === yo)
+  return !!m && (m.autor === yo || golf.esAdmin || partida.value?.creadaPor === yo)
 })
 
 async function quitar() {
@@ -77,7 +78,7 @@ async function quitar() {
           </div>
         </div>
         <div class="acciones">
-          <RouterLink v-if="conPartida && store.datos.partidas[momento.partida]" :to="{ name: 'golf-partida', params: { id: momento.partida } }" class="g-boton claro bajo">Ver la partida</RouterLink>
+          <RouterLink v-if="conPartida && partida" :to="{ name: 'golf-partida', params: { id: partida.id } }" class="g-boton claro bajo">Ver la partida</RouterLink>
           <a v-if="imagen" :href="urlDeImagen(imagen)" :download="`mimesgolf-${momento.fecha}.jpg`" class="g-boton claro bajo">Guardar en el móvil</a>
         </div>
       </footer>

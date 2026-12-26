@@ -139,6 +139,9 @@ export function nombreDeDia(dia: string, hoy: string, fecha: (dia: string) => st
 }
 
 export const horaDe = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+/** Cuando fue algo, en corto: hoy, la hora; otro dia, el dia («Ayer», o su fecha) */
+export const cuandoFue = (iso: string, hoy: string, fecha: (dia: string) => string) =>
+  (diaLocal(iso) === hoy ? horaDe(iso) : nombreDeDia(diaLocal(iso), hoy, fecha))
 
 /** Blancos al principio o al final, tambien los que no se ven (de ancho cero) */
 const BORDES = /^[\s\u200B-\u200D\u2060\uFEFF]+|[\s\u200B-\u200D\u2060\uFEFF]+$/g

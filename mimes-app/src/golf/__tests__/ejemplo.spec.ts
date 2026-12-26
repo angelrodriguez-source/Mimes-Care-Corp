@@ -77,10 +77,20 @@ describe('la peña del recorrido de ejemplo', () => {
   it('cada foto cae en un hoyo de su partida y las cuentas de fotos coinciden', () => {
     expect(ejemplo.momentos).toHaveLength(FOTOS.length)
     for (const p of partidas) expect(p.fotos ?? 0).toBe(ejemplo.momentos.filter(m => m.partida === p.id).length)
-    for (const m of ejemplo.momentos) {
-      const p = ejemplo.partidas[m.partida]!
+    for (const m of ejemplo.momentos.filter(x => x.partida)) {
+      const p = ejemplo.partidas[m.partida!]!
       expect(m.hoyo === null || p.hoyos.some(h => h.n === m.hoyo)).toBe(true)
       expect(p.jugadores.some(j => j.id === m.autor)).toBe(true)
+    }
+  })
+
+  it('en el muro hay ademas alguna publicacion: sin partida ni hoyo, de alguien de la peña', () => {
+    const publicaciones = ejemplo.momentos.filter(m => !m.partida)
+    expect(publicaciones.length).toBeGreaterThan(0)
+    for (const m of publicaciones) {
+      expect(m.hoyo).toBeNull()
+      expect(m.campo).toBeNull()
+      expect(ejemplo.jugadores.some(j => j.id === m.autor)).toBe(true)
     }
   })
 })

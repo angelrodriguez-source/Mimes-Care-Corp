@@ -99,10 +99,12 @@ export interface Reto {
 }
 
 /** Una foto unida a una partida y, si se quiere, a un hoyo */
+/** Una foto con su texto: de una partida (y quiza de un hoyo) o, sin partida, una publicacion del muro */
 export interface Momento {
   id: string
-  partida: string
-  campo: string
+  partida: string | null
+  campo: string | null
+  /** El dia de la partida; en una publicacion, el dia en que se colgo */
   fecha: string
   hoyo: number | null
   autor: string
@@ -111,6 +113,9 @@ export interface Momento {
   en: string
   /** Miniatura JPEG en base64 */
   mini: string
+  /** A cuantos les gusta, y si a mi tambien. Solo lo trae el muro */
+  gustan?: number
+  meGusta?: boolean
 }
 
 export interface Liga {

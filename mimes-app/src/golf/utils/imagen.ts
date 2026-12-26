@@ -73,3 +73,5 @@ export async function encoger(archivo: Blob, medidas: Medida[]): Promise<string[
 export const FOTO_PERFIL: Medida = { lado: 192, cuadrada: true, maximo: 55000 }
 export const FOTO_MOMENTO: Medida = { lado: 1280, maximo: 300000 }
 export const FOTO_MINI: Medida = { lado: 360, cuadrada: true, maximo: 36000 }
+/** La de una publicacion del muro, que se ve grande: lo mas nitida que quepa en lo que admite el servidor por miniatura */
+export const FOTO_MURO: Medida = { lado: 600, cuadrada: true, maximo: 39000 }

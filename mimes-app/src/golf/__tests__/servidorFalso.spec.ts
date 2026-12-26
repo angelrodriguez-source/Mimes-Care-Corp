@@ -100,8 +100,8 @@ describe('el servidor de mentira del recorrido de ejemplo', () => {
 
   it('las fotos de una partida se listan, se suben, se cuentan y se borran', async () => {
     const { store } = await abrir()
-    const mural = (await servicio.verMomentos()).datos!
-    expect(mural).toHaveLength(4)
+    const mural = (await servicio.verMuro()).datos!
+    expect(mural).toHaveLength(5)
     expect(mural.every(m => !('imagen' in m))).toBe(true)
     expect(mural.map(m => m.en)).toEqual([...mural.map(m => m.en)].sort().reverse())
     await servicio.subirMomento({ id: 'm-nuevo', partida: PARTIDA_EN_JUEGO, hoyo: 6, texto: 'Hola', imagen: JPEG, mini: JPEG })
@@ -115,6 +115,29 @@ describe('el servidor de mentira del recorrido de ejemplo', () => {
     await store.sincronizar()
     expect(store.datos.partidas[PARTIDA_EN_JUEGO]!.fotos).toBe(1)
     expect(Object.keys(store.datos.partidas[PARTIDA_EN_JUEGO]!.golpes).length).toBe(20)
+  })
+
+  it('en el muro se publica sin partida y se da y se quita el «me gusta»', async () => {
+    await abrir()
+    const antes = (await servicio.verMuro()).datos!
+    await servicio.subirMomento({ id: 'm-muro', partida: null, hoyo: null, texto: 'Sin partida', imagen: JPEG, mini: JPEG })
+    await servicio.subirMomento({ id: 'm-muro', partida: null, hoyo: null, texto: 'Sin partida', imagen: JPEG, mini: JPEG })
+    const muro = (await servicio.verMuro()).datos!
+    expect(muro).toHaveLength(antes.length + 1)
+    expect(muro[0]).toMatchObject({ id: 'm-muro', partida: null, campo: null, hoyo: null, texto: 'Sin partida', gustan: 0, meGusta: false })
+    expect((await servicio.verMomento('m-muro')).datos).toBe(JPEG)
+
+    expect((await servicio.gustar('m-muro', true)).datos).toEqual({ gustan: 1, meGusta: true })
+    expect((await servicio.gustar('m-muro', true)).datos).toEqual({ gustan: 1, meGusta: true })
+    expect((await servicio.verMuro()).datos![0]).toMatchObject({ gustan: 1, meGusta: true })
+    expect((await servicio.gustar('m-muro', false)).datos).toEqual({ gustan: 0, meGusta: false })
+    // Lo que ya gustaba a otros no se pierde al quitar el mio
+    const deOtros = antes.find(m => (m.gustan ?? 0) > 0)!
+    await servicio.gustar(deOtros.id, true)
+    expect((await servicio.gustar(deOtros.id, false)).datos).toEqual({ gustan: deOtros.gustan, meGusta: false })
+
+    await servicio.borrarMomento('m-muro')
+    expect((await servicio.verMuro()).datos).toHaveLength(antes.length)
   })
 
   it('el enlace para seguir una partida funciona dentro del ejemplo y se anula', async () => {

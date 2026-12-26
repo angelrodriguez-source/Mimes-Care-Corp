@@ -12,7 +12,7 @@ import { FOTO_PERFIL } from '../utils/imagen'
 import ElegirFoto from '../components/ElegirFoto.vue'
 import BuzonPena from '../components/BuzonPena.vue'
 import FichaJugador from '../components/FichaJugador.vue'
-import MuralMomentos from '../components/MuralMomentos.vue'
+import MuroPena from '../components/MuroPena.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 
 const golf = useGolfStore()
@@ -79,7 +79,7 @@ const sinLeer = computed(() => Object.fromEntries(mensajes.hilos.map(h => [h.hil
     </li>
   </ul>
 
-  <MuralMomentos />
+  <MuroPena />
 
   <template v-if="invitados.length">
     <h2 class="g-rotulo">Invitados</h2>

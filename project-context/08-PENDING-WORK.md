@@ -24,7 +24,7 @@ pantalla de juego con confirmar hoyo y deshacer, perfil, peña con cara a cara,
 administracion de la lista de correos, campos por ubicacion, distancia al green,
 handicap amistoso, racha y palmares, exportar los golpes a CSV y el enlace para
 seguir una partida en directo sin cuenta (v21). Con la v22: foto de perfil, golpe a golpe
-para cualquier jugador, fotos unidas al hoyo (album de la partida y mural del grupo),
+para cualquier jugador, fotos unidas al hoyo (album de la partida y muro de la peña),
 retos e insignias, y la guia de uso (`#/guia`) convertida en un recorrido de ejemplo
 dentro de la app de verdad, que se toca y no guarda nada.
 
@@ -59,6 +59,14 @@ Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Tocar a un jugador: men
 Su revision independiente no encontro agujeros de permisos; si un filtro de emoticonos
 que dejaba pasar caracteres invisibles (ahora es por lista de lo que vale) y varios
 detalles de uso, corregidos con sus pruebas.
+
+Con la v27: **el muro de la peña**: cualquiera publica una foto con su texto cuando
+quiera (no solo jugando), junto a las fotos de las partidas, y a todas se les puede dar
+«me gusta». Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), «El muro de la peña». Pendiente:
+- [ ] Comentarios en las publicaciones y ver a quien le gusta cada una
+- [ ] Aviso (notificacion) de publicaciones nuevas: hoy solo avisan los mensajes
+- [ ] Publicar solo texto (hoy la foto es obligatoria; el texto solo va por el chat)
+- [ ] El «me gusta» no se encola sin cobertura, y su numero solo se refresca al abrir «Peña»
 
 Con la v26: **avisos de mensajes nuevos** (notificaciones push), que se activan en «Yo»
 o desde el recordatorio de «Peña». Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion
@@ -179,7 +187,7 @@ rechazada por falta de sitio se puede reintentar.
 - [ ] Los topes de fotos y retos se miran sin bloqueo: dos subidas a la vez pueden pasarse por una
 - [ ] No se ha podido probar contra el Supabase de verdad que acepte una foto entera
   (unos 450 KB por llamada): si falla, sale como corte de red y se reintenta cada vez mas tarde
-- [ ] El mural solo se refresca al abrir «Peña»; el album de una partida, cuando cambia
+- [ ] El muro solo se refresca al abrir «Peña»; el album de una partida, cuando cambia
   su numero de fotos
 - [ ] El progreso de los retos se calcula con las partidas que hay en el movil
 - [ ] El recorrido de ejemplo no tiene prueba automatica de pantallas en el repo: si se

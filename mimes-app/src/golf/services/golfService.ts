@@ -228,14 +228,19 @@ export const subirFoto = (imagen: string | null, jugador: string | null = null) 
 export interface FotoPerfil { id: string; v: number; imagen: string }
 export const verFotos = (ids: string[]) => llamar<FotoPerfil[]>('golf_ver_fotos', { p_ids: ids })
 
-export interface MomentoSubido { id: string; partida: string; hoyo: number | null; texto: string; imagen: string; mini: string }
+/** Sin partida es una publicacion del muro */
+export interface MomentoSubido { id: string; partida: string | null; hoyo: number | null; texto: string; imagen: string; mini: string }
 export const subirMomento = (momento: MomentoSubido) => llamar<null>('golf_subir_momento', { p: momento }, LIMITE_FOTO_MS)
 /** Un momento de una lista: sin miniatura si se dijo que el movil ya la tiene */
-export type MomentoListado = Omit<Momento, 'mini'> & { mini: string | null }
-/** Los ultimos del grupo o, con partida, los suyos. `yaTengo`: ids cuya miniatura no hace falta bajar otra vez */
-export const verMomentos = (partida: string | null = null, antes: string | null = null, yaTengo: string[] = []) =>
-  llamar<MomentoListado[]>('golf_momentos', { p_partida: partida, p_antes: antes, p_sin: yaTengo }, LIMITE_LISTA_MS)
+export type MomentoListado = Omit<Momento, 'mini' | 'fecha'> & { mini: string | null; fecha: string | null }
+/** Los de una partida. `yaTengo`: ids cuya miniatura no hace falta bajar otra vez */
+export const verMomentos = (partida: string, yaTengo: string[] = []) =>
+  llamar<MomentoListado[]>('golf_momentos', { p_partida: partida, p_antes: null, p_sin: yaTengo }, LIMITE_LISTA_MS)
 /** La imagen entera, en base64. null = ya no esta */
+/** El muro: publicaciones y fotos de partidas de toda la peña, de lo mas nuevo a lo mas viejo */
+export const verMuro = (antes: string | null = null, yaTengo: string[] = []) =>
+  llamar<MomentoListado[]>('golf_muro', { p_antes: antes, p_sin: yaTengo }, LIMITE_LISTA_MS)
+export const gustar = (id: string, si: boolean) => llamar<{ gustan: number; meGusta: boolean }>('golf_gustar', { p_id: id, p_si: si })
 export const verMomento = (id: string) => llamar<string | null>('golf_momento', { p_id: id }, LIMITE_FOTO_MS)
 export const borrarMomento = (id: string) => llamar<null>('golf_borrar_momento', { p_id: id })
 

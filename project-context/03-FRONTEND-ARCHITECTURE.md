@@ -54,7 +54,7 @@ Las rutas anteriores (`/dashboard`, `/care/:id`, `/explore`) redirigen a las nue
 - `stores/golfStore.ts`: quien ha entrado. `stores/partidasStore.ts`: partidas, campos, ligas y
   retos, guardados primero en el movil y subidos con una cola (ver 09-MIMESGOLF.md).
 - `stores/fotosStore.ts`: fotos de perfil del grupo (una clave de `localStorage` por cuenta).
-  `stores/momentosStore.ts`: fotos de las partidas; las que esperan a subir y las descargadas
+  `stores/momentosStore.ts`: fotos de las partidas y publicaciones del muro; las que esperan a subir y las descargadas
   viven en IndexedDB (`utils/baul.ts`, con memoria de respaldo), no en `localStorage`.
 - `utils/imagen.ts`: encoge las fotos en el movil antes de guardarlas (perfil 192 px, momento
   1280 px y su miniatura de 360 px).

@@ -11,6 +11,7 @@ const TRAZOS = {
   mas: ['M12 5v14', 'M5 12h14'],
   mensaje: ['M4 5h16v11h-9l-5 4v-4H4z'],
   campana: ['M6 17V11a6 6 0 0 1 12 0v6l2 2H4z', 'M10 21h4'],
+  corazon: ['M12 20.5 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 0 1 19.4 13z'],
   pausa: ['M9 5v14', 'M15 5v14'],
   reanudar: ['M8 5l11 7-11 7z'],
   menos: ['M5 12h14'],
