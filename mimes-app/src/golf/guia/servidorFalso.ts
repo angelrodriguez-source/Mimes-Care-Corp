@@ -1,0 +1,152 @@
+/**
+ * servidorFalso.ts — Lo que contesta «el servidor» en el recorrido de ejemplo.
+ *
+ * No hay servidor: todo lo que la app sube se da por bueno, y al descargar
+ * se le devuelve lo que el propio movil ya tiene. Solo guarda por su cuenta
+ * lo que en la app de verdad vive en el servidor y no en el movil: las
+ * imagenes y los enlaces para seguir una partida.
+ */
+import { usePartidasStore } from '../stores/partidasStore'
+import type { Jugador, Novedades } from '../services/golfService'
+import type { Momento, Partida, PartidaVista } from '../logica/tipos'
+import * as baul from '../utils/baul'
+import { USUARIO, YO } from './ejemplo'
+
+type MomentoEntero = Momento & { imagen: string }
+interface Estado {
+  /** Fotos de perfil, por jugador */
+  fotos: Record<string, { v: number; imagen: string }>
+  momentos: MomentoEntero[]
+  /** Enlace para seguirla, por partida */
+  enlaces?: Record<string, string>
+}
+
+const CLAVE = `${USUARIO}:servidor`
+const MURAL = 24
+let estado: Estado | undefined
+/** Partidas cuyas fotos o enlace han cambiado desde la ultima descarga */
+const tocadas = new Set<string>()
+
+async function abrir(): Promise<Estado> {
+  estado ??= (await baul.leer<Estado>(CLAVE)) ?? { fotos: {}, momentos: [] }
+  return estado
+}
+const guardar = () => baul.guardar(CLAVE, estado)
+
+export async function sembrar(inicial: Estado) {
+  estado = inicial
+  await guardar()
+}
+
+/** Borra todo lo del ejemplo que no cabe en el almacen de la pestaña */
+export async function limpiar() {
+  estado = undefined
+  await Promise.all((await baul.clavesDe(`${USUARIO}:`)).map(baul.quitar))
+}
+
+/** La lista que ve quien administra: los de la peña, con correos de mentira */
+export function listaDeAdmin(): Jugador[] {
+  return usePartidasStore().datos.jugadores.map(j => ({
+    id: j.id, apodo: j.apodo, rol: j.id === YO ? 'admin' : 'jugador', activo: j.activo, indice: j.indice,
+    email: j.invitado ? null : `${j.apodo.toLowerCase().replace(/[^a-z]/g, '') || 'jugador'}@ejemplo.test`,
+    visto_en: j.invitado ? null : new Date().toISOString(),
+  }))
+}
+
+const sinImagen = ({ imagen: _imagen, ...resto }: MomentoEntero): Momento => resto
+const copia = <T>(valor: T): T => JSON.parse(JSON.stringify(valor))
+
+/** Una partida del movil, tal como la mandaria el servidor */
+function comoServidor(p: Partida, e: Estado): Novedades['partidas'][number] {
+  const { golpes, ...cabecera } = copia(p)
+  return {
+    ...cabecera, compartida: p.id in (e.enlaces ?? {}), fotos: e.momentos.filter(m => m.partida === p.id).length,
+    golpes: Object.entries(golpes).flatMap(([clave, { sucio, conflicto: _conflicto, ...g }]) => {
+      const [jugador, hoyo] = clave.split(':')
+      return sucio ? [] : [{ ...g, jugador: jugador!, hoyo: Number(hoyo), por: YO }]
+    }),
+  }
+}
+
+function vistaDe(p: Partida): PartidaVista {
+  const { jugadores } = usePartidasStore().datos
+  const { campo, fecha, hoyos, modalidad, porcentaje, estado: situacion } = copia(p)
+  return {
+    campo, fecha, hoyos, modalidad, porcentaje, estado: situacion, ahora: new Date().toISOString(),
+    juegos: p.juegos ? copia(p.juegos) : null, ajustes: p.ajustes ? copia(p.ajustes) : null,
+    jugadores: p.jugadores.map((j) => {
+      const suyo = jugadores.find(x => x.id === j.id)
+      return { id: j.id, apodo: suyo?.apodo ?? 'Jugador', color: suyo?.perfil?.color ?? null, hcp: j.hcp, hcpCampo: j.hcpCampo ?? null }
+    }),
+    golpes: Object.entries(p.golpes).map(([clave, g]) => {
+      const [jugador, hoyo] = clave.split(':')
+      return { jugador: jugador!, hoyo: Number(hoyo), golpes: g.golpes, raya: g.raya, putts: g.putts, extra: copia(g.extra ?? null) }
+    }),
+  }
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- los parametros son los de cada funcion SQL */
+export async function atender(funcion: string, p: any): Promise<unknown> {
+  const e = await abrir()
+  const { datos } = usePartidasStore()
+  switch (funcion) {
+    case 'golf_sincronizar': {
+      const cambiadas = [...tocadas].flatMap(id => (datos.partidas[id] ? [comoServidor(datos.partidas[id], e)] : []))
+      tocadas.clear()
+      return {
+        ahora: new Date().toISOString(),
+        jugadores: copia(datos.jugadores).map(j => ({ ...j, foto: e.fotos[j.id]?.v ?? null })),
+        campos: copia(datos.campos), ligas: copia(datos.ligas), retos: copia(datos.retos), partidas: cambiadas,
+      } satisfies Novedades
+    }
+    case 'golf_apuntar':
+      return (p.p_golpes as { jugador: string; hoyo: number; version: number }[]).map(g => ({ jugador: g.jugador, hoyo: g.hoyo, version: g.version + 1 }))
+    case 'golf_poner_foto': {
+      const jugador: string = p.p_jugador ?? YO
+      if (p.p_imagen) e.fotos[jugador] = { v: Math.floor(Date.now() / 1000), imagen: p.p_imagen }
+      else delete e.fotos[jugador]
+      break
+    }
+    case 'golf_ver_fotos':
+      return (p.p_ids as string[]).flatMap(id => (e.fotos[id] ? [{ id, ...e.fotos[id] }] : []))
+    case 'golf_subir_momento': {
+      const m = p.p as { id: string; partida: string; hoyo: number | null; texto: string; imagen: string; mini: string }
+      const suya = datos.partidas[m.partida]
+      if (suya && !e.momentos.some(x => x.id === m.id)) {
+        e.momentos.push({ ...m, campo: suya.campo, fecha: suya.fecha, autor: YO, en: new Date().toISOString() })
+        tocadas.add(m.partida)
+      }
+      break
+    }
+    case 'golf_momentos': {
+      const lista = e.momentos.filter(m => (p.p_partida ? m.partida === p.p_partida : !p.p_antes || m.en < p.p_antes))
+      const tiene = new Set<string>(p.p_sin ?? [])
+      return lista.sort((a, b) => b.en.localeCompare(a.en)).slice(0, p.p_partida ? undefined : MURAL)
+        .map(m => ({ ...sinImagen(m), mini: tiene.has(m.id) ? null : m.mini }))
+    }
+    case 'golf_momento':
+      return e.momentos.find(m => m.id === p.p_id)?.imagen ?? null
+    case 'golf_borrar_momento': {
+      const m = e.momentos.find(x => x.id === p.p_id)
+      if (m) tocadas.add(m.partida)
+      e.momentos = e.momentos.filter(x => x.id !== p.p_id)
+      break
+    }
+    case 'golf_compartir_partida': {
+      const enlaces = (e.enlaces ??= {})
+      if (p.p_si) enlaces[p.p_id] ??= crypto.randomUUID()
+      else delete enlaces[p.p_id]
+      await guardar()
+      return enlaces[p.p_id] ?? null
+    }
+    case 'golf_ver_partida': {
+      const partida = Object.entries(e.enlaces ?? {}).find(([, enlace]) => enlace === p.p_enlace)?.[0]
+      return partida && datos.partidas[partida] ? vistaDe(datos.partidas[partida]) : null
+    }
+    default:
+      // Campos, ligas, retos, perfil, partidas y sus cambios: ya estan en el movil
+      return null
+  }
+  await guardar()
+  return null
+}

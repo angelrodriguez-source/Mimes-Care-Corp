@@ -97,22 +97,48 @@ mes y cuando cambia el guion): consulta Overpass, limpia duplicados y minigolf, 
 - Sin catalogo (aun no generado, o sin red) todo sigue funcionando: se puede guardar como
   sitio del campo el punto donde esta el movil.
 
+## Fotos, golpe a golpe y retos
+
+- **Golpe a golpe**: cada golpe con su palo y donde acabo, para cualquier jugador de la
+  partida (`GolpeAGolpe.vue`, `logica/tiros.ts`). Viaja en el `extra` del hoyo, asi que se
+  versiona y se resuelve entre moviles como los golpes. Al meterla, golpes, putts, bunker y
+  penalidad salen solos. Un golpe a golpe a medias no es un resultado: «Confirmar hoyo»
+  avisa y, si se insiste, deja a ese jugador sin apuntar.
+- **Fotos de las partidas** (`momentosStore`): la foto se encoge en el movil, se guarda en
+  IndexedDB y sube sola; sin cobertura espera. No sube antes que su partida; se suelta
+  solo si la partida no esta tras una descarga entera y sin fallo (si aun no ha bajado,
+  espera); y tras un corte no se reintenta hasta pasados unos minutos, el doble cada vez
+  (salvo que vuelva la red o se haga otra foto). Las listas bajan con miniatura; la imagen
+  entera solo al abrirla, y se guardan las 30 ultimas vistas.
+- **Foto de perfil** (`fotosStore`): la descarga dice que version tiene cada jugador y solo
+  se piden las que faltan. La cola guarda de quien es el cambio, no la imagen.
+- **Retos** (`logica/retos.ts`): el servidor guarda la definicion; el progreso y las
+  insignias se calculan en el movil con las partidas cerradas.
+- Las fotos solo las ve el grupo: no salen por el enlace en directo.
+
 ## Guia de uso
 
-`#/guia` (`GuiaView`) es un recorrido de ejemplo por toda la app, publico, enlazado
-desde la portada, el inicio vacio y «Yo». Cada paso es una captura real con marcas
-numeradas y su explicacion al lado.
+`#/guia` (`GuiaView`) es publica y esta enlazada desde la portada, el inicio vacio y
+«Yo». Ya no son capturas: lanza un **recorrido de ejemplo dentro de la app de verdad**,
+con datos de mentira, que se puede tocar y no guarda nada.
 
-- El texto esta en `golf/guia/contenido.ts` (capitulos → pasos → `marcas`).
-- Las capturas (`public/guia/*.webp`, 780×1520) y la posicion de cada numero
-  (`golf/guia/marcas.json`, en % de la captura) salen juntas del recorrido
-  automatico de la interfaz, que mide donde esta cada elemento señalado. Ese
-  recorrido necesita un Postgres local y aun no esta en el repo.
-- `__tests__/guia.spec.ts` comprueba que cada paso tiene su captura y que los
-  numeros de la imagen cuadran con las explicaciones.
-- Si cambia una pantalla, su captura se queda vieja: hay que regenerarla. Las
-  capturas no se precargan para usarse sin cobertura.
-- Los datos de las capturas son de mentira (Ana, Luis, Eva, Primo, «Campo de Prueba»).
+- **Modo ejemplo** (`guia/modo.ts`): `entrarEnEjemplo()` siembra los datos, pone la marca
+  `mimesgolf-ejemplo` en `sessionStorage` y recarga. Con la marca puesta, `EN_EJEMPLO` vale
+  true desde el arranque y: los stores leen y escriben en `sessionStorage` (el `almacen`),
+  `golfStore` no mira la sesion de Supabase, y `golfService.llamar()` contesta desde
+  `guia/servidorFalso.ts`. Nada sale del movil ni toca lo guardado de la cuenta real;
+  cerrar la pestaña o «Salir del ejemplo» lo borra todo.
+- **Datos** (`guia/ejemplo.ts`): Ana (quien mira, admin), Luis, Eva y un invitado; un campo,
+  una liga, cinco partidas cerradas y una a medias con golpe a golpe, dos retos y cuatro
+  fotos pintadas con canvas. Salen de una semilla fija: siempre son los mismos.
+- **Pasos** (`guia/recorrido.ts`): cada uno dice a que ruta ir, que pestaña pulsar y que
+  elemento rodear (`foco`, un selector; los que hacen falta llevan `data-guia="..."` en la
+  pantalla). `RecorridoGuiado.vue` pinta la tarjeta, el anillo y recuerda el paso.
+- Al cambiar una pantalla no hay capturas que regenerar, pero si se quita un elemento con
+  `data-guia` el paso se queda sin anillo: `ejemplo.spec.ts` y `servidorFalso.spec.ts`
+  cubren los datos y el servidor de mentira; el recorrido entero se prueba a mano o con
+  un navegador automatico.
+- Los trozos del modo ejemplo se precargan con el resto de golf: funciona sin cobertura.
 
 ## Seguir una partida en directo
 

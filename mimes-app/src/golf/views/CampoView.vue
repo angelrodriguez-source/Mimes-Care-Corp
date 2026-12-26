@@ -121,7 +121,7 @@ function guardar() {
     {{ original ? 'Las partidas ya empezadas no cambian: guardan su propia copia.' : 'Cópialo de la tarjeta. Solo se hace una vez y lo ve todo el grupo.' }}
   </p>
 
-  <section class="g-tarjeta sitio" aria-label="Dónde está">
+  <section class="g-tarjeta sitio" aria-label="Dónde está" data-guia="buscar-campo">
     <p v-if="sitio" class="situado">
       <IconoLinea nombre="ubicacion" :lado="20" /> <span>Situado en el mapa: la app sabrá cuándo estáis allí.</span>
       <button type="button" class="g-enlace" @click="sitio = null">Cambiar</button>

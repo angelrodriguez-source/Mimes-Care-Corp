@@ -1,21 +1,26 @@
 <script setup lang="ts">
 /** GolfLayout.vue — Marco de la app privada: aviso de conexion y navegacion. */
-import { onMounted, onUnmounted, watch } from 'vue'
+import { defineAsyncComponent, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
+import { useMomentosStore } from '../stores/momentosStore'
 import { AVISO_DESHACER, usePartidasStore } from '../stores/partidasStore'
 import { explicarFallo } from '../services/golfService'
 import { guardarDestino } from '../utils/destino'
+import { EN_EJEMPLO } from '../guia/modo'
 import IconoLinea, { type NombreIcono } from '../components/IconoLinea.vue'
 import '../golf.css'
+
+// Solo se descarga en el recorrido de ejemplo
+const RecorridoGuiado = defineAsyncComponent(() => import('../components/RecorridoGuiado.vue'))
 
 const router = useRouter()
 const route = useRoute()
 
-const SECCIONES: { ruta: string; texto: string; icono: NombreIcono }[] = [
+const SECCIONES: { ruta: string; texto: string; icono: NombreIcono; tambien?: string }[] = [
   { ruta: 'golf-inicio', texto: 'Inicio', icono: 'bandera' },
-  { ruta: 'golf-ligas', texto: 'Ligas', icono: 'copa' },
+  { ruta: 'golf-ligas', texto: 'Ligas', icono: 'copa', tambien: 'golf-retos' },
   { ruta: 'golf-numeros', texto: 'Números', icono: 'barras' },
   { ruta: 'golf-jugadores', texto: 'Peña', icono: 'grupo' },
   { ruta: 'golf-yo', texto: 'Yo', icono: 'persona' },
@@ -27,6 +32,9 @@ const AVISOS: Record<string, string> = {
 const golf = useGolfStore()
 const userStore = useUserStore()
 const partidas = usePartidasStore()
+const momentos = useMomentosStore()
+// Las fotos suben detras de lo demas: su partida tiene que estar ya en el servidor
+watch(() => partidas.sincronizando, (enMarcha) => { if (!enMarcha && !partidas.fallo && momentos.pendientes.length) void momentos.subir() })
 
 // Se ha cerrado la sesion o han dado de baja al jugador mientras miraba
 watch(() => golf.identidad, id => { if (!id) router.replace({ name: 'portada' }) })
@@ -35,7 +43,8 @@ watch(() => golf.esNuevo, (nuevo) => { if (nuevo && route.name === 'golf-inicio'
 
 function reintentar() {
   void golf.comprobar()
-  void partidas.sincronizar()
+  // Ha vuelto la red, o lo pide quien mira: las fotos no esperan su turno
+  void partidas.sincronizar().then(() => momentos.subir(true))
 }
 
 // Con una partida en marcha se mira cada poco lo que apuntan los demas
@@ -85,10 +94,11 @@ function volverAEntrar() {
     <main class="contenido" :class="{ entera: route.meta.sinBarra }"><RouterView /></main>
 
     <nav v-if="!route.meta.sinBarra" class="barra" aria-label="MimesGolf">
-      <RouterLink v-for="s in SECCIONES" :key="s.ruta" :to="{ name: s.ruta }" exact-active-class="activo">
+      <RouterLink v-for="s in SECCIONES" :key="s.ruta" :to="{ name: s.ruta }" exact-active-class="activo" :class="{ activo: route.name === s.tambien }">
         <IconoLinea :nombre="s.icono" /> {{ s.texto }}
       </RouterLink>
     </nav>
+    <RecorridoGuiado v-if="EN_EJEMPLO" />
   </div>
 </template>
 

@@ -54,6 +54,8 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 - 🔨 Una pantalla para el grupo, par ya puesto, confirmar hoyo completo
 - 🔨 Golpes de ventaja a la vista (puntos junto al nombre)
 - 🔨 Solo se pide lo necesario segun los juegos activos
+- ✅ Golpe a golpe (palo y donde acaba cada golpe; de ahi salen golpes, putts, bunker y penalidad) para cualquier jugador
+- ✅ Fotos unidas al hoyo o a la partida
 - ⏭ Voz · ✖ reloj · ✖ foto de tarjeta (OCR)
 - ✅ Varios marcadores con contraste (conflictos) · ✅ deshacer con registro
 - 🔨 «Que me juego» antes de cada hoyo y resumen tras el hoyo
@@ -98,7 +100,8 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 
 ### Social
 - 🔨 La peña es el grupo entero: ranking, enfrentamientos, revancha
-- ⏭ Convocatoria, retos e insignias · ✖ chat, fotos y videos (almacenamiento), seguidores
+- ✅ Retos de la peña y personales, e insignias · ✅ foto de perfil · ✅ fotos de las partidas (mural del grupo)
+- ⏭ Convocatoria · ✖ chat y videos (almacenamiento), seguidores
 
 ### Dispositivos y datos
 - ✅ Sin cobertura · ✖ reloj, pantalla de bloqueo, conexion directa entre moviles
@@ -111,4 +114,6 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 | R1 | Motor de reglas (34 formatos), migracion v20 | ✅ publicado |
 | R2 | Rediseño, pantalla de juego, nueva partida | ✅ publicado |
 | R3 | Admin, perfiles, peña, reparto, concursos, final a ciegas, handicap amistoso, racha y palmares | ✅ publicado |
-| R4+ | Revisar → corregir → publicar; despues los ⏭ por valor | |
+| R4 | Tres revisiones independientes, campos por ubicacion, enlace en directo | ✅ publicado |
+| R5 | Foto de perfil, golpe a golpe, fotos de las partidas, retos e insignias, guia interactiva (v22) | ✅ publicado |
+| R6+ | Revisar → corregir → publicar; despues los ⏭ por valor | |

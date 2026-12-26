@@ -21,12 +21,13 @@ Hash mode (`createWebHashHistory`) para compatibilidad con GitHub Pages.
 | `/` | portada | golf/PortadaView | No | Portada de MimesGolf, con acceso a Mimes abajo |
 | `/golf` | golf-inicio | golf/InicioView | Lista de jugadores | Inicio de MimesGolf |
 | `/estreno/:codigo?` | estreno | golf/EstrenoView | No | Alta del primer administrador |
-| `/guia` | golf-guia | golf/GuiaView | No | Como se usa: recorrido de ejemplo con capturas |
+| `/guia` | golf-guia | golf/GuiaView | No | Como se usa: lanza el recorrido de ejemplo dentro de la app |
 | `/ver/:enlace` | golf-ver | golf/EnDirectoView | No | Seguir una partida con su enlace, en solo lectura |
 | `/golf/nueva` | golf-nueva | golf/NuevaPartidaView | Lista de jugadores | Empezar una partida |
 | `/golf/partida/:id` | golf-partida | golf/PartidaView | Lista de jugadores | Apuntar, resultado y tarjeta |
 | `/golf/campo/:id?` | golf-campo | golf/CampoView | Lista de jugadores | Crear o corregir un campo |
 | `/golf/ligas` | golf-ligas | golf/LigasView | Lista de jugadores | Clasificaciones |
+| `/golf/retos` | golf-retos | golf/RetosView | Lista de jugadores | Retos de la peña y personales, e insignias |
 | `/golf/numeros` | golf-numeros | golf/NumerosView | Lista de jugadores | Estadisticas |
 | `/golf/jugadores` | golf-jugadores | golf/JugadoresView | Lista de jugadores | La peña y el cara a cara |
 | `/golf/yo` | golf-yo | golf/PerfilView | Lista de jugadores | Perfil propio, copia de datos y cerrar sesion |
@@ -44,8 +45,17 @@ Las rutas anteriores (`/dashboard`, `/care/:id`, `/explore`) redirigen a las nue
 
 - `logica/`: tipos, puntuacion, estadisticas y textos. Funciones puras, con tests.
 - `services/golfService.ts`: unico sitio que habla con Supabase. Distingue fallo de conexion y rechazo.
-- `stores/golfStore.ts`: quien ha entrado. `stores/partidasStore.ts`: partidas, campos y ligas,
-  guardados primero en el movil y subidos con una cola (ver 09-MIMESGOLF.md).
+- `stores/golfStore.ts`: quien ha entrado. `stores/partidasStore.ts`: partidas, campos, ligas y
+  retos, guardados primero en el movil y subidos con una cola (ver 09-MIMESGOLF.md).
+- `stores/fotosStore.ts`: fotos de perfil del grupo (una clave de `localStorage` por cuenta).
+  `stores/momentosStore.ts`: fotos de las partidas; las que esperan a subir y las descargadas
+  viven en IndexedDB (`utils/baul.ts`, con memoria de respaldo), no en `localStorage`.
+- `utils/imagen.ts`: encoge las fotos en el movil antes de guardarlas (perfil 192 px, momento
+  1280 px y su miniatura de 360 px).
+- `guia/`: el recorrido de ejemplo. `modo.ts` decide al arrancar si la pestaña esta en ejemplo
+  (marca en `sessionStorage`) y da el `almacen` que usan los stores; `ejemplo.ts` son los datos
+  de mentira; `servidorFalso.ts` contesta a `llamar()` sin salir del movil; `recorrido.ts`
+  son los pasos y `components/RecorridoGuiado.vue` la tarjeta que los va señalando.
 
 ## Estado Global (`src/stores/userStore.ts`)
 

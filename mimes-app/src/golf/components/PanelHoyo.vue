@@ -15,10 +15,13 @@ import { nombreResultado } from '../logica/motor/formatos/comun'
 import { lista, type ResultadoJuego } from '../logica/motor/nucleo'
 import { CONCURSOS } from '../logica/motor/reparto'
 import { describirApunte } from '../logica/texto'
+import { apunteDeTiros, cogioCalle, escribirTiros, leerTiros, resumenDe, type Tiro } from '../logica/tiros'
 import { claveGolpe, limpiarExtra, SIN_APUNTAR, type Apunte, type Extra, type Golpe, type Partida, type Salida } from '../logica/tipos'
+import AlbumMomentos from './AlbumMomentos.vue'
 import ContadorGolpes from './ContadorGolpes.vue'
 import DistanciaGreen from './DistanciaGreen.vue'
 import FichaJugador from './FichaJugador.vue'
+import GolpeAGolpe from './GolpeAGolpe.vue'
 import HojaInferior from './HojaInferior.vue'
 import IconoLinea from './IconoLinea.vue'
 
@@ -64,6 +67,7 @@ const tocado = ref(false)
 function ir(i: number) {
   indice.value = i
   tocado.value = false
+  avisoTiros.value = null
   hojaDe.value = null
   void nextTick(centrar)
 }
@@ -83,8 +87,11 @@ const tabla = computed(() => {
     const g = golpe(f.id, hoyo.value.n)
     const recibe = ctx.value.recibe(f.id, hoyo.value)
     const total = r?.filas.find(x => x.id === f.id)
+    const tiros = leerTiros(g.extra?.tiros)
     return {
-      ...f, g,
+      ...f, g, tiros,
+      // Con golpes apuntados uno a uno y la bola aun fuera, el hoyo va a medias
+      vaPor: tiros.length && g.golpes === null && !g.raya ? resumenDe(tiros).golpes : 0,
       nombre: nombreDe(f.miembros),
       clave: claveGolpe(f.id, hoyo.value.n),
       recibe,
@@ -103,6 +110,24 @@ function apuntar(jugador: string, cambios: Partial<Apunte>) {
 function ponerGolpes(jugador: string, golpes: number | null) {
   const { putts } = golpe(jugador, hoyo.value.n)
   apuntar(jugador, { golpes, raya: false, putts: putts !== null && golpes !== null ? Math.min(putts, golpes) : null })
+}
+
+/** Golpe a golpe: de los tiros salen los golpes, los putts y lo demas del hoyo */
+function ponerTiros(jugador: string, tiros: Tiro[]) {
+  const g = golpe(jugador, hoyo.value.n)
+  const antes = leerTiros(g.extra?.tiros)
+  if (!tiros.length && !antes.length) return
+  // El total es «a mano» si no es el que daban los golpes apuntados hasta ahora
+  const deTiros = antes.length ? apunteDeTiros(antes, hoyo.value.par, g.salida).golpes : null
+  const aMano = g.raya || g.golpes !== deTiros
+  const extra = limpiarExtra({ ...g.extra, tiros: escribirTiros(tiros) })
+  if (!tiros.length) {
+    // Quitado el ultimo golpe, lo que salia de ellos se va tambien; lo puesto a mano se queda
+    const salida = cogioCalle(antes) && g.salida === 'recta' ? null : g.salida
+    return apuntar(jugador, aMano ? { extra } : { golpes: null, putts: null, bunker: false, penalidad: null, salida, extra })
+  }
+  if (aMano && !confirm('Este hoyo ya tiene su total apuntado. Al ir golpe a golpe se cuenta de nuevo. ¿Seguir?')) return
+  apuntar(jugador, { ...apunteDeTiros(tiros, hoyo.value.par, g.salida), extra })
 }
 
 function ponerExtra(jugador: string, cambios: Extra) {
@@ -143,6 +168,8 @@ const lobo = computed(() => {
 // Hoyo en el que ya se aviso de que falta la eleccion del lobo: el segundo toque confirma igual
 const avisoLobo = ref<number | null>(null)
 const panelLobo = ref<HTMLElement>()
+// Lo mismo con un golpe a golpe sin acabar: se avisa una vez y, si se insiste, ese jugador queda sin apuntar
+const avisoTiros = ref<{ hoyo: number; quienes: string } | null>(null)
 function elegirLobo(valor: string) {
   if (!lobo.value) return
   avisoLobo.value = null
@@ -209,10 +236,18 @@ function confirmar() {
     avisoLobo.value = n
     return panelLobo.value?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }
+  // Un golpe a golpe a medias no es un resultado: ni el par ni los golpes que lleva
+  const aMedias = tabla.value.filter(f => f.tiros.length && !apuntado(f.id, n) && !f.g.conflicto)
+  const quienes = aMedias.map(f => f.nombre).join(', ')
+  // Se avisa una vez por hoyo y por quien falta: si luego falta otro, se avisa otra vez
+  if (aMedias.length && (avisoTiros.value?.hoyo !== n || avisoTiros.value.quienes !== quienes)) {
+    avisoTiros.value = { hoyo: n, quienes }
+    return
+  }
   const cambios: Record<string, Partial<Apunte>> = {}
   for (const f of filas.value) {
     const g = golpe(f.id, n)
-    if (g.conflicto) continue
+    if (g.conflicto || aMedias.some(m => m.id === f.id)) continue
     if (!apuntado(f.id, n)) {
       cambios[f.id] = { golpes: hoyo.value.par, raya: false, ...(pide.value.has('putts') ? { putts: PUTTS_PROPUESTOS } : {}) }
     } else if (pide.value.has('putts') && !g.raya && g.putts === null) {
@@ -241,6 +276,13 @@ const hayPasos = computed(() => store.pasosDe(props.partida.id).length > 0)
 // ---------- Detalle de un jugador ----------
 
 const hojaDe = ref<string | null>(null)
+/** En la hoja: el total del hoyo de una vez, o golpe a golpe */
+const modoHoja = ref<'total' | 'tiros'>('total')
+const quiereTiros = computed(() => golf.identidad?.perfil?.detalle === 'completo')
+function abrirHoja(id: string, modo?: 'total' | 'tiros') {
+  modoHoja.value = modo ?? (leerTiros(golpe(id, hoyo.value.n).extra?.tiros).length ? 'tiros' : 'total')
+  hojaDe.value = id
+}
 const enHoja = computed(() => tabla.value.find(f => f.id === hojaDe.value))
 const hojaAbierta = computed({ get: () => !!enHoja.value, set: (abierta) => { if (!abierta) hojaDe.value = null } })
 const NUMEROS = Array.from({ length: 12 }, (_, i) => i + 1)
@@ -276,6 +318,7 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
   </header>
 
   <DistanciaGreen v-if="partida.estado === 'en_juego'" :campo-id="partida.campoId" :hoyo="hoyo.n" />
+  <AlbumMomentos :partida="partida" :hoyo="hoyo.n" puede-anadir />
 
   <section v-if="titulares.length" class="g-panel juego" :aria-label="completo(hoyo.n) ? 'Qué ha pasado' : 'Qué me juego'">
     <h3 class="g-rotulo">{{ completo(hoyo.n) ? 'Qué ha pasado' : 'Qué me juego' }}</h3>
@@ -309,14 +352,14 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 
       <template v-else>
         <div class="arriba">
-          <button class="quien" :aria-label="`Detalle de ${f.nombre}`" @click="hojaDe = f.id">
+          <button class="quien" :aria-label="`Detalle de ${f.nombre}`" @click="abrirHoja(f.id)">
             <FichaJugador :ids="f.miembros" />
             <span>
               <strong>
                 {{ f.nombre }}
                 <i v-if="f.recibe" class="puntos" :aria-label="f.recibe > 0 ? `recibe ${f.recibe}` : `da ${-f.recibe}`">{{ f.recibe > 0 ? '●'.repeat(f.recibe) : '−'.repeat(-f.recibe) }}</i>
               </strong>
-              <small>{{ [f.total, enMayuscula(f.resultado)].filter(Boolean).join(' · ') || (f.miembros.length > 1 ? 'Detalle' : 'Ver detalle') }}</small>
+              <small>{{ f.vaPor ? `Va por el golpe ${f.vaPor}` : [f.total, enMayuscula(f.resultado)].filter(Boolean).join(' · ') || (f.miembros.length > 1 ? 'Detalle' : 'Ver detalle') }}</small>
             </span>
           </button>
           <ContadorGolpes
@@ -326,7 +369,10 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
           <button v-else class="raya-puesta" @click="apuntar(f.id, { raya: false })">Raya <small>quitar</small></button>
         </div>
 
-        <div v-if="conPutts || conSalida || borrones || (pide.has('salida') && f.miembros.length > 1)" class="abajo">
+        <div v-if="conPutts || conSalida || quiereTiros || f.tiros.length || borrones || (pide.has('salida') && f.miembros.length > 1)" class="abajo">
+          <button v-if="quiereTiros || f.tiros.length" class="g-chip marca" data-guia="tiros" :aria-label="`Golpe a golpe de ${f.nombre}`" @click="abrirHoja(f.id, 'tiros')">
+            <IconoLinea nombre="mas" :lado="16" /> {{ f.tiros.length ? `Golpe a golpe · ${f.tiros.length}` : 'Golpe a golpe' }}
+          </button>
           <label v-if="conPutts && f.g.golpes !== null" class="mini">
             Putts
             <ContadorGolpes
@@ -362,10 +408,27 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
     <button v-else-if="todoApuntado || ultimo" class="g-boton" @click="emit('terminar')">Ver el marcador</button>
     <button v-else class="g-boton" @click="ir(indice + 1)">Hoyo {{ partida.hoyos[indice + 1]!.n }} <IconoLinea nombre="adelante" /></button>
   </div>
-  <p v-if="!completo(hoyo.n)" class="g-ayuda nota">A quien no toques se le apunta el par.</p>
+  <p v-if="avisoTiros?.hoyo === hoyo.n && !completo(hoyo.n)" class="g-error nota" role="alert">
+    Falta acabar el golpe a golpe de {{ avisoTiros.quienes }}, o poner su total. Si confirmas otra vez, se queda sin apuntar y el hoyo vuelve al final.
+  </p>
+  <p v-else-if="!completo(hoyo.n)" class="g-ayuda nota">A quien no toques se le apunta el par.</p>
 
   <HojaInferior v-model="hojaAbierta" :titulo="enHoja ? `${enHoja.nombre}, hoyo ${hoyo.n}` : ''">
     <template v-if="enHoja">
+      <div class="g-pestanas modo" role="group" aria-label="Cómo apuntar">
+        <button :aria-pressed="modoHoja === 'total'" @click="modoHoja = 'total'">El total</button>
+        <button :aria-pressed="modoHoja === 'tiros'" @click="modoHoja = 'tiros'">Golpe a golpe</button>
+      </div>
+    </template>
+    <template v-if="enHoja && modoHoja === 'tiros'">
+      <GolpeAGolpe :tiros="enHoja.tiros" @cambia="ponerTiros(enHoja.id, $event)" />
+      <div class="pie-hoja">
+        <button class="g-enlace" @click="apuntar(enHoja.id, SIN_APUNTAR)"><IconoLinea nombre="papelera" :lado="18" /> Borrar este hoyo</button>
+        <button class="g-boton bajo" @click="hojaDe = null">Listo</button>
+      </div>
+    </template>
+    <template v-else-if="enHoja">
+      <p v-if="enHoja.tiros.length" class="g-ayuda">Este hoyo tiene {{ enHoja.tiros.length }} golpes apuntados uno a uno: lo que cambies aquí manda sobre ellos.</p>
       <div class="numeros" role="group" aria-label="Golpes">
         <button
           v-for="n in NUMEROS" :key="n" :aria-pressed="enHoja.g.golpes === n" :class="claseDe(n)"
@@ -511,5 +574,6 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
 .numeros [aria-pressed='true'] small { color: #c5dccd; }
 .linea { display: flex; justify-content: space-between; align-items: center; min-height: 56px; }
 .bloque { margin: 8px 0; }
+.modo { margin: 2px 0 12px; }
 .pie-hoja { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
 </style>

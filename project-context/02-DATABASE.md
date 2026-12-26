@@ -121,7 +121,8 @@ Tablas cerradas (sin GRANT ni policies); se usan solo por las funciones de abajo
 | `golf_estrenar(codigo, apodo)` | Primer administrador |
 
 Errores propios: `GF001` cerrada, `GF002` no existe, `GF003` sin permiso, `GF004` codigo no
-valido, `GF005` numero de jugadores, `GF006` hoyo que no se juega, `GF007` apodo ya usado.
+valido, `GF005` numero de jugadores, `GF006` hoyo que no se juega, `GF007` apodo ya usado,
+`GF008` imagen no valida o demasiado grande, `GF009` no caben mas fotos o retos.
 
 ### Varios juegos, perfil y ubicacion (v20)
 
@@ -157,6 +158,35 @@ Solo anade. `golf_partidas.enlace` (UUID al azar, unico; null mientras nadie lo 
 Anular el enlace lo borra: el viejo deja de valer y, si se vuelve a compartir, es otro.
 Al borrar una partida, un disparador (`golf_partidas_sin_enlace`) le quita el enlace. La
 v21 tambien cierra el contador `golf_historial_id_seq` a `anon` y `authenticated`.
+
+### Fotos de perfil, momentos y retos (v22)
+
+Solo anade. Las imagenes se guardan en la base de datos (BYTEA), ya encogidas por el
+movil: no hay bucket de Storage, asi que las reglas de quien ve que son las mismas de
+siempre (tablas cerradas, todo por funciones). Solo se admite JPEG.
+
+| Tabla | Que guarda |
+|-------|------------|
+| `golf_fotos_perfil` | Una foto por jugador (maximo 60 KB) y cuando cambio |
+| `golf_momentos` | Fotos de una partida: hoyo (o ninguno), autor, pie de 140 letras, imagen (maximo 600 KB) y miniatura (maximo 40 KB) |
+| `golf_retos` | Retos: nombre, tipo, meta, fechas (entre 2000 y 2100) y `de` (null = de la peña; si no, personal de ese jugador) |
+
+| Funcion | Que hace |
+|---------|----------|
+| `golf_poner_foto(imagen, jugador)` | Pone o quita (con null) la foto propia. La de otro, solo si es un invitado (sin correo) o lo hace el admin |
+| `golf_ver_fotos(ids)` | Fotos de perfil de hasta 40 jugadores, con su version |
+| `golf_subir_momento(p)` | Sube una foto a una partida en la que se juega (o que se creo, o admin). Repetirla no cambia nada. Topes: 60 por partida y unos 300 MB en total (`GF009`). Antes de mirar el tope borra las fotos de partidas borradas hace mas de 30 dias |
+| `golf_momentos(partida, antes, sin)` | Sin partida: el mural del grupo, de 24 en 24. Con partida: las suyas. Con miniatura, sin la imagen entera; los ids de `sin` vuelven sin miniatura (el movil ya la tiene) |
+| `golf_momento(id)` | La imagen entera |
+| `golf_borrar_momento(id)` | La quita quien la subio, quien creo la partida o el admin. Si la partida esta borrada no le cambia la fecha (cuenta el mes de la purga) |
+| `golf_guardar_reto(p)` | Crea, corrige o borra un reto. Solo su creador o el admin; nadie convierte uno de la peña en personal ni al reves. Topes: 30 por jugador y 400 en total |
+| `golf_sincronizar` | Ademas: `foto` (version) en cada jugador, `retos` (los de la peña y los personales propios) y `fotos` (cuantas) en cada partida |
+| `golf_ver_partida` | La misma de la v21, pero quita `tiros` del `extra`: el golpe a golpe no sale por el enlace publico. Tampoco salen fotos |
+| `golf_imagen`, `golf_en_base64` | Internas: validan y convierten. Cerradas a todos |
+
+El golpe a golpe no tiene tabla: va en `golf_golpes.extra.tiros` como un texto corto
+(«Dc.7g.P.Po» = driver a calle, hierro 7 a green, dos putts). El progreso de los retos
+tampoco se guarda: se calcula en el movil con las partidas.
 
 La v15 (`_heartbeat`, `keepalive_ping()`) es el latido del keepalive. La v17 cierra
 `log_pm` y `create_starter_mime` y guarda solo el nombre de pila de Google.

@@ -5,11 +5,13 @@ import { reactive } from 'vue'
 const s = vi.hoisted(() => ({
   descargar: vi.fn(), subirCampo: vi.fn(), subirLiga: vi.fn(), subirInvitado: vi.fn(),
   subirPartida: vi.fn(), subirCambios: vi.fn(), subirGolpes: vi.fn(), subirGreen: vi.fn(), subirPerfil: vi.fn(),
+  subirFoto: vi.fn(), verFotos: vi.fn(),
 }))
 vi.mock('../services/golfService', () => s)
 const golf = reactive({ identidad: null as { userId: string; id: string } | null, ponerPerfil: () => {}, ponerAlDia: vi.fn() })
 vi.mock('../stores/golfStore', () => ({ useGolfStore: () => golf }))
 
+import { useFotosStore } from '../stores/fotosStore'
 import { usePartidasStore } from '../stores/partidasStore'
 
 const BIEN = { datos: null, fallo: null }
@@ -484,6 +486,59 @@ describe('ajustes sueltos', () => {
     })
     await store.sincronizar()
     expect(golf.ponerAlDia).toHaveBeenLastCalledWith(expect.objectContaining({ indice: 14, perfil: { lema: 'nuevo' } }))
+  })
+
+  it('la foto de perfil se guarda una sola vez en el movil y sube desde ahi', async () => {
+    const store = abrir()
+    const imagen = 'F'.repeat(5000)
+    store.ponerFoto('j1', imagen)
+    store.ponerFoto('inv', imagen)
+    expect(disco.get('mimesgolf-datos-u1')).not.toContain(imagen)
+    expect(disco.get('mimesgolf-fotos-u1')).toContain(imagen)
+    await store.sincronizar()
+    // La mia va sin decir de quien; la de un invitado, con su id
+    expect(s.subirFoto.mock.calls).toEqual([[imagen, null], [imagen, 'inv']])
+    expect(store.datos.cola).toEqual([])
+
+    store.ponerFoto('inv', null)
+    await store.sincronizar()
+    expect(s.subirFoto).toHaveBeenLastCalledWith(null, 'inv')
+  })
+
+  it('una foto que baja no pisa la que se acaba de poner y aun no ha subido', async () => {
+    const store = abrir()
+    const fotos = useFotosStore()
+    const yo = { id: 'j1', apodo: 'Yo', rol: 'jugador', indice: 10, perfil: {}, foto: 7 }
+    s.descargar.mockResolvedValue({ datos: { ...NADA, jugadores: [yo] }, fallo: null })
+    s.subirFoto.mockResolvedValue(SIN_RED)
+    // La respuesta con la foto vieja llega cuando ya hay una nueva puesta en este movil
+    s.verFotos.mockImplementationOnce(async () => {
+      store.ponerFoto('j1', 'NUEVA')
+      return { datos: [{ id: 'j1', v: 7, imagen: 'VIEJA' }], fallo: null }
+    })
+    await store.sincronizar()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fotos.fotos.j1).toEqual({ v: 0, imagen: 'NUEVA' })
+  })
+
+  it('la foto puesta en otra pestaña sube igual: se lee de lo guardado', async () => {
+    const store = abrir()
+    // La otra pestaña guardo la foto y la cola; a esta solo le llega la cola
+    disco.set('mimesgolf-fotos-u1', JSON.stringify({ j1: { v: 0, imagen: 'DE-LA-OTRA' } }))
+    store.datos.cola.push({ grupo: 'foto:j1', tipo: 'foto', jugador: 'j1' })
+    await store.sincronizar()
+    expect(s.subirFoto).toHaveBeenCalledWith('DE-LA-OTRA', null)
+  })
+
+  it('las fotos del grupo son de la cuenta que ha entrado', async () => {
+    const store = abrir()
+    const fotos = useFotosStore()
+    store.ponerFoto('j1', 'MIA')
+    await store.sincronizar()
+    golf.identidad = { userId: 'u2', id: 'j9' }
+    expect(fotos.urlDe('j1')).toBeUndefined()
+    golf.identidad = { userId: 'u1', id: 'j1' }
+    expect(fotos.urlDe('j1')).toContain('MIA')
   })
 
   it('un green marcado mientras llega una descarga no desaparece', async () => {

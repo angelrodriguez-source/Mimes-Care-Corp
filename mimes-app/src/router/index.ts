@@ -50,6 +50,7 @@ const router = createRouter({
         { path: 'partida/:id', name: 'golf-partida', component: () => import('../golf/views/PartidaView.vue'), meta: { sinBarra: true } },
         { path: 'campo/:id?', name: 'golf-campo', component: () => import('../golf/views/CampoView.vue'), meta: { sinBarra: true } },
         { path: 'ligas', name: 'golf-ligas', component: () => import('../golf/views/LigasView.vue') },
+        { path: 'retos', name: 'golf-retos', component: () => import('../golf/views/RetosView.vue') },
         { path: 'numeros', name: 'golf-numeros', component: () => import('../golf/views/NumerosView.vue') },
         { path: 'jugadores', name: 'golf-jugadores', component: () => import('../golf/views/JugadoresView.vue') },
         { path: 'yo', name: 'golf-yo', component: () => import('../golf/views/PerfilView.vue') },

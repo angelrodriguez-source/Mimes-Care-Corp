@@ -59,6 +59,38 @@ export interface JugadorBasico {
   perfil?: Perfil
   /** Sin cuenta: otro le apunta los golpes */
   invitado?: boolean
+  /** Version de su foto de perfil; sin ella, no tiene. La imagen se pide aparte */
+  foto?: number | null
+}
+
+/** Una meta para la pena o para uno mismo. El progreso se calcula con las partidas */
+export interface Reto {
+  id: string
+  nombre: string
+  /** Que se cuenta: id en el catalogo de `logica/retos.ts` */
+  tipo: string
+  meta: number
+  /** AAAA-MM-DD */
+  desde: string
+  hasta: string | null
+  /** Solo lo ve quien lo creo */
+  personal: boolean
+  creadoPor: string
+}
+
+/** Una foto unida a una partida y, si se quiere, a un hoyo */
+export interface Momento {
+  id: string
+  partida: string
+  campo: string
+  fecha: string
+  hoyo: number | null
+  autor: string
+  texto: string
+  /** Cuando se subio */
+  en: string
+  /** Miniatura JPEG en base64 */
+  mini: string
 }
 
 export interface Liga {
@@ -88,6 +120,8 @@ export interface Extra {
   premios?: string[]
   /** Scramble: de quien es la salida elegida (en la fila del equipo) */
   salidaDe?: string
+  /** Golpe a golpe: cada golpe con su palo y donde acabo (ver `logica/tiros.ts`) */
+  tiros?: string
 }
 
 /** Lo que se apunta de un hoyo. Sin golpes y sin raya = pendiente. */
@@ -174,6 +208,8 @@ export interface Partida {
   ajustes?: Ajustes
   /** Hay un enlace vivo para seguirla desde fuera. Lo dice el servidor; el enlace no se guarda en el movil */
   compartida?: boolean
+  /** Cuantas fotos tiene. Lo dice el servidor */
+  fotos?: number
   /** Por clave `${jugador}:${hoyo}` */
   golpes: Record<string, Golpe>
 }
@@ -209,7 +245,7 @@ export function fundir(mio: Apunte, suyo: Apunte): Apunte | null {
   const a = mio.extra ?? {}
   const b = suyo.extra ?? {}
   // Lo que solo admite una respuesta no se puede juntar si cada uno dio la suya
-  if ((['lobo', 'salidaDe'] as const).some(k => a[k] && b[k] && a[k] !== b[k])) return null
+  if ((['lobo', 'salidaDe', 'tiros'] as const).some(k => a[k] && b[k] && a[k] !== b[k])) return null
   const { golpes, raya, putts, salida, penalidad, bunker } = sinGolpes(mio) ? suyo : mio
   return {
     golpes, raya, putts, salida, penalidad, bunker,

@@ -8,8 +8,10 @@ const store = usePartidasStore()
 
 const codigo = computed(() => store.datos.rechazos[props.grupo])
 const que = computed(() => {
-  const { partidas, campos, ligas } = store.datos
-  return partidas[props.grupo]?.campo ?? [...campos, ...ligas].find(x => x.id === props.grupo)?.nombre ?? 'un cambio'
+  const { partidas, campos, ligas, retos, cola } = store.datos
+  const conNombre = partidas[props.grupo]?.campo ?? [...campos, ...ligas, ...retos].find(x => x.id === props.grupo)?.nombre
+  // Un reto que se quiso borrar ya no esta en la lista para decir como se llama
+  return conNombre ?? (cola.some(op => op.grupo === props.grupo && op.tipo === 'reto') ? 'el borrado de un reto' : 'un cambio')
 })
 const cerrada = computed(() => codigo.value === 'GF001')
 

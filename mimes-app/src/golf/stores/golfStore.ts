@@ -13,6 +13,7 @@ import { supabase } from '../../services/supabase'
 import { quienSoy, type CambiosPerfil, type RespuestaYo, type Rol } from '../services/golfService'
 import type { Perfil } from '../logica/tipos'
 import { conLimite } from '../utils/conLimite'
+import { almacen, EN_EJEMPLO } from '../guia/modo'
 
 interface Identidad {
   userId: string
@@ -30,11 +31,14 @@ const LIMITE_MS = 8000
 
 function leerGuardada(): Identidad | null {
   try {
-    return JSON.parse(localStorage.getItem(CLAVE) ?? 'null')
+    return JSON.parse(almacen.getItem(CLAVE) ?? 'null')
   } catch {
     return null
   }
 }
+
+/** Quien se es en el recorrido de ejemplo. Se siembra antes de entrar en el modo: por eso no usa `almacen` */
+export const sembrarIdentidad = (ejemplo: Identidad) => sessionStorage.setItem(CLAVE, JSON.stringify(ejemplo))
 
 export const useGolfStore = defineStore('golf', () => {
   const identidad = ref<Identidad | null>(leerGuardada())
@@ -48,7 +52,7 @@ export const useGolfStore = defineStore('golf', () => {
   function olvidar() {
     identidad.value = null
     estado.value = 'sin_comprobar'
-    localStorage.removeItem(CLAVE)
+    almacen.removeItem(CLAVE)
   }
 
   async function preguntar(): Promise<{ yo: RespuestaYo | { estado: 'sin_sesion' }; userId?: string }> {
@@ -61,16 +65,21 @@ export const useGolfStore = defineStore('golf', () => {
 
   /** Pregunta al servidor quien soy. Llamadas simultaneas comparten la respuesta. */
   function comprobar(): Promise<void> {
+    // En el recorrido de ejemplo no hay a quien preguntar: la identidad es la sembrada
+    if (EN_EJEMPLO) {
+      estado.value = identidad.value ? 'miembro' : 'sin_sesion'
+      return Promise.resolve()
+    }
     enCurso ??= conLimite(preguntar(), LIMITE_MS, { yo: { estado: 'error' } })
       .then(({ yo, userId }) => {
         estado.value = yo.estado
         if (yo.estado === 'miembro' && userId) {
           identidad.value = { userId, id: yo.id, apodo: yo.apodo, rol: yo.rol, indice: yo.indice, perfil: yo.perfil }
           esNuevo.value ||= !!yo.nuevo
-          localStorage.setItem(CLAVE, JSON.stringify(identidad.value))
+          almacen.setItem(CLAVE, JSON.stringify(identidad.value))
         } else if (yo.estado === 'no_invitado' || yo.estado === 'sin_google') {
           identidad.value = null
-          localStorage.removeItem(CLAVE)
+          almacen.removeItem(CLAVE)
         }
         // 'error' y 'sin_sesion' conservan la identidad: puede ser solo falta de cobertura
       })
@@ -83,18 +92,18 @@ export const useGolfStore = defineStore('golf', () => {
     if (!identidad.value) return
     identidad.value = { ...identidad.value, ...cambios }
     esNuevo.value = false
-    localStorage.setItem(CLAVE, JSON.stringify(identidad.value))
+    almacen.setItem(CLAVE, JSON.stringify(identidad.value))
   }
 
   /** Lo que la ultima descarga dice de mi: el indice lo mueve cada partida, y el perfil, mi otro movil */
   function ponerAlDia(jugador: { apodo: string; indice: number | null; perfil?: Perfil }) {
     if (!identidad.value) return
     identidad.value = { ...identidad.value, apodo: jugador.apodo, indice: jugador.indice, perfil: jugador.perfil }
-    localStorage.setItem(CLAVE, JSON.stringify(identidad.value))
+    almacen.setItem(CLAVE, JSON.stringify(identidad.value))
   }
 
   // Cerrar sesion (en cualquiera de las dos apps) o cambiar de cuenta
-  supabase.auth.onAuthStateChange((evento, sesion) => {
+  if (!EN_EJEMPLO) supabase.auth.onAuthStateChange((evento, sesion) => {
     const otraCuenta = !!sesion && !!identidad.value && sesion.user.id !== identidad.value.userId
     if (evento === 'SIGNED_OUT' || otraCuenta) olvidar()
     // Ha vuelto la cobertura y la sesion se ha renovado sola. Fuera del

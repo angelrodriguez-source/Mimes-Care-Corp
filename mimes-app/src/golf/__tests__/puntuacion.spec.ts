@@ -131,6 +131,14 @@ describe('estadisticas', () => {
     expect(e.puttsPorHoyo).toBeCloseTo(5 / 3)
     expect(e.reparto.map(r => r.cuantos)).toEqual([0, 1, 2, 0, 1])
   })
+  it('quien va golpe a golpe cuenta la calle por donde acabo su primer golpe', () => {
+    const p = partida({}, { a: [4, 3, 5, 5] })
+    Object.assign(p.golpes['a:1']!, { salida: 'recta', extra: { tiros: 'Dc.7g.P.Po' } }) // calle
+    Object.assign(p.golpes['a:2']!, { extra: { tiros: '7r.Wg.Po' } }) //                   par 3: no cuenta
+    Object.assign(p.golpes['a:3']!, { extra: { tiros: 'Dr.7c.Wg.P.Po' } }) //               rough: fallada
+    Object.assign(p.golpes['a:4']!, { extra: { tiros: 'D.7g.P.P.Po' } }) //                 sin apuntar donde acabo: no cuenta
+    expect(estadisticasDe('a', [p]).calles).toBe(0.5)
+  })
   it('la penalidad se reparte entre todos los hoyos de la partida', () => {
     const p = partida({}, { a: alPar() })
     p.golpes['a:5']!.penalidad = 1

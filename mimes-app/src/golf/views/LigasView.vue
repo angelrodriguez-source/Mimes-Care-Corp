@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** LigasView.vue — Clasificacion de cada liga y alta de nuevas. */
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { usePartidasStore } from '../stores/partidasStore'
 import { cuentaParaNumeros } from '../logica/motor/catalogo'
 import { lista } from '../logica/motor/nucleo'
@@ -10,6 +11,7 @@ import type { Liga } from '../logica/tipos'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 
+const router = useRouter()
 const store = usePartidasStore()
 const elegida = ref('')
 
@@ -41,6 +43,10 @@ function guardar() {
     <h1 class="g-titulo">Ligas</h1>
     <button v-if="!ficha" class="g-boton claro bajo" @click="ficha = { nombre: '', mejores: null }"><IconoLinea nombre="mas" :lado="18" /> Nueva</button>
   </header>
+  <div class="g-pestanas competir" role="group" aria-label="Competir">
+    <button aria-pressed="true"><IconoLinea nombre="copa" :lado="18" /> Ligas</button>
+    <button :aria-pressed="false" @click="router.replace({ name: 'golf-retos' })"><IconoLinea nombre="diana" :lado="18" /> Retos</button>
+  </div>
 
   <form v-if="ficha" class="g-tarjeta ficha" @submit.prevent="guardar">
     <label class="g-dato">Nombre<input v-model="ficha.nombre" class="g-control" required maxlength="60" autocomplete="off" /></label>
@@ -105,6 +111,7 @@ function guardar() {
 </template>
 
 <style scoped>
+.competir { margin-top: 10px; }
 .ficha { margin-top: 18px; }
 .ficha .g-dato:first-child { margin-top: 0; }
 .botones { display: flex; align-items: center; gap: 18px; margin-top: 20px; }

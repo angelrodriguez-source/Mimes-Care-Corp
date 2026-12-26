@@ -4,16 +4,23 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/userStore'
 import { useGolfStore } from '../stores/golfStore'
+import { useFotosStore } from '../stores/fotosStore'
+import { useMomentosStore } from '../stores/momentosStore'
 import { usePartidasStore } from '../stores/partidasStore'
 import { golpesEnCsv } from '../logica/exportar'
 import { COLORES, colorDe, escribirIndice, hoy, inicialesDe, leerIndice } from '../logica/texto'
 import type { Perfil } from '../logica/tipos'
+import { FOTO_PERFIL } from '../utils/imagen'
+import { EN_EJEMPLO, salirDeEjemplo } from '../guia/modo'
+import ElegirFoto from '../components/ElegirFoto.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
 const golf = useGolfStore()
 const store = usePartidasStore()
+const momentos = useMomentosStore()
+const fotos = useFotosStore()
 
 const yo = computed(() => golf.identidad!)
 const bienvenida = golf.esNuevo
@@ -21,7 +28,7 @@ const bienvenida = golf.esNuevo
 const DETALLES: { valor: NonNullable<Perfil['detalle']>; texto: string; ayuda: string }[] = [
   { valor: 'rapido', texto: 'Rápido', ayuda: 'Solo los golpes. Lo demás, si un juego lo pide.' },
   { valor: 'normal', texto: 'Normal', ayuda: 'Golpes y putts.' },
-  { valor: 'completo', texto: 'Completo', ayuda: 'Golpes, putts, salida, penalidad y búnker.' },
+  { valor: 'completo', texto: 'Completo', ayuda: 'Golpes, putts y salida a la vista, y el golpe a golpe a un toque.' },
 ]
 
 // Lo que habia al abrir: solo se manda lo que se cambie aqui, para no pisar lo que llegue mientras tanto
@@ -31,6 +38,13 @@ const indice = ref(alAbrir.indice)
 const perfil = ref<Perfil>({ ...yo.value.perfil })
 const color = computed(() => colorDe(yo.value.id, perfil.value.color))
 const barras = computed(() => [...new Set(store.datos.campos.flatMap(c => c.barras.map(b => b.nombre)))])
+
+const foto = computed(() => fotos.urlDe(yo.value.id))
+const errorFoto = ref('')
+function ponerFoto(imagen: string | null) {
+  errorFoto.value = ''
+  store.ponerFoto(yo.value.id, imagen)
+}
 
 const error = ref('')
 const guardado = ref(false)
@@ -73,17 +87,27 @@ const guardarCopia = () => bajar(store.exportar(), 'application/json', 'json')
 const guardarGolpes = () => bajar(golpesEnCsv(store.partidas, store.apodo), 'text/csv;charset=utf-8', 'csv')
 
 async function salir() {
-  if (store.pendientes && !confirm('Hay cambios sin subir. Se quedan en este móvil hasta que vuelvas a entrar. ¿Cerrar sesión?')) return
+  if (EN_EJEMPLO) return salirDeEjemplo()
+  if ((store.pendientes || momentos.pendientes.length) && !confirm('Hay cambios sin subir. Se quedan en este móvil hasta que vuelvas a entrar. ¿Cerrar sesión?')) return
   await userStore.signOut()
 }
 </script>
 
 <template>
   <header class="quien">
-    <span class="disco" :style="{ background: color }" aria-hidden="true">{{ inicialesDe(apodo || '?') }}</span>
+    <ElegirFoto :medidas="[FOTO_PERFIL]" :nombre="foto ? 'Cambiar tu foto' : 'Poner tu foto'" @lista="ponerFoto($event[0]!)" @fallo="errorFoto = $event">
+      <span class="disco" :style="{ background: color }">
+        <img v-if="foto" :src="foto" alt="" />
+        <template v-else>{{ inicialesDe(apodo || '?') }}</template>
+      </span>
+      <span class="camara"><IconoLinea nombre="camara" :lado="18" /></span>
+    </ElegirFoto>
     <div>
       <h1 class="g-titulo">{{ bienvenida ? 'Bienvenido' : 'Tu perfil' }}</h1>
       <p class="g-ayuda">{{ bienvenida ? 'Repasa tus datos y a jugar. Los puedes cambiar cuando quieras.' : yo.rol === 'admin' ? 'Llevas la lista de jugadores.' : 'Así te ven los demás.' }}</p>
+      <p v-if="errorFoto" class="g-error" role="alert">{{ errorFoto }}</p>
+      <button v-else-if="foto" type="button" class="g-enlace quitar" @click="ponerFoto(null)">Quitar la foto</button>
+      <p v-else class="g-ayuda">Toca el círculo para poner tu foto.</p>
     </div>
   </header>
 
@@ -150,7 +174,7 @@ async function salir() {
       </li>
       <li><button @click="guardarCopia"><span><IconoLinea nombre="tarjeta" :lado="20" /> Guardar una copia de todo</span></button></li>
       <li><button @click="guardarGolpes"><span><IconoLinea nombre="barras" :lado="20" /> Golpes para hoja de cálculo</span></button></li>
-      <li><button @click="salir"><span><IconoLinea nombre="salir" :lado="20" /> Cerrar sesión</span></button></li>
+      <li><button @click="salir"><span><IconoLinea nombre="salir" :lado="20" /> {{ EN_EJEMPLO ? 'Salir del ejemplo' : 'Cerrar sesión' }}</span></button></li>
     </ul>
     <p class="g-ayuda pie">Tus datos son tuyos: la copia lleva todas las partidas, campos y ligas que hay en este móvil, y la hoja de cálculo, cada golpe apuntado.</p>
   </template>
@@ -158,7 +182,10 @@ async function salir() {
 
 <style scoped>
 .quien { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-.disco { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: #fff; font-family: var(--g-titular); font-size: 30px; }
+.disco { flex: none; display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; border-radius: 50%; color: #fff; font-family: var(--g-titular); font-size: 38px; }
+.disco img { width: 100%; height: 100%; object-fit: cover; }
+.camara { position: absolute; right: -4px; bottom: -2px; display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid var(--g-papel); border-radius: 50%; background: var(--g-bosque); color: #fff; }
+.quitar { margin-top: 2px; font-size: 14px; }
 .primero { margin-top: 0; }
 .colores { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .colores button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: #fff; cursor: pointer; }

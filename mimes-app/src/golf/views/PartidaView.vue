@@ -7,6 +7,7 @@ import { usePartidasStore } from '../stores/partidasStore'
 import { formatoDe, juegosDe } from '../logica/motor/catalogo'
 import { cuentasDe, resultadosDe } from '../logica/motor/reparto'
 import { fechaCorta } from '../logica/texto'
+import AlbumMomentos from '../components/AlbumMomentos.vue'
 import AvisoRechazo from '../components/AvisoRechazo.vue'
 import IconoLinea, { type NombreIcono } from '../components/IconoLinea.vue'
 import PanelAjustes from '../components/PanelAjustes.vue'
@@ -34,6 +35,7 @@ const PANELES: Record<string, { texto: string; icono: NombreIcono }> = {
   hoyo: { texto: 'Apuntar', icono: 'lapiz' },
   resultado: { texto: 'Marcador', icono: 'copa' },
   tarjeta: { texto: 'Tarjeta', icono: 'tarjeta' },
+  fotos: { texto: 'Fotos', icono: 'fotos' },
   ajustes: { texto: 'Más', icono: 'ajustes' },
 }
 const elegido = ref('hoyo')
@@ -58,12 +60,15 @@ const panel = computed(() => (paneles.value.includes(elegido.value) ? elegido.va
     <AvisoRechazo :grupo="id" />
 
     <div class="g-pestanas" role="group" aria-label="Secciones de la partida">
-      <button v-for="p in paneles" :key="p" :aria-pressed="p === panel" @click="elegido = p"><IconoLinea :nombre="PANELES[p]!.icono" :lado="18" /> {{ PANELES[p]!.texto }}</button>
+      <button v-for="p in paneles" :key="p" :aria-pressed="p === panel" :data-guia="`pestana-${p}`" @click="elegido = p">
+        <IconoLinea :nombre="PANELES[p]!.icono" :lado="18" /> {{ PANELES[p]!.texto }}<small v-if="p === 'fotos' && partida.fotos" class="cuantas">{{ partida.fotos }}</small>
+      </button>
     </div>
 
     <PanelHoyo v-if="panel === 'hoyo'" :partida="partida" :resultados="resultados" @terminar="elegido = 'resultado'" />
     <PanelResultado v-else-if="panel === 'resultado'" :partida="partida" :resultados="resultados" :cuentas="cuentas" />
     <PanelTarjeta v-else-if="panel === 'tarjeta'" :partida="partida" :resultados="resultados" />
+    <AlbumMomentos v-else-if="panel === 'fotos'" :partida="partida" :puede-anadir="esMia" />
     <PanelAjustes v-else :partida="partida" />
   </template>
 
@@ -79,4 +84,7 @@ const panel = computed(() => (paneles.value.includes(elegido.value) ? elegido.va
 .cabeza h1 { font-family: var(--g-titular); font-size: 30px; line-height: 1.05; overflow-wrap: anywhere; }
 .cabeza .g-ayuda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; }
 .cabeza .g-icono { flex: none; }
+.cuantas { color: var(--g-bandera); font-weight: 600; }
+/* Cinco pestanas en un movil estrecho: caben con la letra algo mas justa */
+@media (max-width: 440px) { .g-pestanas button { gap: 4px; padding: 0 3px; font-size: 15px; letter-spacing: -0.01em; } }
 </style>

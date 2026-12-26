@@ -348,7 +348,7 @@ function empezar() {
     </ol>
 
     <template v-if="borrador">
-      <h2 class="g-rotulo">A qué jugamos</h2>
+      <h2 class="g-rotulo" data-guia="juegos">A qué jugamos</h2>
       <EditorJuegos v-model="juegos" :partida="borrador" />
 
       <details class="mas">

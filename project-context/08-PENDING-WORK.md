@@ -23,8 +23,10 @@ Ya publicado: motor de 34 formatos con varios juegos por partida, rediseno,
 pantalla de juego con confirmar hoyo y deshacer, perfil, peña con cara a cara,
 administracion de la lista de correos, campos por ubicacion, distancia al green,
 handicap amistoso, racha y palmares, exportar los golpes a CSV y el enlace para
-seguir una partida en directo sin cuenta (v21). Tambien la guia de uso (`#/guia`): un
-recorrido de ejemplo con capturas reales y cada cosa señalada con su numero.
+seguir una partida en directo sin cuenta (v21). Con la v22: foto de perfil, golpe a golpe
+para cualquier jugador, fotos unidas al hoyo (album de la partida y mural del grupo),
+retos e insignias, y la guia de uso (`#/guia`) convertida en un recorrido de ejemplo
+dentro de la app de verdad, que se toca y no guarda nada.
 
 Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
 estan corregidos, cada uno con su prueba: quien llega tarde ya no reabre los hoyos
@@ -51,6 +53,36 @@ desempatan); la pantalla publica no deja un sondeo vivo si se sale antes de carg
 los pasos de deshacer guardados por la version anterior tampoco pisan a otro movil; y
 cuatro frases de la guia que no eran exactas.
 
+La cuarta revision (v22 y lo nuevo) no encontro ninguna puerta abierta en permisos.
+Corregido antes de publicar: la foto de una partida borrada ya no se reenvia sin fin
+(se suelta, espera a que suba su partida o queda marcada como rechazada); tras un corte
+no se reintenta en cada vuelta y las fotos tienen su propio tiempo de espera; quitar
+una foto mientras sube la borra tambien del servidor; lo que no cabe en el disco del
+movil se sigue leyendo de memoria; la foto de perfil ya no se guarda dos veces; un
+golpe a golpe a medias no se confirma como resultado; las calles cuentan tambien para
+quien va golpe a golpe; el enlace publico no ensena el golpe a golpe; los topes de
+retos van por jugador; y las pruebas de permisos cubren lo que antes pasaba sin mirar.
+
+Una quinta pasada sobre esas correcciones confirmo los permisos y encontro mas en el
+movil, tambien corregido: una foto pendiente ya no se pierde si su partida aun no ha
+bajado (recien entrado, o sin red); la foto de perfil puesta en otra pestaña sube igual;
+quitar el ultimo golpe del golpe a golpe no borra un total puesto a mano; y una foto
+rechazada por falta de sitio se puede reintentar.
+
+- [ ] Las fotos viven en la base de datos del plan gratuito (500 MB): el tope es de unos
+  300 MB (unas 1000-2000 fotos). Al acercarse habra que borrar viejas o pasar a Storage
+- [ ] Las fotos de perfil no entran en ese tope (son pequeñas: 60 KB por jugador)
+- [ ] Una foto borrada puede volver si el movil que la subio reintenta la subida justo
+  despues (la subida repetida no sabe que se borro). Y si se quita mientras sube, se
+  cierra la app y la subida habia llegado, se queda en el servidor hasta quitarla a mano
+- [ ] Los topes de fotos y retos se miran sin bloqueo: dos subidas a la vez pueden pasarse por una
+- [ ] No se ha podido probar contra el Supabase de verdad que acepte una foto entera
+  (unos 450 KB por llamada): si falla, sale como corte de red y se reintenta cada vez mas tarde
+- [ ] El mural solo se refresca al abrir «Peña»; el album de una partida, cuando cambia
+  su numero de fotos
+- [ ] El progreso de los retos se calcula con las partidas que hay en el movil
+- [ ] El recorrido de ejemplo no tiene prueba automatica de pantallas en el repo: si se
+  quita un elemento marcado con `data-guia`, ese paso se queda sin señalar
 - [ ] Volcado automatico de la base de datos en un sitio privado (ahora: copia manual desde «Yo»)
 - [ ] Quitar jugadores de una partida ya empezada (anadir ya se puede, desde «Mas»)
 - [ ] La cabecera de la partida (`juegos`, `ajustes`) no lleva version: si dos moviles la
@@ -60,8 +92,6 @@ cuatro frases de la guia que no eran exactas.
 - [ ] Con el nivel «completo» la salida se marca en la fila; penalidad y bunker siguen en el detalle
 - [ ] `golf_crear_invitado` no mira en el servidor si el nombre ya existe (la app reutiliza al
   que ya se llama asi; haria falta una migracion para cerrarlo tambien por la API)
-- [ ] El recorrido automatico que genera las capturas de la guia no esta en el repo: si
-  cambia una pantalla, la captura se queda vieja hasta regenerarla
 - [ ] Las rayas de quien llega tarde cuentan como hoyos jugados en «Numeros» (le bajan la
   media de esa vuelta). Distinguirlas de «levanto la bola» pide guardar el motivo de la raya
 - [ ] El enlace en directo no caduca solo: vale hasta que alguien de la partida lo anula o

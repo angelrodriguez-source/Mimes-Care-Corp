@@ -2,6 +2,7 @@
 import { cuentaParaNumeros } from './motor/catalogo'
 import type { ResultadoJuego } from './motor/nucleo'
 import { resultadoDe } from './puntuacion'
+import { cogioCalle, leerTiros } from './tiros'
 import { claveGolpe, type Partida } from './tipos'
 
 const TIPOS = ['Eagle o mejor', 'Birdie', 'Par', 'Bogey', 'Doble o peor'] as const
@@ -56,7 +57,9 @@ export function estadisticasDe(jugadorId: string, partidas: Partida[]): Estadist
       const g = p.golpes[claveGolpe(jugadorId, h.n)]
       if (!g) continue
       // Salida solo tiene sentido con calle: los pares 3 van directos a green
-      if (g.salida && h.par > 3) calles.push(g.salida === 'recta' ? 1 : 0)
+      // Quien va golpe a golpe no dice el lado: cuenta donde acabo su primer golpe
+      const calle = g.salida ? g.salida === 'recta' : cogioCalle(leerTiros(g.extra?.tiros))
+      if (calle !== null && h.par > 3) calles.push(calle ? 1 : 0)
       if (!g.golpes) continue
       const sobre = g.golpes - h.par
       reparto[Math.max(0, Math.min(4, sobre + 2))]!.cuantos++

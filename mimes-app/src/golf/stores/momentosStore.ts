@@ -1,0 +1,252 @@
+/**
+ * momentosStore.ts — Las fotos del grupo, unidas a una partida y a un hoyo.
+ *
+ * Una foto hecha en el campo se guarda primero en el movil (en el baul, que
+ * aguanta su peso) y sube cuando hay red y la partida ya esta en el
+ * servidor. Las listas llevan solo miniaturas; la imagen entera se pide al
+ * abrirla y se guarda un tiempo para volver a verla sin cobertura.
+ */
+import { computed, ref, watch } from 'vue'
+import { defineStore } from 'pinia'
+import * as servicio from '../services/golfService'
+import type { Momento, Partida } from '../logica/tipos'
+import * as baul from '../utils/baul'
+import { useGolfStore } from './golfStore'
+import { usePartidasStore } from './partidasStore'
+
+/** Una foto que aun no ha subido. La imagen entera se queda en el baul */
+export interface Pendiente extends Momento {
+  /** Codigo con el que el servidor la ha rechazado: no va a subir sola */
+  rechazo?: string
+}
+type Guardada = Pendiente & { imagen: string }
+
+/** Lista de todo el grupo */
+const MURAL = 'mural'
+const MAX_IMAGENES = 30
+/**
+ * Tras un corte no se reintenta enseguida: una foto son muchos datos para
+ * gastarlos en vano. Cada corte seguido dobla la espera, hasta una hora.
+ */
+const ESPERA_TRAS_CORTE_MS = 3 * 60 * 1000
+const ESPERA_MAXIMA_MS = 60 * 60 * 1000
+
+export const useMomentosStore = defineStore('golf-momentos', () => {
+  const golf = useGolfStore()
+  const partidas = usePartidasStore()
+  const usuario = computed(() => golf.identidad?.userId ?? null)
+  const clave = (resto: string) => `${usuario.value}:${resto}`
+
+  /** Por partida (o `mural`), del mas nuevo al mas viejo */
+  const listas = ref<Record<string, Momento[]>>({})
+  const pendientes = ref<Pendiente[]>([])
+  /** No hay mas fotos antiguas que pedir para el mural */
+  const muralEntero = ref(false)
+  const fallo = ref<servicio.Fallo | null>(null)
+  let subiendo: Promise<void> | null = null
+  let noAntesDe = 0
+  let cortes = 0
+  /** Fotos quitadas mientras subian: al llegar arriba hay que borrarlas tambien alli */
+  const quitadas = new Set<string>()
+
+  watch(usuario, async (quien, antes) => {
+    // Al salir, lo descargado se va del movil; lo que aun no ha subido espera a que vuelva
+    if (antes) void Promise.all(['lista:', 'imagen'].map(resto => baul.clavesDe(`${antes}:${resto}`))).then(claves => claves.flat().forEach(k => void baul.quitar(k)))
+    listas.value = {}
+    pendientes.value = []
+    muralEntero.value = false
+    if (!quien) return
+    const guardadas = await Promise.all((await baul.clavesDe(clave('pendiente:'))).map(k => baul.leer<Guardada>(k)))
+    if (usuario.value !== quien) return
+    pendientes.value = guardadas.flatMap(g => (g ? [sinImagen(g)] : [])).sort((a, b) => a.en.localeCompare(b.en))
+  }, { immediate: true })
+
+  const sinImagen = ({ imagen: _imagen, ...resto }: Guardada): Pendiente => resto
+
+  /** Los de una partida: lo que aun no ha subido y lo que ya esta en el servidor */
+  function de(partida: string): (Momento | Pendiente)[] {
+    const subidos = listas.value[partida] ?? []
+    return [...pendientes.value.filter(p => p.partida === partida && !subidos.some(s => s.id === p.id)).reverse(), ...subidos]
+  }
+  const mural = computed(() => listas.value[MURAL] ?? [])
+
+  // ---------- Hacer una foto ----------
+
+  async function anadir(partida: Pick<Partida, 'id' | 'campo' | 'fecha'>, hoyo: number | null, texto: string, imagen: string, mini: string) {
+    const nuevo: Guardada = {
+      id: crypto.randomUUID(), partida: partida.id, campo: partida.campo, fecha: partida.fecha, hoyo,
+      autor: golf.identidad!.id, texto: texto.trim().slice(0, 140), en: new Date().toISOString(), mini, imagen,
+    }
+    pendientes.value.push(sinImagen(nuevo))
+    await baul.guardar(clave(`pendiente:${nuevo.id}`), nuevo)
+    void subir(true)
+  }
+
+  /** Por que una foto no se manda ahora: su partida ya no existe, o aun no ha subido */
+  function situacion(partida: string): 'sin_partida' | 'espera' | 'lista' {
+    const d = partidas.datos
+    if (!d.partidas[partida]) {
+      // Que no este en el movil solo quiere decir que no existe si la ultima descarga
+      // fue entera y bien: recien entrado, o sin red, puede estar aun por bajar
+      return d.desde !== null && !partidas.fallo ? 'sin_partida' : 'espera'
+    }
+    return d.cola.some(op => op.tipo === 'partida' && op.grupo === partida) ? 'espera' : 'lista'
+  }
+
+  /**
+   * Sube lo que espera, en orden. Se para si no hay red y, tras un corte, no
+   * vuelve a intentarlo hasta pasado un rato salvo que se le pida (`ya`).
+   */
+  function subir(ya = false): Promise<void> {
+    if (!ya && Date.now() < noAntesDe) return subiendo ?? Promise.resolve()
+    subiendo ??= (async () => {
+      const quien = usuario.value
+      const vistas = new Set<string>()
+      // Las quitadas cuya subida acabo en corte: puede que llegaran, asi que se piden borrar
+      for (const id of [...quitadas].filter(x => !pendientes.value.some(p => p.id === x))) {
+        if ((await servicio.borrarMomento(id)).fallo?.tipo !== 'conexion') quitadas.delete(id)
+        if (usuario.value !== quien) return
+      }
+      for (;;) {
+        // Las hechas mientras subia otra entran en la misma tanda
+        const p = pendientes.value.find(x => !x.rechazo && !vistas.has(x.id))
+        if (!p) return
+        vistas.add(p.id)
+        const donde = situacion(p.partida)
+        // Borrada la partida, su foto ya no tiene adonde ir
+        if (donde === 'sin_partida') { soltar(p.id); continue }
+        if (donde === 'espera') continue
+        const guardada = await baul.leer<Guardada>(clave(`pendiente:${p.id}`))
+        if (usuario.value !== quien) return
+        // No se ha podido leer: se deja como esta, que puede ser cosa de un momento
+        if (!guardada) continue
+        const { id, partida, hoyo, texto, imagen, mini } = guardada
+        const res = await servicio.subirMomento({ id, partida, hoyo, texto, imagen, mini })
+        if (usuario.value !== quien) return
+        fallo.value = res.fallo?.tipo === 'conexion' ? res.fallo : null
+        if (res.fallo?.tipo === 'conexion') {
+          noAntesDe = Date.now() + Math.min(ESPERA_TRAS_CORTE_MS * 2 ** cortes++, ESPERA_MAXIMA_MS)
+          return
+        }
+        noAntesDe = cortes = 0
+        if (quitadas.delete(id)) {
+          // La quitaron mientras subia: tampoco se queda arriba
+          if (!res.fallo) void servicio.borrarMomento(id)
+          continue
+        }
+        if (res.fallo) {
+          p.rechazo = res.fallo.codigo
+          const i = pendientes.value.findIndex(x => x.id === p.id)
+          if (i >= 0) pendientes.value[i] = { ...p }
+          await baul.guardar(clave(`pendiente:${p.id}`), { ...guardada, rechazo: res.fallo.codigo })
+          continue
+        }
+        // Ya esta arriba: pasa a las listas y su imagen se queda para verla sin red
+        const { rechazo: _rechazo, ...subido } = p
+        for (const lista of [partida, MURAL]) {
+          if (listas.value[lista] || lista === partida) listas.value[lista] = [subido, ...(listas.value[lista] ?? []).filter(m => m.id !== id)]
+        }
+        await recordar(id, imagen)
+        soltar(id)
+      }
+    })().finally(() => { subiendo = null })
+    return subiendo
+  }
+
+  function soltar(id: string) {
+    pendientes.value = pendientes.value.filter(p => p.id !== id)
+    void baul.quitar(clave(`pendiente:${id}`))
+  }
+
+  // ---------- Ver ----------
+
+  /** Trae los de una partida o, sin ella, los ultimos del grupo. Sin red vale lo guardado */
+  async function cargar(partida: string | null = null) {
+    const lista = partida ?? MURAL
+    const quien = usuario.value
+    if (!listas.value[lista]) {
+      const guardado = await baul.leer<Momento[]>(clave(`lista:${lista}`))
+      if (usuario.value === quien && guardado && !listas.value[lista]) listas.value[lista] = guardado
+    }
+    // Las miniaturas que ya estan en el movil no se bajan otra vez
+    const tengo = new Map(Object.values(listas.value).flat().map(m => [m.id, m.mini]))
+    const res = await servicio.verMomentos(partida, null, [...tengo.keys()])
+    if (usuario.value !== quien) return
+    fallo.value = res.fallo
+    if (!res.datos) return
+    const nuevos = conMiniatura(res.datos, tengo)
+    listas.value[lista] = nuevos
+    if (!partida) muralEntero.value = res.datos.length < 24
+    void baul.guardar(clave(`lista:${lista}`), nuevos)
+  }
+
+  const conMiniatura = (lista: servicio.MomentoListado[], tengo = new Map<string, string>()): Momento[] =>
+    lista.flatMap((m) => {
+      const mini = m.mini ?? tengo.get(m.id)
+      return mini ? [{ ...m, mini }] : []
+    })
+
+  /** Mas fotos antiguas del mural */
+  async function masAntiguos() {
+    const ultimo = mural.value.at(-1)
+    if (!ultimo || muralEntero.value) return
+    const res = await servicio.verMomentos(null, ultimo.en)
+    fallo.value = res.fallo
+    if (!res.datos) return
+    if (!res.datos.length) muralEntero.value = true
+    listas.value[MURAL] = [...mural.value, ...conMiniatura(res.datos).filter(m => !mural.value.some(x => x.id === m.id))]
+  }
+
+  /** Guarda una imagen entera y olvida las mas viejas para no llenar el movil */
+  async function recordar(id: string, imagen: string) {
+    const orden = (await baul.leer<string[]>(clave('imagenes'))) ?? []
+    const nuevo = [id, ...orden.filter(x => x !== id)]
+    for (const viejo of nuevo.splice(MAX_IMAGENES)) void baul.quitar(clave(`imagen:${viejo}`))
+    await baul.guardar(clave(`imagen:${id}`), imagen)
+    await baul.guardar(clave('imagenes'), nuevo)
+  }
+
+  /** La imagen entera, en base64. null = no se ha podido traer (o ya no esta) */
+  async function imagenDe(id: string): Promise<string | null> {
+    const pendiente = await baul.leer<Guardada>(clave(`pendiente:${id}`))
+    if (pendiente) return pendiente.imagen
+    const guardada = await baul.leer<string>(clave(`imagen:${id}`))
+    if (guardada) return guardada
+    const { datos } = await servicio.verMomento(id)
+    if (datos) void recordar(id, datos)
+    return datos
+  }
+
+  /** Quita una foto. Si ya estaba subida hace falta red: devuelve el fallo */
+  async function borrar(id: string): Promise<servicio.Fallo | null> {
+    const subida = Object.values(listas.value).some(lista => lista.some(m => m.id === id))
+    if (pendientes.value.some(p => p.id === id)) {
+      soltar(id)
+      if (!subida) {
+        // Si esta subiendo ahora mismo, se borra del servidor en cuanto llegue
+        if (subiendo) quitadas.add(id)
+        return null
+      }
+    }
+    const res = await servicio.borrarMomento(id)
+    if (res.fallo) return res.fallo
+    for (const [lista, momentos] of Object.entries(listas.value)) listas.value[lista] = momentos.filter(m => m.id !== id)
+    void baul.quitar(clave(`imagen:${id}`))
+    return null
+  }
+
+  /** Vuelve a intentar una foto que el servidor no quiso: puede haber sitio ahora */
+  async function reintentar(id: string) {
+    const p = pendientes.value.find(x => x.id === id)
+    if (!p?.rechazo) return
+    delete p.rechazo
+    const guardada = await baul.leer<Guardada>(clave(`pendiente:${id}`))
+    if (guardada) {
+      const { rechazo: _rechazo, ...resto } = guardada
+      await baul.guardar(clave(`pendiente:${id}`), resto)
+    }
+    await subir(true)
+  }
+
+  return { pendientes, mural, muralEntero, fallo, de, anadir, subir, cargar, masAntiguos, imagenDe, borrar, reintentar }
+})

@@ -8,6 +8,7 @@ import { actuacionesDe, estadisticasDe } from '../logica/estadisticas'
 import { handicapAmistoso, MINIMO_VUELTAS } from '../logica/handicap'
 import { calcularJuego, cuentaParaNumeros, juegoPrincipal } from '../logica/motor/catalogo'
 import { decimal, escribirIndice, fechaCorta } from '../logica/texto'
+import { PALOS, usoDePalos } from '../logica/tiros'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 
@@ -51,6 +52,12 @@ const palmares = computed(() => {
     partidas: conRival.length,
   }
 })
+
+// ---------- Golpe a golpe ----------
+
+const palos = computed(() => usoDePalos(jugador.value, jugadas.value).map(u => ({
+  ...u, nombre: PALOS.find(p => p.id === u.palo)?.nombre ?? u.palo,
+})))
 
 // ---------- Cifras ----------
 
@@ -156,7 +163,19 @@ const cifras = computed(() => {
     </dl>
     <p v-if="e.puttsPorHoyo === null" class="g-ayuda nota">Apuntando los putts y la salida en el detalle de cada hoyo salen aquí más cifras.</p>
   </template>
-  <p v-else class="g-tarjeta vacia">Cuando {{ store.apodo(jugador) }} cierre su primera partida, aquí saldrán sus números.</p>
+  <template v-if="palos.length">
+    <h2 class="g-rotulo">Con cada palo</h2>
+    <ul class="g-tarjeta barras palos">
+      <li v-for="p in palos" :key="p.palo">
+        <span>{{ p.nombre }} <small>{{ p.veces }}</small></span>
+        <span class="carril"><i :style="{ width: `${p.conFin ? (p.buenos / p.conFin) * 100 : 0}%` }" /></span>
+        <b>{{ p.conFin ? porciento(p.buenos / p.conFin) : '–' }}</b>
+      </li>
+    </ul>
+    <p class="g-ayuda nota">De los golpes apuntados uno a uno: junto al palo, cuántos; a la derecha, los que acabaron en calle, en green o dentro.</p>
+  </template>
+
+  <p v-if="!e.partidas" class="g-tarjeta vacia">Cuando {{ store.apodo(jugador) }} cierre su primera partida, aquí saldrán sus números.</p>
 </template>
 
 <style scoped>
@@ -197,6 +216,8 @@ dd { margin-top: 6px; font-family: var(--g-titular); font-size: 40px; line-heigh
 .carril { height: 16px; border-radius: 4px; background: var(--g-rocio); overflow: hidden; }
 .carril i { display: block; height: 100%; border-radius: 4px; background: var(--g-calle); }
 .barras b { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.palos li { grid-template-columns: 108px 1fr 48px; }
+.palos small { margin-left: 2px; color: var(--g-tinta-suave); }
 .nota { margin-top: 10px; }
 .vacia { margin-top: 20px; }
 </style>

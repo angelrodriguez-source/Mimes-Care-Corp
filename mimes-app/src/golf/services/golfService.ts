@@ -4,7 +4,8 @@
  */
 import { supabase } from '../../services/supabase'
 import { conLimite } from '../utils/conLimite'
-import type { Ajustes, Apunte, Campo, Extra, Juego, JugadorBasico, Liga, Participante, Partida, PartidaVista, Perfil } from '../logica/tipos'
+import { EN_EJEMPLO } from '../guia/modo'
+import type { Ajustes, Apunte, Campo, Extra, Juego, JugadorBasico, Liga, Momento, Participante, Partida, PartidaVista, Perfil, Reto } from '../logica/tipos'
 
 export type Rol = 'admin' | 'jugador'
 
@@ -37,6 +38,7 @@ export async function quienSoy(): Promise<RespuestaYo> {
 
 export function listarJugadores(comoAdmin: boolean): Promise<{ jugadores: Jugador[]; error: string | null }> {
   const fallo = { jugadores: [], error: 'No se ha podido cargar la lista.' }
+  if (EN_EJEMPLO) return import('../guia/servidorFalso').then(s => ({ jugadores: s.listaDeAdmin(), error: null }))
   const pedir = async () => {
     const { data, error } = comoAdmin
       ? await supabase.rpc('golf_admin_jugadores')
@@ -52,6 +54,7 @@ export async function guardarJugador(datos: { id?: string; apodo: string; email:
     apodo: datos.apodo.trim(),
     email: datos.email.trim().toLowerCase() || null,
   }
+  if (EN_EJEMPLO) return SOLO_EJEMPLO
   if (!datos.id) {
     const { error } = await supabase.from('golf_jugadores').insert(fila)
     return mensajeDeError(error)
@@ -64,11 +67,14 @@ export function cambiarActivo(id: string, activo: boolean): Promise<string | nul
 }
 
 async function actualizar(id: string, cambios: Partial<Pick<Jugador, 'apodo' | 'email' | 'activo'>>) {
+  if (EN_EJEMPLO) return SOLO_EJEMPLO
   // Se piden las filas tocadas: si la RLS filtra, no hay error, solo cero filas
   const { data, error } = await supabase.from('golf_jugadores').update(cambios).eq('id', id).select('id')
   if (!error && data.length === 0) return 'No tienes permiso para cambiar este jugador.'
   return mensajeDeError(error)
 }
+
+const SOLO_EJEMPLO = 'En el ejemplo la lista no cambia. En la app de verdad, aquí se guarda.'
 
 function mensajeDeError(error: { code?: string } | null): string | null {
   if (!error) return null
@@ -89,17 +95,22 @@ export interface Fallo {
 type Respuesta<T> = { datos: T; fallo: null } | { datos: null; fallo: Fallo }
 
 const LIMITE_SUBIDA_MS = 15000
+// Una foto pesa mucho mas que un hoyo: con poca cobertura necesita su tiempo
+const LIMITE_FOTO_MS = 90000
+const LIMITE_LISTA_MS = 30000
 
-async function llamar<T>(funcion: string, parametros: object): Promise<Respuesta<T>> {
+async function llamar<T>(funcion: string, parametros: object, limite = LIMITE_SUBIDA_MS): Promise<Respuesta<T>> {
+  // El recorrido de ejemplo no sale del movil: contesta un servidor de mentira
+  if (EN_EJEMPLO) return { datos: await (await import('../guia/servidorFalso')).atender(funcion, parametros) as T, fallo: null }
   const pedir = async (): Promise<Respuesta<T>> => {
-    const { data, error } = await supabase.rpc(funcion, parametros).abortSignal(AbortSignal.timeout(LIMITE_SUBIDA_MS))
+    const { data, error } = await supabase.rpc(funcion, parametros).abortSignal(AbortSignal.timeout(limite))
     if (!error) return { datos: data as T, fallo: null }
     // GF: reglas nuestras. 22 y 23: dato que la base de datos no admite. El
     // resto (sin red, sesion caducada, servidor caido) se reintenta mas tarde
     const tipo = /^(GF|22|23)/.test(error.code ?? '') ? 'rechazo' : 'conexion'
     return { datos: null, fallo: { tipo, codigo: error.code ?? '' } }
   }
-  return conLimite(pedir(), LIMITE_SUBIDA_MS, { datos: null, fallo: { tipo: 'conexion', codigo: 'LIMITE' } })
+  return conLimite(pedir(), limite, { datos: null, fallo: { tipo: 'conexion', codigo: 'LIMITE' } })
 }
 
 export interface HoyoSubido extends Omit<Apunte, 'extra'> {
@@ -123,6 +134,8 @@ export interface Novedades {
   jugadores: JugadorBasico[]
   campos: Campo[]
   ligas: Liga[]
+  /** Un servidor anterior a los retos no los manda */
+  retos?: Reto[]
   partidas: (Omit<Partida, 'golpes' | 'estado'> & {
     estado: Partida['estado'] | 'borrada'
     golpes: (Apunte & { jugador: string; hoyo: number; version: number; marca?: number; por: string })[]
@@ -157,6 +170,25 @@ export const subirPartida = (partida: Omit<Partida, 'golpes'>) => llamar<null>('
 export const subirCambios = (id: string, cambios: CambiosPartida) => llamar<null>('golf_editar_partida', { p_id: id, p_cambios: cambios })
 export const subirGolpes = (id: string, dispositivo: string, golpes: HoyoSubido[]) =>
   llamar<RespuestaHoyo[]>('golf_apuntar', { p_partida: id, p_dispositivo: dispositivo, p_golpes: golpes })
+
+export const subirReto = (reto: Reto | { id: string; borrado: true }) => llamar<null>('golf_guardar_reto', { p: reto })
+
+/** Foto de perfil, JPEG en base64; sin imagen, la quita. Sin jugador, la mia */
+export const subirFoto = (imagen: string | null, jugador: string | null = null) =>
+  llamar<null>('golf_poner_foto', { p_imagen: imagen, p_jugador: jugador })
+export interface FotoPerfil { id: string; v: number; imagen: string }
+export const verFotos = (ids: string[]) => llamar<FotoPerfil[]>('golf_ver_fotos', { p_ids: ids })
+
+export interface MomentoSubido { id: string; partida: string; hoyo: number | null; texto: string; imagen: string; mini: string }
+export const subirMomento = (momento: MomentoSubido) => llamar<null>('golf_subir_momento', { p: momento }, LIMITE_FOTO_MS)
+/** Un momento de una lista: sin miniatura si se dijo que el movil ya la tiene */
+export type MomentoListado = Omit<Momento, 'mini'> & { mini: string | null }
+/** Los ultimos del grupo o, con partida, los suyos. `yaTengo`: ids cuya miniatura no hace falta bajar otra vez */
+export const verMomentos = (partida: string | null = null, antes: string | null = null, yaTengo: string[] = []) =>
+  llamar<MomentoListado[]>('golf_momentos', { p_partida: partida, p_antes: antes, p_sin: yaTengo }, LIMITE_LISTA_MS)
+/** La imagen entera, en base64. null = ya no esta */
+export const verMomento = (id: string) => llamar<string | null>('golf_momento', { p_id: id }, LIMITE_FOTO_MS)
+export const borrarMomento = (id: string) => llamar<null>('golf_borrar_momento', { p_id: id })
 
 /** El enlace para seguir la partida desde fuera (se crea si no lo tenia); con `si` a false, lo anula */
 export const compartirPartida = (id: string, si = true) => llamar<string | null>('golf_compartir_partida', { p_id: id, p_si: si })

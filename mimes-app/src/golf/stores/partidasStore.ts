@@ -15,9 +15,11 @@ import * as servicio from '../services/golfService'
 import type { CambiosPartida, CambiosPerfil, Fallo, HoyoSubido, Novedades } from '../services/golfService'
 import {
   claveGolpe, fundir, limpiarExtra, SIN_APUNTAR,
-  type Apunte, type Campo, type Golpe, type JugadorBasico, type Liga, type Partida, type Punto,
+  type Apunte, type Campo, type Golpe, type JugadorBasico, type Liga, type Partida, type Punto, type Reto,
 } from '../logica/tipos'
 import { filasDe } from '../logica/motor/catalogo'
+import { useFotosStore } from './fotosStore'
+import { almacen } from '../guia/modo'
 import { useGolfStore } from './golfStore'
 
 /** `grupo`: si una operacion se rechaza, las siguientes del mismo grupo esperan */
@@ -30,6 +32,10 @@ type Operacion = { grupo: string } & (
   | { tipo: 'golpes' }
   | { tipo: 'green'; hoyo: number; punto: Punto | null }
   | { tipo: 'perfil'; cambios: CambiosPerfil }
+  | { tipo: 'reto'; reto: Reto | { id: string; borrado: true } }
+  /** Foto de perfil de `jugador`, JPEG en base64; sin imagen, se quita */
+  /** La imagen no viaja en la cola: la guarda el almacen de fotos hasta que sube */
+  | { tipo: 'foto'; jugador: string; quitar?: true }
 )
 
 /** Un cambio de golpes hecho en este movil, para poder deshacerlo */
@@ -50,6 +56,7 @@ interface Datos {
   jugadores: JugadorBasico[]
   campos: Campo[]
   ligas: Liga[]
+  retos: Reto[]
   partidas: Record<string, Partida>
   cola: Operacion[]
   /** Grupos cuya subida ha rechazado el servidor, con el codigo */
@@ -63,7 +70,7 @@ interface Datos {
 // 2: cada hoyo guarda tambien su `extra`
 const ESQUEMA = 2
 const vacio = (): Datos => ({
-  desde: null, jugadores: [], campos: [], ligas: [], partidas: {}, cola: [], rechazos: {}, pasos: [], esquema: ESQUEMA,
+  desde: null, jugadores: [], campos: [], ligas: [], retos: [], partidas: {}, cola: [], rechazos: {}, pasos: [], esquema: ESQUEMA,
 })
 const MAX_PASOS = 60
 // Varios toques seguidos en el mismo hoyo de un jugador son un solo paso
@@ -76,9 +83,9 @@ const SOLAPE_MS = 2 * 60 * 1000
 
 let idDispositivo: string | null = null
 function dispositivo(): string {
-  idDispositivo ??= localStorage.getItem(CLAVE_DISPOSITIVO) ?? crypto.randomUUID()
+  idDispositivo ??= almacen.getItem(CLAVE_DISPOSITIVO) ?? crypto.randomUUID()
   try {
-    localStorage.setItem(CLAVE_DISPOSITIVO, idDispositivo)
+    almacen.setItem(CLAVE_DISPOSITIVO, idDispositivo)
   } catch {
     // Sin espacio: vale el de memoria para poder subir lo que hay
   }
@@ -87,12 +94,20 @@ function dispositivo(): string {
 
 function leer(userId: string): Datos {
   try {
-    const guardado = JSON.parse(localStorage.getItem(claveDatos(userId)) ?? '{}') as Partial<Datos>
+    const guardado = JSON.parse(almacen.getItem(claveDatos(userId)) ?? '{}') as Partial<Datos>
     // Lo que guardo una version anterior de la app no trae todo: se descarga entero otra vez
     return { ...vacio(), ...guardado, esquema: ESQUEMA, desde: guardado.esquema === ESQUEMA ? guardado.desde ?? null : null }
   } catch {
     return vacio()
   }
+}
+
+/**
+ * Deja en la pestaña la peña del recorrido de ejemplo, como si ya se hubiera
+ * descargado. Se siembra antes de entrar en el modo: por eso no usa `almacen`.
+ */
+export function sembrarDatos(userId: string, ejemplo: Pick<Datos, 'jugadores' | 'campos' | 'ligas' | 'retos' | 'partidas'>) {
+  sessionStorage.setItem(claveDatos(userId), JSON.stringify({ ...vacio(), ...ejemplo, desde: new Date().toISOString() } satisfies Datos))
 }
 
 /**
@@ -117,6 +132,7 @@ const copia = <T>(valor: T): T => JSON.parse(JSON.stringify(valor))
 
 export const usePartidasStore = defineStore('golf-partidas', () => {
   const golf = useGolfStore()
+  const fotos = useFotosStore()
   const datos = ref<Datos>(vacio())
   const sincronizando = ref(false)
   /** Codigo del ultimo ajuste suelto (perfil, green) que el servidor no admitio */
@@ -145,7 +161,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   function guardar() {
     if (!userId) return
     try {
-      localStorage.setItem(claveDatos(userId), JSON.stringify(datos.value))
+      almacen.setItem(claveDatos(userId), JSON.stringify(datos.value))
       sinEspacio.value = false
     } catch {
       sinEspacio.value = true
@@ -155,7 +171,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
   watch(() => golf.identidad?.userId ?? null, (nuevo) => {
     // Al salir se borra lo descargado, salvo que quede algo sin subir: la
     // sesion puede cerrarse sola y esos golpes no estan en ningun otro sitio
-    if (userId && !nuevo && !pendientes.value) localStorage.removeItem(claveDatos(userId))
+    if (userId && !nuevo && !pendientes.value) almacen.removeItem(claveDatos(userId))
     userId = nuevo
     datos.value = nuevo ? leer(nuevo) : vacio()
     fallo.value = null
@@ -204,6 +220,22 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     if (yo) Object.assign(yo, copia(cambios))
     golf.ponerPerfil(cambios)
     encolar({ grupo: 'perfil', tipo: 'perfil', cambios: copia(cambios) })
+  }
+
+  /** La foto de perfil propia o la de un invitado: se ve ya y sube cuando haya red */
+  function ponerFoto(jugador: string, imagen: string | null) {
+    fotos.poner(jugador, imagen)
+    encolar({ grupo: `foto:${jugador}`, tipo: 'foto', jugador, ...(imagen ? {} : { quitar: true as const }) })
+  }
+
+  function guardarReto(reto: Reto) {
+    poner(datos.value.retos, reto)
+    encolar({ grupo: reto.id, tipo: 'reto', reto: copia(reto) })
+  }
+
+  function borrarReto(id: string) {
+    datos.value.retos = datos.value.retos.filter(r => r.id !== id)
+    encolar({ grupo: id, tipo: 'reto', reto: { id, borrado: true } })
   }
 
   function guardarLiga(liga: Liga) {
@@ -425,6 +457,13 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     switch (op.tipo) {
       case 'campo': return (await servicio.subirCampo(op.campo)).fallo
       case 'liga': return (await servicio.subirLiga(op.liga)).fallo
+      case 'reto': return (await servicio.subirReto(op.reto)).fallo
+      case 'foto': {
+        const imagen = op.quitar ? null : fotos.porSubir(op.jugador)
+        // Se cambio de idea antes de subirla: ya no hay foto que mandar
+        if (!op.quitar && !imagen) return null
+        return (await servicio.subirFoto(imagen, op.jugador === golf.identidad?.id ? null : op.jugador)).fallo
+      }
       case 'green': return (await servicio.subirGreen(op.grupo, op.hoyo, op.punto)).fallo
       case 'perfil': return (await servicio.subirPerfil(op.cambios)).fallo
       case 'invitado': return (await servicio.subirInvitado(op.grupo, op.apodo)).fallo
@@ -451,7 +490,7 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
       const f = await subir(op)
       if (userId !== usuario) return null // ha cambiado la cuenta a mitad
       if (f?.tipo === 'conexion') return f
-      if (f && (op.tipo === 'green' || op.tipo === 'perfil')) {
+      if (f && (op.tipo === 'green' || op.tipo === 'perfil' || op.tipo === 'foto')) {
         // Ajustes sueltos: si el servidor no los quiere, se dejan ir y vale lo que el tenga
         datos.value.cola.splice(datos.value.cola.indexOf(op), 1)
         avisoSuelto.value = f.codigo
@@ -480,6 +519,10 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
     d.jugadores = conLoPendiente(n.jugadores, d.jugadores, 'invitado')
     d.campos = conLoPendiente(n.campos, d.campos, 'campo')
     d.ligas = conLoPendiente(n.ligas, d.ligas, 'liga')
+    // Un reto borrado aqui y aun sin subir no vuelve a aparecer
+    const borrados = new Set(d.cola.flatMap(op => (op.tipo === 'reto' && 'borrado' in op.reto ? [op.grupo] : [])))
+    d.retos = conLoPendiente(n.retos ?? [], d.retos, 'reto').filter(r => !borrados.has(r.id))
+    void fotos.alDia(d.jugadores, () => new Set(datos.value.cola.flatMap(op => (op.tipo === 'foto' ? [op.jugador] : []))))
     // Greens y perfil suben como cambios sueltos: lo que sigue en cola se vuelve a poner encima
     for (const op of d.cola) {
       if (op.tipo === 'green') {
@@ -583,13 +626,13 @@ export const usePartidasStore = defineStore('golf-partidas', () => {
 
   /** Todo lo que hay en el movil, para la copia de seguridad */
   function exportar(): string {
-    const { jugadores, campos, ligas, partidas } = datos.value
-    return JSON.stringify({ app: 'MimesGolf', fecha: new Date().toISOString(), jugadores, campos, ligas, partidas }, null, 1)
+    const { jugadores, campos, ligas, retos, partidas } = datos.value
+    return JSON.stringify({ app: 'MimesGolf', fecha: new Date().toISOString(), jugadores, campos, ligas, retos, partidas }, null, 1)
   }
 
   return {
     datos, partidas, enJuego, pendientes, dudasDe, sincronizando, fallo, sinEspacio, avisoSuelto,
-    apodo, guardarCampo, marcarGreen, guardarPerfil, guardarLiga, crearInvitado, crearPartida, editarPartida, marcarCompartida,
+    apodo, guardarCampo, marcarGreen, guardarPerfil, ponerFoto, guardarLiga, guardarReto, borrarReto, crearInvitado, crearPartida, editarPartida, marcarCompartida,
     apuntar, apuntarHoyo, pasosDe, deshacer, resolver,
     sincronizar, reintentar, descartar, exportar,
   }

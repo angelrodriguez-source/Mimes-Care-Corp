@@ -6,7 +6,10 @@ import { usePartidasStore } from '../stores/partidasStore'
 import { caraACara } from '../logica/estadisticas'
 import { calcularJuego, cuentaParaNumeros, juegoPrincipal } from '../logica/motor/catalogo'
 import { escribirIndice } from '../logica/texto'
+import { FOTO_PERFIL } from '../utils/imagen'
+import ElegirFoto from '../components/ElegirFoto.vue'
 import FichaJugador from '../components/FichaJugador.vue'
+import MuralMomentos from '../components/MuralMomentos.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 
 const golf = useGolfStore()
@@ -61,12 +64,17 @@ const invitados = computed(() => fichas.value.filter(j => j.invitado))
     </li>
   </ul>
 
+  <MuralMomentos />
+
   <template v-if="invitados.length">
     <h2 class="g-rotulo">Invitados</h2>
     <ul class="g-tarjeta invitados">
-      <li v-for="j in invitados" :key="j.id"><FichaJugador :ids="j.id" :lado="32" /> <span>{{ j.apodo }}</span> <small>{{ j.partidas === 1 ? '1 partida' : `${j.partidas} partidas` }}</small></li>
+      <li v-for="j in invitados" :key="j.id">
+        <ElegirFoto :medidas="[FOTO_PERFIL]" :nombre="`Poner foto a ${j.apodo}`" @lista="store.ponerFoto(j.id, $event[0]!)"><FichaJugador :ids="j.id" :lado="36" /></ElegirFoto>
+        <span>{{ j.apodo }}</span> <small>{{ j.partidas === 1 ? '1 partida' : `${j.partidas} partidas` }}</small>
+      </li>
     </ul>
-    <p class="g-ayuda nota">No tienen cuenta: les apuntáis vosotros.</p>
+    <p class="g-ayuda nota">No tienen cuenta: les apuntáis vosotros. Toca su círculo para ponerles foto.</p>
   </template>
 </template>
 
