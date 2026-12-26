@@ -106,7 +106,7 @@ export async function atender(funcion: string, p: any): Promise<unknown> {
     case 'golf_historial_campo':
       return []
     case 'golf_mensajes':
-      return { ahora: new Date().toISOString(), mensajes: copia(e.mensajes ?? []), leidos: { ...e.leidos } }
+      return { hasta: new Date().toISOString(), mas: false, mensajes: copia(e.mensajes ?? []), leidos: { ...e.leidos } }
     case 'golf_mensajes_antes':
       return []
     case 'golf_enviar_mensaje':

@@ -46,6 +46,10 @@ Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Seccion Campos».
 
 Con la v24: **mensajes en «Peña»**: chat del grupo, mensajes para uno a la vista de todos
 y conversaciones privadas, con aviso de sin leer en la barra y envio sin cobertura.
+Una revision independiente no consiguio leer un privado ajeno desde la app y encontro
+nueve fallos menores (mensajes que podian faltar tras una ausencia larga, privadas
+antiguas que desaparecian del buzon, la marca de leido, el tope diario); estan
+corregidos, con sus pruebas (`__tests__/mensajesStore.spec.ts`, `supabase/tests/golf_mensajes.sql`).
 Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Mensajes de la peña».
 
 Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
@@ -110,6 +114,11 @@ rechazada por falta de sitio se puede reintentar.
 - [ ] Mensajes: no avisan con la app cerrada (notificaciones push) ni llevan fotos; llegan
   al abrir la app, al volver a ella y cada minuto (cada 12 s con la conversacion abierta)
 - [ ] Mensajes: no se pueden editar, solo borrar; a un invitado (sin cuenta) no se le escribe
+- [ ] Mensajes: «privado» no es cifrado. El administrador podria leerlos haciendose pasar por
+  un jugador (cambiando el correo de su ficha), y los cambios de correo no dejan rastro
+- [ ] Mensajes: quien entra nuevo en la peña ve como «sin leer» todo el chat anterior
+- [ ] Mensajes (y partidas): si la sesion se cierra desde Mimes Care Corp sin abrir golf, lo
+  descargado no se borra de ese movil hasta la siguiente entrada
 - [ ] Retirar un campo repetido no pasa sus partidas al que se queda: siguen con su copia
   de los hoyos y con el nombre que tenian
 - [ ] Los greens del mapa solo existen donde OpenStreetMap tiene los hoyos numerados; si

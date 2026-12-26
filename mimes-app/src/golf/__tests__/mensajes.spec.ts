@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PENA, deHilo, hiloDe, hilosDe, juntar, limpiarTexto, marcaDe, masLeido, nombreDeDia, paraMiSinLeer, porDias, sinLeer, type Mensaje } from '../logica/mensajes'
+import { PENA, deHilo, hiloDe, hilosDe, juntar, limpiarTexto, marcaDe, masLeido, nombreDeDia, paraMiSinLeer, porDias, recortar, sinLeer, type Mensaje } from '../logica/mensajes'
 
 let n = 0
 const m = (de: string, texto: string, mas: Partial<Mensaje> = {}): Mensaje => ({
@@ -41,10 +41,13 @@ describe('juntar', () => {
     expect(juntar([nuevo], [medio, viejo]).map(x => x.texto)).toEqual(['viejo', 'medio', 'nuevo'])
   })
 
-  it('se queda con los mas recientes cuando hay tope', () => {
-    const lista = Array.from({ length: 10 }, (_, i) => m('luis', `n${i}`))
-    expect(juntar(lista.slice(0, 5), lista.slice(5), 3).map(x => x.texto)).toEqual(['n7', 'n8', 'n9'])
-    expect(juntar(lista, [])).toHaveLength(10)
+  it('recortar se queda con los mas recientes de cada conversacion, no de entre todas', () => {
+    const privado = m('eva', 'privado viejo', { para: YO, privado: true })
+    const chat = Array.from({ length: 10 }, (_, i) => m('luis', `n${i}`))
+    const mio = m(YO, 'privado mio', { para: 'luis', privado: true })
+    const todos = [privado, ...chat, mio]
+    expect(recortar(todos, YO, 3).map(x => x.texto)).toEqual(['privado viejo', 'n7', 'n8', 'n9', 'privado mio'])
+    expect(recortar(todos, YO, 10)).toBe(todos)
   })
 
   it('un borrado que no se tenia no añade nada', () => {
@@ -74,6 +77,12 @@ describe('lo que queda por leer', () => {
   it('la marca se compara como instante, no como texto', () => {
     expect(sinLeer([m('luis', 'x', { en: '2027-04-03T12:00:00+02:00' })], YO, { [PENA]: '2027-04-03T10:00:00.000Z' })).toBe(0)
     expect(sinLeer([m('luis', 'x', { en: '2027-04-03T12:00:01+02:00' })], YO, { [PENA]: '2027-04-03T10:00:00.000Z' })).toBe(1)
+  })
+
+  it('marcaDe no cuenta los propios: llevan la hora del movil hasta que vuelven del servidor', () => {
+    const mio = m(YO, 'recien escrito', { en: '2027-04-03T23:00:00+00:00' })
+    expect(marcaDe([...lista, mio], YO, PENA, {})).toBe(e.en)
+    expect(marcaDe([mio], YO, PENA, {})).toBeNull()
   })
 
   it('marcaDe da la del ultimo mensaje solo si adelanta', () => {
@@ -121,6 +130,8 @@ describe('para enseñarlos', () => {
     expect(limpiarTexto('  hola  ')).toBe('hola')
     expect(limpiarTexto('uno\r\n\r\n\r\n\r\ndos')).toBe('uno\n\ndos')
     expect(limpiarTexto('   \n ')).toBeNull()
+    expect(limpiarTexto('\u200B\u00A0 \uFEFF')).toBeNull()
+    expect(limpiarTexto('\u200Bhola\u200B')).toBe('hola')
     expect(limpiarTexto('a'.repeat(500))).toHaveLength(500)
     expect(limpiarTexto('a'.repeat(501))).toBeNull()
   })

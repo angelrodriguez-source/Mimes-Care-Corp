@@ -8,7 +8,7 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import * as servicio from '../services/golfService'
-import { hilosDe, juntar, marcaDe, masLeido, paraMiSinLeer, sinLeer as contarSinLeer, type Leidos, type Mensaje } from '../logica/mensajes'
+import { hilosDe, juntar, marcaDe, masLeido, paraMiSinLeer, recortar, sinLeer as contarSinLeer, type Leidos, type Mensaje } from '../logica/mensajes'
 import { almacen } from '../guia/modo'
 import { useGolfStore } from './golfStore'
 
@@ -25,8 +25,10 @@ interface Guardado {
   desde: string | null
 }
 
-/** Los que se guardan en el movil; los anteriores se piden al abrir la conversacion */
-const MAXIMO = 400
+/** Los que se guardan en el movil de cada conversacion; los anteriores se piden al abrirla */
+const POR_HILO = 200
+/** Tandas seguidas que se bajan de una vez tras una ausencia larga */
+const TANDAS = 20
 /** Lo que trae cada pagina de anteriores: con menos, ya no hay mas */
 const PAGINA = 50
 
@@ -136,7 +138,7 @@ export const useMensajesStore = defineStore('golf-mensajes', () => {
     void alDia()
   }
 
-  /** Pide los anteriores al mas viejo que se tiene de una conversacion */
+  /** Pide los anteriores a un momento de una conversacion: el del mas viejo que se tiene */
   async function anteriores(hilo: string, antes: string): Promise<void> {
     const { datos: lista } = await servicio.mensajesAntes(hilo, antes)
     if (!lista) return
@@ -155,10 +157,11 @@ export const useMensajesStore = defineStore('golf-mensajes', () => {
       return enCurso
     }
     enCurso = (async () => {
+      let vueltas = 0
       do {
         otraVuelta = false
         await vuelta()
-      } while (otraVuelta && fallo.value?.tipo !== 'conexion')
+      } while (otraVuelta && ++vueltas < TANDAS && fallo.value?.tipo !== 'conexion')
     })().finally(() => { enCurso = null })
     return enCurso
   }
@@ -173,6 +176,8 @@ export const useMensajesStore = defineStore('golf-mensajes', () => {
       if (!sigue()) return
       if (f?.tipo === 'conexion') return void (fallo.value = f)
       const suyo = esPendiente(p.id)
+      // Lo quitaron mientras subia: que tampoco quede en el servidor
+      if (!suyo && !f) void servicio.borrarMensaje(p.id)
       if (f && suyo) suyo.rechazo = f.codigo
       // Subido: pasa a los descargados tal cual, hasta que la descarga traiga el del servidor
       else if (suyo) {
@@ -196,11 +201,13 @@ export const useMensajesStore = defineStore('golf-mensajes', () => {
     if (!sigue()) return
     fallo.value = f
     if (!nuevo) return
-    datos.value.mensajes = juntar(datos.value.mensajes, nuevo.mensajes, MAXIMO)
+    datos.value.mensajes = recortar(juntar(datos.value.mensajes, nuevo.mensajes), yo.value, POR_HILO)
     viejos.value = juntar(viejos.value, nuevo.mensajes.filter(m => m.borrado))
     datos.value.leidos = masLeido(datos.value.leidos, nuevo.leidos)
-    datos.value.desde = nuevo.ahora
+    datos.value.desde = nuevo.hasta
     guardar()
+    // Tras una ausencia larga viene por tandas: se pide la siguiente sin esperar
+    if (nuevo.mas) otraVuelta = true
   }
 
   return { todos, hilos, sinLeer, paraMi, enteros, fallo, esPendiente, enviar, leer, borrar, reintentar, anteriores, alDia }

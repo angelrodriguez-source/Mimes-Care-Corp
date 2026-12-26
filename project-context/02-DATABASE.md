@@ -217,8 +217,8 @@ Solo anade. Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Mensajes de
 
 | Funcion | Que hace |
 |---------|----------|
-| `golf_enviar_mensaje(p)` | Guarda un mensaje de quien llama. Repetir el mismo id no hace nada. El destinatario ha de tener cuenta y estar de alta (`GF002`); 300 al dia (`GF009`) |
-| `golf_mensajes(desde)` | Lo que puede ver quien llama: lo no privado y los privados en los que esta. Sin `desde`, los 300 ultimos; con el, lo cambiado desde entonces (tambien los borrados, para quitarlos). Devuelve ademas sus marcas de leido y la hora del servidor |
+| `golf_enviar_mensaje(p)` | Guarda un mensaje de quien llama. Repetir el mismo id no hace nada (y el id de un mensaje ajeno ni se pisa ni se delata). El destinatario ha de tener cuenta y estar de alta (`GF002`); 300 al dia (`GF009`) |
+| `golf_mensajes(desde)` | Lo que puede ver quien llama: lo no privado y los privados en los que esta. Sin `desde`, los 300 ultimos y lo ultimo de cada conversacion privada suya; con el, lo cambiado desde entonces (tambien los borrados, para quitarlos), de 300 en 300: `mas` dice si la tanda venia llena y `hasta`, desde cuando pedir la siguiente. Devuelve ademas sus marcas de leido |
 | `golf_mensajes_antes(hilo, antes)` | Los 50 anteriores de una conversacion |
 | `golf_leer_mensajes(hilo, hasta)` | Apunta hasta donde ha leido quien llama; nunca retrocede ni pasa de ahora |
 | `golf_borrar_mensaje(id)` | Quien lo escribio; el admin, solo los no privados (`GF003`). Un privado ajeno «no existe» (`GF002`) |

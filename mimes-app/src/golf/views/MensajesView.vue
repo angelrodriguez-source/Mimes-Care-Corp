@@ -46,7 +46,7 @@ const error = ref('')
 /** Por que el servidor no ha querido un mensaje */
 const RECHAZOS: Record<string, string> = {
   GF002: 'Ese jugador ya no puede recibir mensajes.',
-  GF009: 'Has escrito demasiados mensajes hoy: mañana sube.',
+  GF009: 'Has escrito demasiados mensajes hoy. Reinténtalo mañana.',
   22023: 'El servidor no admite este mensaje.',
 }
 const motivo = (codigo: string | undefined) => RECHAZOS[codigo ?? ''] ?? explicarFallo(codigo)
@@ -79,12 +79,15 @@ watch(() => lista.value.at(-1)?.id, () => {
   void nextTick(() => window.scrollTo({ top: document.documentElement.scrollHeight }))
 }, { immediate: true })
 
+/** Con menos que estos en el movil se mira si la conversacion tiene mas atras */
+const POCOS = 20
+/** Para pedir los ultimos de una conversacion de la que no hay nada en el movil */
+const SIEMPRE = '9999-01-01T00:00:00Z'
 const pidiendo = ref(false)
 async function anteriores() {
-  const primero = lista.value.find(m => !mensajes.esPendiente(m.id))
-  if (!primero || pidiendo.value) return
+  if (pidiendo.value) return
   pidiendo.value = true
-  await mensajes.anteriores(hilo, primero.en)
+  await mensajes.anteriores(hilo, lista.value.find(m => !mensajes.esPendiente(m.id))?.en ?? SIEMPRE)
   pidiendo.value = false
 }
 
@@ -94,6 +97,8 @@ let reloj: ReturnType<typeof setInterval>
 const mirar = () => { if (!document.hidden) void mensajes.alDia().then(leer) }
 onMounted(() => {
   mirar()
+  // En el movil solo esta lo ultimo de cada conversacion: si es poco, se completa al abrirla
+  if (lista.value.length < POCOS && !mensajes.enteros[hilo]) void anteriores()
   reloj = setInterval(mirar, CADA_MS)
   document.addEventListener('visibilitychange', mirar)
 })
@@ -114,7 +119,7 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <button v-if="lista.length >= 20 && !mensajes.enteros[hilo]" type="button" class="g-enlace antes" :disabled="pidiendo" @click="anteriores">
+    <button v-if="lista.length && !mensajes.enteros[hilo]" type="button" class="g-enlace antes" :disabled="pidiendo" @click="anteriores">
       {{ pidiendo ? 'Cargando…' : 'Ver anteriores' }}
     </button>
 

@@ -136,8 +136,8 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
 
 - **Dos clases de conversacion**. El **chat de la peña** lo ve todo el grupo; un mensaje
   puede ir «Para» un jugador y sigue a la vista de todos (al destinatario le sale marcado
-  «Para ti»). Las **privadas** son entre dos: solo las ven quien escribe y quien recibe,
-  ni el administrador. Desde el chat se manda un privado marcando «Solo lo ve X», y
+  «Para ti»). Las **privadas** son entre dos: en la app solo las ven quien escribe y quien
+  recibe, tampoco el administrador. Desde el chat se manda un privado marcando «Solo lo ve X», y
   desde un privado se deja algo a la vista con «Que lo vea toda la peña». Solo se
   escribe a quien tiene cuenta y sigue de alta: los invitados no reciben.
 - **Quien ve que lo decide el servidor** (`golf_mensajes`): al movil de cada uno solo
@@ -149,8 +149,14 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   es leerla; la marca usa la hora del servidor, no la del movil.
 - **Sin cobertura**: lo escrito queda en el movil («Esperando cobertura») y sube solo;
   el id lo pone el movil, asi que reenviarlo no lo duplica. Lo guarda
-  `stores/mensajesStore.ts` aparte de las partidas (`mimesgolf-mensajes-<usuario>`, los
-  400 ultimos; los anteriores se piden con «Ver anteriores»).
+  `stores/mensajesStore.ts` aparte de las partidas (`mimesgolf-mensajes-<usuario>`): los
+  200 ultimos de cada conversacion, para que un chat muy movido no eche del movil una
+  privada antigua. Al abrir una conversacion con pocos mensajes se piden los de antes, y
+  con «Ver anteriores», de 50 en 50. Al salir de la cuenta se borra lo descargado; lo
+  escrito sin subir espera a que vuelva su dueño.
+- **Lo que baja**: la primera vez, los 300 ultimos y lo ultimo de cada conversacion
+  privada (ninguna se queda sin salir en el buzon). Despues, solo lo cambiado desde la
+  vez anterior, por tandas de 300: tras una ausencia larga se piden seguidas hasta acabar.
 - **Cuando llegan**: no hay tiempo real. Se mira al abrir la app, al volver a ella, cada
   minuto, y cada 12 segundos con una conversacion abierta.
 - **Borrar**: quien lo escribio, siempre; el administrador, solo lo que ve todo el
@@ -158,6 +164,12 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   demas moviles. No hay edicion.
 - **Limites**: 500 caracteres por mensaje y 300 mensajes por jugador y dia.
 - No hay avisos con la app cerrada (notificaciones push), ni fotos en los mensajes.
+- **Privado no es cifrado**. El texto esta en la base de datos tal cual: lo lee quien
+  tenga acceso a Supabase. Y quien administra la lista de correos podria, cambiando el
+  correo de la ficha de un jugador por otro suyo, entrar como el y leer sus privados (lo
+  mismo que podria apuntar partidas en su nombre). En un grupo de amigos con un solo
+  administrador se asume; si un dia importa, hay que atar la ficha a la cuenta con la
+  que se entro la primera vez o dejar rastro de los cambios de correo.
 
 ## Tarjetas de los campos
 

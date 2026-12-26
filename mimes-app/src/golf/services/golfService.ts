@@ -172,9 +172,12 @@ export const subirGreens = (campo: string, greens: Record<string, [number, numbe
 export const subirRetiro = (campo: string, retirar: boolean) => llamar<null>('golf_retirar_campo', { p_campo: campo, p_retirar: retirar })
 export const historialCampo = (campo: string) => llamar<CambioCampo[]>('golf_historial_campo', { p_campo: campo })
 export interface NovedadesMensajes {
-  ahora: string
   mensajes: Mensaje[]
   leidos: Leidos
+  /** Desde cuando pedir la proxima vez */
+  hasta: string
+  /** La tanda venia llena: hay que pedir otra ya */
+  mas: boolean
 }
 export const bajarMensajes = (desde: string | null) => llamar<NovedadesMensajes>('golf_mensajes', { p_desde: desde })
 export const mensajesAntes = (hilo: string, antes: string) => llamar<Mensaje[]>('golf_mensajes_antes', { p_hilo: hilo, p_antes: antes })

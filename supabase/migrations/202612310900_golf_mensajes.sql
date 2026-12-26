@@ -6,8 +6,9 @@
 -- para ella.
 --
 -- Solo anade. Las tablas van cerradas: todo pasa por funciones, que son las
--- que deciden quien lee que. Un mensaje privado solo lo ven quien lo escribe
--- y quien lo recibe: ni siquiera el administrador.
+-- que deciden quien lee que. Un mensaje privado solo lo entregan a quien lo
+-- escribe y a quien lo recibe: tampoco al administrador. (No va cifrado: quien
+-- tiene acceso a la base de datos lo puede leer.)
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS public.golf_mensajes (
@@ -83,15 +84,24 @@ DECLARE
   v_yo      UUID := public.golf_exigir_jugador();
   v_id      UUID := (p ->> 'id')::uuid;
   v_para    UUID := (p ->> 'para')::uuid;
-  v_privado BOOLEAN := COALESCE((p ->> 'privado')::boolean, FALSE);
-  v_texto   TEXT := btrim(p ->> 'texto', E' \t\n\r');
+  v_privado BOOLEAN;
+  v_texto   TEXT;
 BEGIN
-  IF v_id IS NULL OR v_texto IS NULL OR char_length(v_texto) NOT BETWEEN 1 AND 500
+  IF jsonb_typeof(p -> 'texto') IS DISTINCT FROM 'string'
+     OR COALESCE(jsonb_typeof(p -> 'privado'), 'null') NOT IN ('boolean', 'null') THEN
+    RAISE EXCEPTION 'Mensaje no valido' USING ERRCODE = '22023';
+  END IF;
+  v_privado := COALESCE((p ->> 'privado')::boolean, FALSE);
+  -- Sin blancos alrededor, tampoco los que no se ven (espacio duro, de ancho cero...)
+  v_texto := regexp_replace(p ->> 'texto',
+    '^[\s\u00A0\u1680\u2000-\u200D\u2028\u2029\u202F\u205F\u2060\u3000\uFEFF]+|[\s\u00A0\u1680\u2000-\u200D\u2028\u2029\u202F\u205F\u2060\u3000\uFEFF]+$', '', 'g');
+  IF v_id IS NULL OR char_length(v_texto) NOT BETWEEN 1 AND 500
      OR (v_privado AND v_para IS NULL) OR v_para = v_yo THEN
     RAISE EXCEPTION 'Mensaje no valido' USING ERRCODE = '22023';
   END IF;
-  -- Ya subio en un intento anterior: nada que hacer (ni se mira el tope)
-  IF EXISTS (SELECT 1 FROM public.golf_mensajes WHERE id = v_id) THEN
+  -- Ya subio en un intento anterior: nada que hacer (ni se mira el tope). Solo si es
+  -- suyo: con el id de un mensaje ajeno contesta como con uno libre, sin confirmar que existe
+  IF EXISTS (SELECT 1 FROM public.golf_mensajes WHERE id = v_id AND de = v_yo) THEN
     RETURN;
   END IF;
   -- Solo se escribe a quien puede entrar a leerlo: un jugador de alta y con cuenta
@@ -99,6 +109,8 @@ BEGIN
        SELECT 1 FROM public.golf_jugadores j WHERE j.id = v_para AND j.activo AND j.email IS NOT NULL) THEN
     RAISE EXCEPTION 'Ese jugador no puede recibir mensajes' USING ERRCODE = 'GF002';
   END IF;
+  -- De uno en uno por jugador: varios envios a la vez no se saltan el tope
+  PERFORM pg_advisory_xact_lock(hashtextextended('golf_mensajes:' || v_yo::text, 0));
   IF (SELECT count(*) FROM public.golf_mensajes WHERE de = v_yo AND creado_en > NOW() - INTERVAL '1 day') >= 300 THEN
     RAISE EXCEPTION 'Demasiados mensajes en un dia' USING ERRCODE = 'GF009';
   END IF;
@@ -139,25 +151,49 @@ $$;
 -- Leer
 -- ------------------------------------------------------------
 
--- Lo nuevo desde la ultima vez (o, la primera, lo ultimo que hay) y hasta donde
--- se ha leido en cada conversacion. Solo lo que quien llama puede ver.
+-- Lo que quien llama puede ver, y hasta donde ha leido cada conversacion.
+--   * La primera vez (sin p_desde): los 300 ultimos y, ademas, el ultimo de cada
+--     conversacion privada suya, para que ninguna se quede sin salir en su buzon.
+--   * Despues: lo cambiado desde p_desde (tambien lo borrado, para quitarlo), de lo
+--     mas viejo a lo mas nuevo y de 300 en 300. Si la tanda viene llena, 'mas' lo
+--     dice y 'hasta' es desde donde pedir la siguiente; si no, 'hasta' es ahora.
+-- Se mira un minuto antes de p_desde: lo que se estaba guardando mientras se
+-- descargaba la vez anterior no se pierde.
 CREATE OR REPLACE FUNCTION public.golf_mensajes(p_desde TIMESTAMPTZ DEFAULT NULL)
 RETURNS JSON
 LANGUAGE plpgsql STABLE SECURITY DEFINER
 SET search_path = public
 AS $$
-DECLARE v_yo UUID := public.golf_exigir_jugador();
+DECLARE
+  v_yo     UUID := public.golf_exigir_jugador();
+  v_leidos JSON := (SELECT COALESCE(json_object_agg(l.hilo, l.hasta), '{}')
+                    FROM public.golf_mensajes_leidos l WHERE l.jugador = v_yo);
 BEGIN
-  RETURN json_build_object(
-    'ahora', NOW(),
-    'mensajes', (SELECT COALESCE(json_agg(public.golf_mensaje_json(x) ORDER BY x.creado_en, x.id), '[]') FROM (
+  IF p_desde IS NULL OR NOT isfinite(p_desde) THEN
+    RETURN json_build_object('hasta', NOW(), 'mas', FALSE, 'leidos', v_leidos,
+      'mensajes', (SELECT COALESCE(json_agg(public.golf_mensaje_json(x) ORDER BY x.creado_en, x.id), '[]') FROM (
+        (SELECT m.* FROM public.golf_mensajes m
+         WHERE m.borrado_en IS NULL AND (NOT m.privado OR v_yo IN (m.de, m.para))
+         ORDER BY m.creado_en DESC, m.id DESC LIMIT 300)
+        UNION
+        (SELECT DISTINCT ON (CASE WHEN m.de = v_yo THEN m.para ELSE m.de END) m.*
+         FROM public.golf_mensajes m
+         WHERE m.borrado_en IS NULL AND m.privado AND v_yo IN (m.de, m.para)
+         ORDER BY CASE WHEN m.de = v_yo THEN m.para ELSE m.de END, m.creado_en DESC, m.id DESC)) x));
+  END IF;
+
+  RETURN (
+    WITH tanda AS (
       SELECT m.* FROM public.golf_mensajes m
-      WHERE (NOT m.privado OR v_yo IN (m.de, m.para))
-        -- Con margen: lo que se estaba guardando mientras se descargaba la vez anterior no se pierde
-        AND CASE WHEN p_desde IS NULL THEN m.borrado_en IS NULL ELSE m.cambiado_en >= p_desde - INTERVAL '1 minute' END
-      ORDER BY m.creado_en DESC, m.id DESC LIMIT 300) x),
-    'leidos', (SELECT COALESCE(json_object_agg(l.hilo, l.hasta), '{}')
-               FROM public.golf_mensajes_leidos l WHERE l.jugador = v_yo));
+      WHERE (NOT m.privado OR v_yo IN (m.de, m.para)) AND m.cambiado_en >= p_desde - INTERVAL '1 minute'
+      ORDER BY m.cambiado_en, m.id LIMIT 300)
+    SELECT json_build_object(
+      'mas', count(*) = 300,
+      -- Llena: la siguiente empieza en el ultimo cambio de esta (el minuto que se le suma es el que se resta al pedir)
+      'hasta', CASE WHEN count(*) = 300 THEN max(t.cambiado_en) + INTERVAL '1 minute' ELSE NOW() END,
+      'leidos', v_leidos,
+      'mensajes', COALESCE(json_agg(public.golf_mensaje_json(t) ORDER BY t.creado_en, t.id), '[]'))
+    FROM tanda t);
 END;
 $$;
 
@@ -170,7 +206,7 @@ SET search_path = public
 AS $$
 DECLARE v_yo UUID := public.golf_exigir_jugador();
 BEGIN
-  IF p_antes IS NULL OR NOT public.golf_hilo_ok(p_hilo, v_yo) THEN
+  IF p_antes IS NULL OR p_antes = '-infinity' OR NOT public.golf_hilo_ok(p_hilo, v_yo) THEN
     RAISE EXCEPTION 'Conversacion no valida' USING ERRCODE = '22023';
   END IF;
   RETURN (SELECT COALESCE(json_agg(public.golf_mensaje_json(x) ORDER BY x.creado_en, x.id), '[]') FROM (
@@ -190,7 +226,7 @@ SET search_path = public
 AS $$
 DECLARE v_yo UUID := public.golf_exigir_jugador();
 BEGIN
-  IF p_hasta IS NULL OR NOT public.golf_hilo_ok(p_hilo, v_yo) THEN
+  IF p_hasta IS NULL OR NOT isfinite(p_hasta) OR NOT public.golf_hilo_ok(p_hilo, v_yo) THEN
     RAISE EXCEPTION 'Conversacion no valida' USING ERRCODE = '22023';
   END IF;
   INSERT INTO public.golf_mensajes_leidos (jugador, hilo, hasta)

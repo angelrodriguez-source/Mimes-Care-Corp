@@ -72,6 +72,9 @@ SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje(pg_temp.msj('05', 'hola
 SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje(pg_temp.msj('05', 'hola', '00000000-0000-0000-0000-00000000000e', TRUE))$$, 'GF002', 'ni a un invitado, que no puede entrar a leerlo');
 SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje(pg_temp.msj('05', 'hola', '00000000-0000-0000-0000-00000000000d'))$$, 'GF002', 'ni a quien esta de baja');
 SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje(pg_temp.msj('05', 'hola', '00000000-0000-0000-0000-0000000000ff'))$$, 'GF002', 'ni a quien no existe');
+SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje(pg_temp.msj('05', E'\u00A0\u200B \uFEFF'))$$, '22023', 'ni uno de blancos que no se ven');
+SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje('{"id":"00000000-0000-0000-0000-000000000005","texto":12345}')$$, '22023', 'el texto ha de ser texto');
+SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje('{"id":"00000000-0000-0000-0000-000000000005","texto":"x","para":"00000000-0000-0000-0000-00000000000a","privado":"yes"}')$$, '22023', 'y lo de privado, un si o un no');
 SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje('{"texto":"sin id"}')$$, '22023', 'sin id no se guarda');
 SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje('{"id":"no-es-un-uuid","texto":"x"}')$$, '22P02', 'ni con un id que no lo es');
 SELECT pg_temp.comprobar((SELECT de = '00000000-0000-0000-0000-0000000000aa' FROM json_to_record(public.golf_mensajes() -> 'mensajes' -> 0) AS x(de UUID)),
@@ -173,12 +176,49 @@ SELECT public.golf_enviar_mensaje(pg_temp.msj('20', 'el que hace 300'));
 SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje(pg_temp.msj('21', 'uno mas'))$$, 'GF009', 'hay un tope de mensajes por jugador y dia');
 SELECT public.golf_enviar_mensaje(pg_temp.msj('20', 'reenviado'));
 SELECT pg_temp.comprobar(TRUE, 'pero reenviar uno que ya subio no choca con el tope');
-SELECT pg_temp.comprobar(json_array_length(public.golf_mensajes() -> 'mensajes') = 300, 'una descarga trae como mucho los 300 ultimos');
+RESET ROLE;
+-- Su conversacion privada con Luis queda muy atras
+UPDATE public.golf_mensajes SET creado_en = creado_en - interval '2 days', cambiado_en = cambiado_en - interval '2 days' WHERE id = '00000000-0000-0000-0000-000000000008';
+SELECT pg_temp.entrar('eva@prueba.test');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.comprobar((SELECT count(*) = 301 AND count(*) FILTER (WHERE m ->> 'texto' = 'Entre Eva y Luis') = 1 AND count(*) FILTER (WHERE m ->> 'texto' = 'El sábado a las 9') = 0
+  FROM json_array_elements(public.golf_mensajes() -> 'mensajes') m),
+  'la primera descarga trae los 300 ultimos y, ademas, lo ultimo de cada conversacion privada suya');
+SELECT pg_temp.comprobar((public.golf_mensajes() ->> 'mas')::boolean IS FALSE AND (public.golf_mensajes() ->> 'hasta')::timestamptz = now(), 'y dice desde cuando pedir la proxima vez');
 SELECT pg_temp.comprobar(json_array_length(public.golf_mensajes_antes('pena', now() + interval '1 hour')) = 50, 'y los anteriores van de 50 en 50');
 RESET ROLE;
 SELECT pg_temp.entrar('luis@prueba.test');
 SET LOCAL ROLE authenticated;
 SELECT public.golf_enviar_mensaje(pg_temp.msj('22', 'el tope de una no frena a otro'));
+RESET ROLE;
+
+-- --- Tras una ausencia larga: lo cambiado baja por tandas, sin dejarse nada ---
+-- Cada relleno, cambiado en un segundo distinto; y el mas viejo de todos se borra ahora
+UPDATE public.golf_mensajes m SET cambiado_en = now() - interval '2 hours' + x.n * interval '1 second'
+  FROM (SELECT id, row_number() OVER (ORDER BY id) AS n FROM public.golf_mensajes WHERE texto LIKE 'relleno %') x WHERE x.id = m.id;
+SELECT pg_temp.entrar('ana@prueba.test');
+SET LOCAL ROLE authenticated;
+SELECT public.golf_borrar_mensaje('00000000-0000-0000-0000-000000000001');
+CREATE TEMP TABLE tandas AS SELECT 1 AS n, public.golf_mensajes(now() - interval '1 day') AS t;
+INSERT INTO tandas SELECT 2, public.golf_mensajes((t ->> 'hasta')::timestamptz) FROM tandas WHERE n = 1;
+SELECT pg_temp.comprobar((SELECT (t ->> 'mas')::boolean AND json_array_length(t -> 'mensajes') = 300 AND (t ->> 'hasta')::timestamptz <= now() + interval '1 minute' FROM tandas WHERE n = 1),
+  'con mas de 300 cambios, la tanda viene llena y avisa de que hay mas');
+SELECT pg_temp.comprobar((SELECT (t ->> 'mas')::boolean IS FALSE AND (t ->> 'hasta')::timestamptz = now() FROM tandas WHERE n = 2), 'la siguiente acaba');
+SELECT pg_temp.comprobar((SELECT count(DISTINCT m ->> 'id') FILTER (WHERE m ->> 'texto' LIKE 'relleno %') = 298
+    AND bool_or(m ->> 'id' = '00000000-0000-0000-0000-000000000001' AND (m ->> 'borrado')::boolean)
+    AND bool_or(m ->> 'texto' = 'el que hace 300')
+  FROM tandas, json_array_elements(t -> 'mensajes') m),
+  'entre las dos llega todo: ni un mensaje de menos, y el aviso del borrado');
+DROP TABLE tandas;
+-- Con el id de un mensaje ajeno contesta igual que con uno libre, y no lo toca
+SELECT pg_temp.falla($$SELECT public.golf_enviar_mensaje(pg_temp.msj('08', 'x', '00000000-0000-0000-0000-0000000000ff'))$$, 'GF002', 'el id de un privado ajeno no se delata: mismo fallo que con un id libre');
+SELECT public.golf_enviar_mensaje(pg_temp.msj('08', 'pisado'));
+RESET ROLE;
+SELECT pg_temp.comprobar((SELECT texto = 'Entre Eva y Luis' AND privado AND de = '00000000-0000-0000-0000-00000000000b' FROM public.golf_mensajes WHERE id = '00000000-0000-0000-0000-000000000008'),
+  'ni se pisa reenviando su id');
+SELECT pg_temp.entrar('ana@prueba.test');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.falla($$SELECT public.golf_leer_mensajes('pena', '-infinity')$$, '22023', 'la marca de leido es un momento de verdad');
 RESET ROLE;
 
 -- --- Todo cerrado por defecto ---
