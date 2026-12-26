@@ -60,13 +60,19 @@ Su revision independiente no encontro agujeros de permisos; si un filtro de emot
 que dejaba pasar caracteres invisibles (ahora es por lista de lo que vale) y varios
 detalles de uso, corregidos con sus pruebas.
 
+**Cambio de aspecto («estilo vivo»), preparado y sin hacer**: propuesta, repaso pantalla
+por pantalla y orden de trabajo en [11-MIMESGOLF-ESTILO.md](11-MIMESGOLF-ESTILO.md); el
+boceto, en `design/golf/estilo-vivo.css`. Ya hecho de ese cambio: los dibujos del dueño
+en la barra de abajo (ahora clara) y en el caddy, y «Numeros» pasa a llamarse «Estadisticas».
+- [ ] Hacer el cambio de aspecto (esperando el visto bueno a la propuesta)
+- [ ] El logo de entrada y el icono de la app, en el estilo de los dibujos
+
 Sin tocar la base de datos, despues de la v27: **el (+) flotante** en cada seccion (añade
 lo que toca en la pantalla: partida, campo, liga, reto, foto, mensaje, jugador; se arrastra
 y recuerda su sitio) y, dentro de la partida, **el caddy virtual**: lo que queda hasta el
 centro del green y el palo recomendado, con las distancias que cada uno pone en «Yo».
 Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), «El boton flotante» y «El caddy virtual».
 Pendiente y a saber:
-- [ ] **El dibujo definitivo del caddy**: el de ahora es provisional (`DibujoCaddy.vue`)
 - [ ] Que el caddy aprenda las distancias de lo jugado (hoy el golpe a golpe no guarda metros)
 - [ ] Viento, desnivel y obstaculos: sin datos de campos, no los sabe
 - [ ] El historial del hoyo no une las dos vueltas de un campo de 9 (el 10 no cuenta como el 1)
@@ -229,7 +235,7 @@ rechazada por falta de sitio se puede reintentar.
 - [ ] Con el nivel «completo» la salida se marca en la fila; penalidad y bunker siguen en el detalle
 - [ ] `golf_crear_invitado` no mira en el servidor si el nombre ya existe (la app reutiliza al
   que ya se llama asi; haria falta una migracion para cerrarlo tambien por la API)
-- [ ] Las rayas de quien llega tarde cuentan como hoyos jugados en «Numeros» (le bajan la
+- [ ] Las rayas de quien llega tarde cuentan como hoyos jugados en «Estadisticas» (le bajan la
   media de esa vuelta). Distinguirlas de «levanto la bola» pide guardar el motivo de la raya
 - [ ] El enlace en directo no caduca solo: vale hasta que alguien de la partida lo anula o
   se borra la partida. El handicap de campo de cada jugador viaja con el (hace falta para

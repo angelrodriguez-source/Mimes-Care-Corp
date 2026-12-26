@@ -135,11 +135,11 @@ const notas = computed(() => {
 </script>
 
 <template>
-  <BotonFlotante cual="caddy" nombre="Caddy" abre-hoja @tocar="abrir"><DibujoCaddy /></BotonFlotante>
+  <BotonFlotante cual="caddy" nombre="Caddy" abre-hoja @tocar="abrir"><DibujoCaddy :lado="62" /></BotonFlotante>
 
   <HojaInferior v-model="abierta" titulo="Caddy">
     <p class="hoyo">
-      <DibujoCaddy :lado="44" />
+      <DibujoCaddy entero :lado="76" />
       <span>Hoyo {{ hoyo.n }} · Par {{ hoyo.par }} · Hcp {{ hoyo.hcp }}<template v-if="largo"> · {{ largo }} m</template></span>
     </p>
 
@@ -189,7 +189,7 @@ const notas = computed(() => {
 
 <style scoped>
 .hoyo { display: flex; align-items: center; gap: 12px; margin: 2px 0 12px; font-weight: 600; }
-.hoyo svg { flex: none; border-radius: 50%; }
+.hoyo img { flex: none; }
 
 .queda { display: grid; gap: 8px; margin-top: 14px; }
 .metros { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }

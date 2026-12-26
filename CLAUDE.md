@@ -17,6 +17,7 @@ Toda la documentacion detallada esta en `project-context/`. Lee ese directorio a
 - [07-DEPLOYMENT.md](project-context/07-DEPLOYMENT.md) — GitHub Pages, build, Supabase
 - [08-PENDING-WORK.md](project-context/08-PENDING-WORK.md) — Bugs, deuda tecnica, roadmap
 - [09-MIMESGOLF.md](project-context/09-MIMESGOLF.md) — MimesGolf: decisiones, fases y flujo de desarrollo
+- [11-MIMESGOLF-ESTILO.md](project-context/11-MIMESGOLF-ESTILO.md) — MimesGolf: el estilo «vivo» (propuesta y plan del cambio de aspecto)
 
 Ver tambien `SESSION_START.md` para el procedimiento de arranque de sesion.
 

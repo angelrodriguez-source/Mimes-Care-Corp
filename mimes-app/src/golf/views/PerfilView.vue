@@ -178,7 +178,7 @@ async function salir() {
       <div class="g-opciones">
         <button v-for="d in DETALLES" :key="d.valor" type="button" :aria-pressed="(perfil.detalle ?? 'rapido') === d.valor" @click="perfil.detalle = d.valor; guardado = false">{{ d.texto }}</button>
       </div>
-      <p class="g-ayuda">{{ DETALLES.find(d => d.valor === (perfil.detalle ?? 'rapido'))!.ayuda }} Cuanto más apuntes, más te dirán tus números.</p>
+      <p class="g-ayuda">{{ DETALLES.find(d => d.valor === (perfil.detalle ?? 'rapido'))!.ayuda }} Cuanto más apuntes, más te dirán tus estadísticas.</p>
     </div>
 
     <!-- En la bienvenida, lo justo para entrar: las distancias se ponen despues -->

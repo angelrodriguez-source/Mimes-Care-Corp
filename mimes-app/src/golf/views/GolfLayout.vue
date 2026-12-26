@@ -11,7 +11,12 @@ import { explicarFallo } from '../services/golfService'
 import { escuchar, recoger, repasar } from '../utils/avisos'
 import { guardarDestino } from '../utils/destino'
 import { EN_EJEMPLO } from '../guia/modo'
-import IconoLinea, { type NombreIcono } from '../components/IconoLinea.vue'
+import dibujoInicio from '../assets/dibujos/inicio.webp'
+import dibujoCampos from '../assets/dibujos/campos.webp'
+import dibujoLigas from '../assets/dibujos/ligas.webp'
+import dibujoEstadisticas from '../assets/dibujos/estadisticas.webp'
+import dibujoPena from '../assets/dibujos/pena.webp'
+import dibujoYo from '../assets/dibujos/yo.webp'
 import '../golf.css'
 
 // Aparte del arranque: la hoja de un jugador no hace falta para pintar la primera pantalla
@@ -22,13 +27,14 @@ const RecorridoGuiado = defineAsyncComponent(() => import('../components/Recorri
 const router = useRouter()
 const route = useRoute()
 
-const SECCIONES: { ruta: string; texto: string; icono: NombreIcono; tambien?: string }[] = [
-  { ruta: 'golf-inicio', texto: 'Inicio', icono: 'bandera' },
-  { ruta: 'golf-campos', texto: 'Campos', icono: 'mapa' },
-  { ruta: 'golf-ligas', texto: 'Ligas', icono: 'copa', tambien: 'golf-retos' },
-  { ruta: 'golf-numeros', texto: 'Números', icono: 'barras' },
-  { ruta: 'golf-jugadores', texto: 'Peña', icono: 'grupo' },
-  { ruta: 'golf-yo', texto: 'Yo', icono: 'persona' },
+// Los dibujos de la barra: los maestros estan en design/golf/iconos
+const SECCIONES: { ruta: string; texto: string; dibujo: string; tambien?: string }[] = [
+  { ruta: 'golf-inicio', texto: 'Inicio', dibujo: dibujoInicio },
+  { ruta: 'golf-campos', texto: 'Campos', dibujo: dibujoCampos },
+  { ruta: 'golf-ligas', texto: 'Ligas', dibujo: dibujoLigas, tambien: 'golf-retos' },
+  { ruta: 'golf-numeros', texto: 'Estadísticas', dibujo: dibujoEstadisticas },
+  { ruta: 'golf-jugadores', texto: 'Peña', dibujo: dibujoPena },
+  { ruta: 'golf-yo', texto: 'Yo', dibujo: dibujoYo },
 ]
 const AVISOS: Record<string, string> = {
   GF003: 'Eso solo lo puede cambiar quien lo creó o un administrador: se queda como estaba.',
@@ -134,7 +140,7 @@ function volverAEntrar() {
 
     <nav v-if="!route.meta.sinBarra" class="barra" aria-label="MimesGolf">
       <RouterLink v-for="s in SECCIONES" :key="s.ruta" :to="{ name: s.ruta }" exact-active-class="activo" :class="{ activo: route.name === s.tambien }">
-        <IconoLinea :nombre="s.icono" /> {{ s.texto }}
+        <img class="dibujo" :src="s.dibujo" alt="" width="36" height="36" draggable="false" /> {{ s.texto }}
         <b v-if="s.ruta === 'golf-jugadores' && mensajes.sinLeer" class="aviso" :aria-label="`${mensajes.sinLeer} mensajes sin leer`">{{ mensajes.sinLeer > 99 ? '99+' : mensajes.sinLeer }}</b>
       </RouterLink>
     </nav>
@@ -171,8 +177,10 @@ function volverAEntrar() {
   display: flex;
   justify-content: center;
   padding: 0 6px env(safe-area-inset-bottom);
-  background: var(--g-bosque-hondo);
-  box-shadow: 0 -6px 18px rgb(8 48 31 / 22%);
+  /* Clara: los dibujos llevan el trazo oscuro y sobre el verde se perdian */
+  border-top: 1px solid var(--g-linea);
+  background: var(--g-tarjeta);
+  box-shadow: 0 -6px 18px rgb(8 48 31 / 10%);
 }
 .barra a {
   flex: 1;
@@ -181,21 +189,29 @@ function volverAEntrar() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 1px;
+  min-width: 0;
   min-height: 64px;
+  padding-top: 3px;
   border-top: 3px solid transparent;
-  color: #a9c8b6;
-  font-size: 13px;
+  margin-top: -1px;
+  color: var(--g-tinta-suave);
+  /* Seis secciones en un movil estrecho: «Estadísticas» tiene que caber en su sexto */
+  font-size: clamp(10px, 2.9vw, 13px);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  white-space: nowrap;
   text-decoration: none;
 }
+/* La seccion en la que se esta, a todo color y un poco mas grande; las demas, apagadas */
+.dibujo { opacity: 0.82; filter: saturate(0.8); transition: scale 0.15s ease, opacity 0.15s ease; }
+.barra a.activo .dibujo { opacity: 1; filter: none; scale: 1.12; }
+@media (prefers-reduced-motion: reduce) { .dibujo { transition: none; } }
 .barra a { position: relative; }
-.barra a.activo { border-top-color: var(--g-bandera); color: #fff; }
+.barra a.activo { border-top-color: var(--g-bandera); color: var(--g-bosque-hondo); font-weight: 700; }
 .aviso {
   position: absolute;
-  top: 6px;
-  left: calc(50% + 6px);
+  top: 4px;
+  left: calc(50% + 10px);
   min-width: 20px;
   padding: 0 5px;
   border-radius: 999px;

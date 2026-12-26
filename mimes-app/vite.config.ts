@@ -25,6 +25,8 @@ function serviceWorker(): Plugin {
         if (chunk.type !== 'chunk') return
         chunk.imports.forEach(anadir)
         chunk.viteMetadata?.importedCss.forEach(anadir)
+        // Los dibujos (barra, caddy): sin cobertura tambien tienen que salir
+        chunk.viteMetadata?.importedAssets.forEach(nombre => { if (nombre.endsWith('.webp')) anadir(nombre) })
       }
       for (const [nombre, chunk] of Object.entries(bundle)) {
         const esGolf = chunk.type === 'chunk' && chunk.moduleIds.some(id => id.includes('/src/golf/'))

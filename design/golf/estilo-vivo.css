@@ -1,0 +1,122 @@
+/*
+ * estilo-vivo.css — Boceto del aspecto «vivo» de MimesGolf, sacado de los dibujos de
+ * design/golf/iconos: trazo azul marino, colores planos y alegres, formas redondas.
+ *
+ * NO lo carga la app. Es una hoja que se pone encima de la actual para ver como quedaria
+ * (asi se hicieron las capturas de la propuesta) y sirve de punto de partida: al hacerlo
+ * de verdad, esto se reparte entre golf.css (variables y piezas comunes) y cada pantalla.
+ * Las rutas de fuentes y dibujos las rellena quien lo inyecta (__BALOO__, __DIBUJO_*__).
+ */
+@font-face { font-family: 'Baloo 2'; font-weight: 700; font-display: swap; src: url('__BALOO__') format('woff2'); }
+
+body.es-golf {
+  /* La paleta de los dibujos */
+  --g-trazo: #17365a;          /* el contorno de todos ellos */
+  --g-cesped: #6cc24a;
+  --g-cesped-hondo: #3f9a3c;
+  --g-hierba: #b5dd7a;
+  --g-cielo: #dff3fb;
+  --g-turquesa: #28a8b8;
+  --g-sol: #ffcf4a;
+  --g-sol-claro: #fff0bd;
+  --g-flor: #f86858;           /* la bandera */
+  --g-piel: #f8c898;
+
+  /* Las de siempre, con los valores nuevos */
+  --g-tinta: var(--g-trazo);
+  --g-tinta-suave: #49617f;
+  --g-bosque: #1e7a3c;
+  --g-papel: #f3fbf0;
+  --g-linea: #c9d6e2;
+  --g-borde: var(--g-trazo);
+  --g-bandera: var(--g-flor);
+  --g-bandera-tinta: #3a0d08;
+  --g-rocio: #e3f5d6;
+  --g-titular: 'Baloo 2', 'Barlow Condensed', sans-serif;
+  --g-radio: 22px;
+  /* Sombra de pegatina: dura y hacia abajo, no difuminada */
+  --g-sombra: 0 5px 0 rgb(23 54 90 / 14%);
+  --g-pulso: 0 4px 0 var(--g-trazo);
+
+  background: linear-gradient(180deg, var(--g-cielo) 0, var(--g-papel) 340px) fixed;
+}
+.es-golf .marco { background: none; }
+
+/* ---------- Texto ---------- */
+.es-golf .g-titulo { font-size: 36px; line-height: 1.05; letter-spacing: -0.01em; }
+/* El rotulo deja las mayusculas pequeñas: una banderita y letra redonda */
+.es-golf .g-rotulo { color: var(--g-trazo); font-size: 19px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.es-golf .g-rotulo::before {
+  width: 13px; height: 14px; border-radius: 0; border-left: 2.5px solid var(--g-trazo);
+  background: var(--g-flor); clip-path: polygon(0 0, 100% 28%, 20% 58%, 20% 100%, 0 100%);
+}
+
+/* ---------- Botones: gordos, con canto, que se hunden al tocarlos ---------- */
+.es-golf .g-boton {
+  border: 2.5px solid var(--g-trazo); border-radius: 18px; background: var(--g-cesped); color: var(--g-trazo);
+  box-shadow: var(--g-pulso); font-family: var(--g-titular); font-size: 19px; font-weight: 700;
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+}
+.es-golf .g-boton:active { background: var(--g-cesped-hondo); transform: translateY(4px); box-shadow: 0 0 0 var(--g-trazo); }
+.es-golf .g-boton.claro { border-width: 2.5px; background: #fff; box-shadow: var(--g-pulso); color: var(--g-trazo); }
+.es-golf .g-boton.fuerte { background: var(--g-sol); color: var(--g-trazo); box-shadow: var(--g-pulso); }
+.es-golf .g-boton.fuerte:active { background: #f5b92e; }
+.es-golf .g-boton.bajo { border-radius: 14px; font-size: 17px; }
+
+/* ---------- Cajas: contorno y sombra de pegatina ---------- */
+.es-golf .g-tarjeta { border: 2.5px solid var(--g-trazo); }
+.es-golf .g-panel {
+  border: 2.5px solid var(--g-trazo); color: var(--g-trazo);
+  background:
+    radial-gradient(90px 60px at 88% 108%, var(--g-cesped-hondo) 0 99%, transparent 100%),
+    radial-gradient(140px 70px at 12% 112%, #58b24c 0 99%, transparent 100%),
+    linear-gradient(180deg, #a5e4f3 0, #c8f0e0 52%, var(--g-hierba) 52.5%, var(--g-cesped) 100%);
+}
+.es-golf .g-panel .g-rotulo { color: var(--g-trazo); }
+.es-golf .g-panel .g-ayuda, .es-golf .g-panel .g-fila small { color: #24476f; }
+/* Lo que iba en verde claro sobre el panel oscuro pasa a tinta: cada panel hay que repasarlo */
+.es-golf .g-panel :is(b, strong, em, dt) { color: var(--g-trazo); }
+.es-golf .g-chip { border: 2px solid var(--g-trazo); background: var(--g-sol-claro); color: var(--g-trazo); font-weight: 700; }
+.es-golf .g-chip.bandera { background: var(--g-flor); }
+.es-golf .g-control { border-width: 2.5px; border-radius: 14px; }
+.es-golf .g-opciones button { border-width: 2.5px; border-radius: 14px; box-shadow: 0 3px 0 rgb(23 54 90 / 18%); }
+.es-golf .g-opciones button[aria-pressed='true'] { border-color: var(--g-trazo); background: var(--g-sol); color: var(--g-trazo); box-shadow: 0 3px 0 var(--g-trazo); }
+.es-golf .g-pestanas { border: 2.5px solid var(--g-trazo); border-radius: 18px; background: #fff; }
+.es-golf .g-pestanas button { border-radius: 12px; }
+.es-golf .g-pestanas button[aria-pressed='true'] { background: var(--g-cesped); box-shadow: none; color: var(--g-trazo); }
+.es-golf .g-enlace { color: var(--g-bosque); }
+
+/* ---------- La barra de abajo y los botones flotantes ---------- */
+.es-golf .barra { border-top: 2.5px solid var(--g-trazo); }
+.es-golf .barra a { font-family: var(--g-titular); color: var(--g-tinta-suave); border-top-color: transparent !important; }
+.es-golf .barra a.activo { color: var(--g-trazo); }
+/* La seccion en la que se esta: el dibujo sobre un circulo de sol, y da un saltito al entrar */
+.es-golf .barra a { isolation: isolate; }
+.es-golf .barra a.activo::before {
+  content: ''; position: absolute; top: 2px; left: 50%; width: 42px; height: 42px; translate: -50% 0;
+  border-radius: 50%; background: var(--g-sol); z-index: -1;
+}
+.es-golf .barra .aviso { z-index: 1; border: 2px solid var(--g-trazo); line-height: 18px; }
+.es-golf .barra a.activo .dibujo { animation: g-saltito 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes g-saltito { 0% { translate: 0 6px; scale: 0.8; } 60% { translate: 0 -5px; } 100% { translate: 0 0; } }
+.es-golf .flotante { border: 2.5px solid var(--g-trazo); box-shadow: 0 5px 0 rgb(23 54 90 / 30%); }
+.es-golf .flotante.mas { background: var(--g-sol); color: var(--g-trazo); }
+.es-golf .flotante.caddy { border-color: var(--g-trazo); }
+
+/* ---------- Inicio (la pantalla de muestra) ---------- */
+.es-golf .saludo { position: relative; min-height: 76px; padding-right: 84px; }
+/* El dibujo de la seccion acompaña al titulo */
+.es-golf .saludo::after {
+  content: ''; position: absolute; right: -4px; bottom: -8px; width: 86px; height: 86px;
+  background: url('__DIBUJO_INICIO__') center / contain no-repeat;
+}
+.es-golf .saludo .disco, .es-golf .saludo a > * { outline: 2.5px solid var(--g-trazo); border-radius: 50%; }
+.es-golf .en-juego { color: var(--g-trazo); box-shadow: var(--g-pulso); }
+.es-golf .en-juego .g-rotulo span { color: #24476f; }
+.es-golf .en-juego strong { font-size: 34px; }
+.es-golf .en-juego .marcha { display: inline-block; padding: 2px 12px; border: 2px solid var(--g-trazo); border-radius: 999px; background: #fff; color: var(--g-trazo); }
+.es-golf .en-juego .juegos { color: var(--g-trazo); font-weight: 600; }
+.es-golf .seguir { border: 2px solid var(--g-trazo); background: var(--g-sol); color: var(--g-trazo); box-shadow: 0 3px 0 var(--g-trazo); font-family: var(--g-titular); }
+.es-golf .partidas a { box-shadow: var(--g-sombra); }
+.es-golf .partidas .marcha { color: var(--g-bosque); }
+.es-golf .fila strong { font-family: var(--g-titular); font-size: 21px; }

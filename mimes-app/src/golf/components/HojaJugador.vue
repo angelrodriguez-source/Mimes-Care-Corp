@@ -82,7 +82,7 @@ function soltar(frase: Frase) {
               </RouterLink>
             </li>
             <li>
-              <RouterLink @click="cerrar" :to="{ name: 'golf-numeros', query: { jugador: jugador.id } }"><span><IconoLinea nombre="barras" :lado="20" /> Sus números</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
+              <RouterLink @click="cerrar" :to="{ name: 'golf-numeros', query: { jugador: jugador.id } }"><span><IconoLinea nombre="barras" :lado="20" /> Sus estadísticas</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
             </li>
           </ul>
         </template>
@@ -92,7 +92,7 @@ function soltar(frase: Frase) {
               <RouterLink @click="cerrar" :to="{ name: 'golf-yo' }"><span><IconoLinea nombre="persona" :lado="20" /> Tu perfil</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
             </li>
             <li>
-              <RouterLink @click="cerrar" :to="{ name: 'golf-numeros', query: { jugador: jugador.id } }"><span><IconoLinea nombre="barras" :lado="20" /> {{ soyYo ? 'Tus números' : 'Sus números' }}</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
+              <RouterLink @click="cerrar" :to="{ name: 'golf-numeros', query: { jugador: jugador.id } }"><span><IconoLinea nombre="barras" :lado="20" /> {{ soyYo ? 'Tus estadísticas' : 'Sus estadísticas' }}</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
             </li>
           </ul>
           <p v-if="!soyYo" class="g-ayuda nota">{{ jugador.invitado ? 'No tiene cuenta: no se le puede escribir.' : 'Ya no está en la peña: no recibe mensajes.' }}</p>

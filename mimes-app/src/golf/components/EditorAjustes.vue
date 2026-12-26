@@ -39,7 +39,7 @@ function anadirConcurso() {
     <div class="g-opciones">
       <button v-for="t in TIPOS" :key="t.valor" type="button" :aria-pressed="(ajustes.tipo ?? 'normal') === t.valor" @click="cambiar({ tipo: t.valor })">{{ t.texto }}</button>
     </div>
-    <p v-if="ajustes.tipo && ajustes.tipo !== 'normal'" class="g-ayuda">No cuenta para ligas, números ni hándicap.</p>
+    <p v-if="ajustes.tipo && ajustes.tipo !== 'normal'" class="g-ayuda">No cuenta para ligas, estadísticas ni hándicap.</p>
   </div>
 
   <div v-if="CIEGOS.length > 1" role="group" aria-label="Final a ciegas">

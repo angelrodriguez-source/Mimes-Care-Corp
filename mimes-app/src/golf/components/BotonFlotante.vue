@@ -62,7 +62,7 @@ function conTeclado(e: KeyboardEvent) {
   <!-- El hueco por el que se mueve: la pantalla menos sus bordes y la barra de abajo -->
   <div ref="hueco" class="hueco">
     <button
-      type="button" class="flotante" :class="{ arrastrando }" :style="{ left: `${sitio.x * 100}%`, top: `${sitio.y * 100}%` }"
+      type="button" class="flotante" :class="[cual, { arrastrando }]" :style="{ left: `${sitio.x * 100}%`, top: `${sitio.y * 100}%` }"
       :aria-label="nombre" :aria-haspopup="abreHoja ? 'dialog' : undefined" title="Arrástralo para cambiarlo de sitio"
       @pointerdown="coger" @pointermove="llevar" @pointerup="soltar" @pointercancel="soltar" @click="tocar" @keydown="conTeclado"
     >
@@ -108,6 +108,8 @@ function conTeclado(e: KeyboardEvent) {
   -webkit-touch-callout: none;
   transition: box-shadow 0.15s, scale 0.15s;
 }
+/* El caddy lleva su dibujo: fondo claro y un aro, para que se le vea sobre cualquier cosa */
+.flotante.caddy { width: 64px; height: 64px; border: 3px solid #fff; background: #fdf6e3; }
 .flotante:active { scale: 0.96; }
 .flotante.arrastrando { scale: 1.08; box-shadow: 0 14px 30px rgb(8 48 31 / 40%); cursor: grabbing; }
 .flotante:focus-visible { outline: 3px solid var(--g-bosque-hondo); outline-offset: 3px; }

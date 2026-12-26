@@ -183,7 +183,7 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   montarse, o se fuerza con `fijo`. Quien sigue una partida desde fuera no tiene hoja.
   Es un `span` con papel de boton, no un `button`: asi no se repinta al saber donde ha caido.
 - **Las tarjetas de «Peña»** llevan abajo «Mensajes» (con los privados sin leer), el
-  😈 😇 que abre la hoja y «Numeros». El chat del grupo sigue arriba.
+  😈 😇 que abre la hoja y «Estadisticas». El chat del grupo sigue arriba.
 - **La conversacion vuelve a donde se estaba**: su flecha deshace el camino, y solo va a
   «Peña» si se entro directo por la direccion.
 - **Un pique** es un mensaje para alguien con una frase y su emoticono, de clase
@@ -242,12 +242,13 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
 ## El boton flotante: el (+) de cada seccion
 
 - **Que es**. En cada pantalla con barra hay un (+) redondo que flota (`components/BotonMas.vue`)
-  y añade lo que toca en ella. Con una sola cosa que añadir, la hace al tocarlo; con varias,
-  abre una hoja para elegir (y, si hace falta, una segunda eleccion: a quien).
+  y añade lo que toca en ella. Siempre abre una hoja para elegir, aunque de momento solo haya
+  una cosa: se usa igual en todas las pantallas y la lista ira creciendo. Si hace falta, hay
+  una segunda eleccion (a quien).
 
   | Pantalla | Lo que añade |
   |---|---|
-  | Inicio y Numeros | una partida |
+  | Inicio y Estadisticas | una partida |
   | Campos | un campo |
   | Ligas / Retos | una liga / un reto (abre su ficha y la trae a la vista) |
   | Peña | una foto en el muro, un mensaje en el chat, algo para un jugador (su hoja: mensaje, insulto o halago) y, quien lleva la lista, un jugador |
@@ -296,10 +297,25 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   cuartos de su palo mas corto es un golpe a medias; a 15 m o menos, a patear. El driver solo
   sale en la salida: sin golpes apuntados en el hoyo y sin haberle comido un buen trozo (por lo
   que mide el hoyo o, sin saberlo, por su par).
-- **El dibujo** del caddy es provisional (`components/DibujoCaddy.vue`): al llegar el definitivo
-  se cambia ahi y sale en el boton y en la hoja.
+- **El dibujo** del caddy (`components/DibujoCaddy.vue`): en el boton sale solo la cara (de
+  cuerpo entero no se le veria) y en la hoja, entero. Ver «Los dibujos».
 - No sabe de viento, desnivel ni obstaculos, y no aprende las distancias de lo que se juega
   (ver pendientes).
+
+## Los dibujos (barra de abajo y caddy)
+
+- Los ha hecho el dueño de la app: uno por seccion de la barra (Inicio, Campos, Ligas,
+  Estadisticas, Peña, Yo) y el caddy. Los maestros (PNG de 512 px con fondo transparente)
+  estan en `design/golf/iconos/`; la copa se llama `partidas.png` y es la de «Ligas».
+- La app usa copias ligeras en WebP (`src/golf/assets/dibujos/`): 114 px para la barra (se
+  pintan a 36), el caddy entero a 300 y su cara recortada a 216 para el boton. Si cambia un
+  maestro, se rehacen esas copias con el mismo tamaño y nombre.
+- Entran en la copia sin conexion: `vite.config.ts` añade al precache los `.webp` que importan
+  las pantallas de golf.
+- La barra es clara: los dibujos llevan el trazo oscuro y sobre el verde hondo se perdian. La
+  seccion en la que se esta sale a todo color y algo mas grande; las demas, un poco apagadas.
+- La seccion «Numeros» se llama ahora **«Estadisticas»** en todo lo que se lee. Por dentro
+  (ruta `golf-numeros`, `NumerosView.vue`, `cuentaParaNumeros`) conserva el nombre.
 
 ## Avisos de mensajes nuevos (notificaciones push)
 

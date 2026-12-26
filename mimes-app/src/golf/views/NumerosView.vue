@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** NumerosView.vue — Los numeros de un jugador: handicap amistoso, racha, palmares y como juega. */
+/** NumerosView.vue — Las estadisticas («Estadísticas» en la barra) de un jugador: handicap amistoso, racha, palmares y como juega. */
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useGolfStore } from '../stores/golfStore'
@@ -86,7 +86,7 @@ const cifras = computed(() => {
   <header class="quien">
     <FichaJugador v-if="jugador" :ids="jugador" :lado="52" />
     <div>
-      <h1 class="g-titulo">Números</h1>
+      <h1 class="g-titulo">Estadísticas</h1>
       <select v-model="jugador" class="de" aria-label="Jugador" @change="usado = false">
         <option v-for="j in store.datos.jugadores" :key="j.id" :value="j.id">{{ j.apodo }}{{ j.id === golf.identidad?.id ? ' (tú)' : '' }}</option>
       </select>
@@ -179,7 +179,7 @@ const cifras = computed(() => {
     <p class="g-ayuda nota">De los golpes apuntados uno a uno: junto al palo, cuántos; a la derecha, los que acabaron en calle, en green o dentro.</p>
   </template>
 
-  <p v-if="!e.partidas" class="g-tarjeta vacia">Cuando {{ store.apodo(jugador) }} cierre su primera partida, aquí saldrán sus números.</p>
+  <p v-if="!e.partidas" class="g-tarjeta vacia">Cuando {{ store.apodo(jugador) }} cierre su primera partida, aquí saldrán sus estadísticas.</p>
   <BotonMas :acciones="mas" />
 </template>
 

@@ -39,7 +39,7 @@ export const PASOS: PasoGuia[] = [
   },
   {
     titulo: 'El botón (+)',
-    texto: 'Está en cada pantalla y añade lo que toca en ella: una partida, un campo, una liga, un mensaje, una foto. ¿Estorba donde está? Arrástralo: se queda donde lo sueltes.',
+    texto: 'Está en cada pantalla: tócalo y elige lo que quieres añadir en ella (una partida, un campo, una liga, un mensaje, una foto). ¿Estorba donde está? Arrástralo: se queda donde lo sueltes.',
     ruta: { name: 'golf-inicio' },
     foco: 'button.flotante',
     prueba: 'arrástralo a otro sitio de la pantalla.',
@@ -135,7 +135,7 @@ export const PASOS: PasoGuia[] = [
     prueba: 'crea uno con el (+).',
   },
   {
-    titulo: 'Tus números',
+    titulo: 'Tus estadísticas',
     texto: 'Un hándicap amistoso calculado con vuestras vueltas, la racha, cómo acabas los hoyos y, si apuntas golpe a golpe, qué haces con cada palo.',
     ruta: { name: 'golf-numeros' },
     foco: 'section.g-panel',
@@ -186,7 +186,7 @@ export const QUE_SE_VE: { icono: NombreIcono; titulo: string; texto: string }[] 
   { icono: 'copa', titulo: 'Jugar a algo', texto: '34 formatos, varios a la vez, con sus cuentas.' },
   { icono: 'camara', titulo: 'Momentos', texto: 'Fotos unidas a cada hoyo, para toda la peña.' },
   { icono: 'diana', titulo: 'Ligas y retos', texto: 'Clasificaciones, metas con fecha e insignias.' },
-  { icono: 'barras', titulo: 'Números', texto: 'Hándicap amistoso, rachas y qué haces con cada palo.' },
+  { icono: 'barras', titulo: 'Estadísticas', texto: 'Hándicap amistoso, rachas y qué haces con cada palo.' },
   { icono: 'nube', titulo: 'Sin cobertura', texto: 'Todo se guarda en el móvil y sube cuando vuelve.' },
 ]
 

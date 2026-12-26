@@ -1,23 +1,22 @@
 <script setup lang="ts">
 /**
- * BotonMas.vue — El (+) flotante de cada pantalla: añade lo que toca en ella
- * (una partida, un campo, un mensaje...). Con una sola cosa, la hace; con
- * varias, abre una hoja para elegir.
+ * BotonMas.vue — El (+) flotante de cada pantalla: abre una hoja con lo que se
+ * puede añadir en ella (una partida, un campo, un mensaje...). La abre siempre,
+ * aunque solo haya una cosa: en todas las pantallas se usa igual y la lista crece.
  */
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { AccionMas } from '../utils/botonMas'
 import BotonFlotante from './BotonFlotante.vue'
 import HojaInferior from './HojaInferior.vue'
 import IconoLinea from './IconoLinea.vue'
 
-const props = defineProps<{ acciones: AccionMas[] }>()
+defineProps<{ acciones: AccionMas[] }>()
 const router = useRouter()
 
 const abierta = ref(false)
 /** Lo elegido que aun pide otra eleccion (a quien, por ejemplo) */
 const dentro = ref<AccionMas | null>(null)
-const unica = computed(() => (props.acciones.length === 1 && !props.acciones[0]!.entre ? props.acciones[0]! : null))
 
 function lanzar(accion: AccionMas) {
   if (accion.entre) {
@@ -30,14 +29,13 @@ function lanzar(accion: AccionMas) {
 }
 
 function tocar() {
-  if (unica.value) return lanzar(unica.value)
   dentro.value = null
   abierta.value = true
 }
 </script>
 
 <template>
-  <BotonFlotante v-if="acciones.length" cual="mas" :nombre="unica?.texto ?? 'Añadir'" :abre-hoja="!unica" @tocar="tocar">
+  <BotonFlotante v-if="acciones.length" cual="mas" nombre="Añadir" abre-hoja @tocar="tocar">
     <IconoLinea nombre="mas" :lado="30" />
   </BotonFlotante>
 

@@ -62,7 +62,7 @@ function pausar(si: boolean) {
     <button class="opcion fuerte" :disabled="dudas > 0" @click="terminar">
       <IconoLinea nombre="hecho" />
       <span><strong>{{ faltan ? 'Terminar con lo jugado' : 'Terminar la partida' }}</strong>
-        <small>Se cierra, pasa al historial y cuenta para ligas y números. Se puede reabrir.</small></span>
+        <small>Se cierra, pasa al historial y cuenta para ligas y estadísticas. Se puede reabrir.</small></span>
     </button>
     <button v-if="pausada" class="opcion" @click="pausar(false)">
       <IconoLinea nombre="reanudar" />

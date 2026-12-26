@@ -90,7 +90,7 @@ const sinLeer = computed(() => Object.fromEntries(mensajes.hilos.map(h => [h.hil
           </RouterLink>
           <button type="button" :aria-label="`Insultar o halagar a ${j.apodo}`" @click="verJugador(j.id)"><span aria-hidden="true">😈 😇</span></button>
         </template>
-        <RouterLink :to="{ name: 'golf-numeros', query: { jugador: j.id } }">{{ j.yo ? 'Tus números' : 'Números' }} <IconoLinea nombre="adelante" :lado="16" /></RouterLink>
+        <RouterLink :to="{ name: 'golf-numeros', query: { jugador: j.id } }">{{ j.yo ? 'Tus estadísticas' : 'Estadísticas' }} <IconoLinea nombre="adelante" :lado="16" /></RouterLink>
       </div>
     </li>
   </ul>
