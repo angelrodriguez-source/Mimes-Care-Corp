@@ -1,6 +1,10 @@
 campos.json y greens-v1.json — bases de datos derivadas de OpenStreetMap
 Generadas el 2026-12-26 con campos-golf.sh (consultas Overpass de
-leisure=golf_course, golf=hole y golf=green).
+leisure=golf_course, golf=hole y golf=green) y los greens de
+datos/greens-aportados.json, que salen del mismo mapa y se han contrastado
+con la tarjeta del campo. Los de algun campo se han situado a mano sobre
+la ortofoto del PNOA (CC BY 4.0, cedido por (c) Instituto Geografico Nacional
+de Espana).
 
 Contiene informacion de OpenStreetMap (https://www.openstreetmap.org/), que se
 ofrece aqui bajo la Open Database License (ODbL) 1.0:
