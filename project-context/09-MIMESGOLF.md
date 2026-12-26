@@ -97,6 +97,23 @@ mes y cuando cambia el guion): consulta Overpass, limpia duplicados y minigolf, 
 - Sin catalogo (aun no generado, o sin red) todo sigue funcionando: se puede guardar como
   sitio del campo el punto donde esta el movil.
 
+## Guia de uso
+
+`#/guia` (`GuiaView`) es un recorrido de ejemplo por toda la app, publico, enlazado
+desde la portada, el inicio vacio y «Yo». Cada paso es una captura real con marcas
+numeradas y su explicacion al lado.
+
+- El texto esta en `golf/guia/contenido.ts` (capitulos → pasos → `marcas`).
+- Las capturas (`public/guia/*.webp`, 780×1520) y la posicion de cada numero
+  (`golf/guia/marcas.json`, en % de la captura) salen juntas del recorrido
+  automatico de la interfaz, que mide donde esta cada elemento señalado. Ese
+  recorrido necesita un Postgres local y aun no esta en el repo.
+- `__tests__/guia.spec.ts` comprueba que cada paso tiene su captura y que los
+  numeros de la imagen cuadran con las explicaciones.
+- Si cambia una pantalla, su captura se queda vieja: hay que regenerarla. Las
+  capturas no se precargan para usarse sin cobertura.
+- Los datos de las capturas son de mentira (Ana, Luis, Eva, Primo, «Campo de Prueba»).
+
 ## Seguir una partida en directo
 
 Desde «Marcador», quien juega pide un enlace («Que la sigan en directo») y lo manda por

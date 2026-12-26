@@ -23,7 +23,8 @@ Ya publicado: motor de 34 formatos con varios juegos por partida, rediseno,
 pantalla de juego con confirmar hoyo y deshacer, perfil, peña con cara a cara,
 administracion de la lista de correos, campos por ubicacion, distancia al green,
 handicap amistoso, racha y palmares, exportar los golpes a CSV y el enlace para
-seguir una partida en directo sin cuenta (v21).
+seguir una partida en directo sin cuenta (v21). Tambien la guia de uso (`#/guia`): un
+recorrido de ejemplo con capturas reales y cada cosa señalada con su numero.
 
 Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
 estan corregidos, cada uno con su prueba: quien llega tarde ya no reabre los hoyos
@@ -53,6 +54,8 @@ tapan de mas antes que ensenar de mas.
 - [ ] Con el nivel «completo» la salida se marca en la fila; penalidad y bunker siguen en el detalle
 - [ ] `golf_crear_invitado` no mira en el servidor si el nombre ya existe (la app reutiliza al
   que ya se llama asi; haria falta una migracion para cerrarlo tambien por la API)
+- [ ] El recorrido automatico que genera las capturas de la guia no esta en el repo: si
+  cambia una pantalla, la captura se queda vieja hasta regenerarla
 - [ ] Las rayas de quien llega tarde cuentan como hoyos jugados en «Numeros» (le bajan la
   media de esa vuelta). Distinguirlas de «levanto la bola» pide guardar el motivo de la raya
 - [ ] El enlace en directo no caduca solo: vale hasta que alguien de la partida lo anula o

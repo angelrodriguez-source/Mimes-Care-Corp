@@ -145,6 +145,9 @@ async function salir() {
       <li v-if="golf.esAdmin">
         <RouterLink :to="{ name: 'golf-admin' }"><span><IconoLinea nombre="escudo" :lado="20" /> Administración</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
       </li>
+      <li>
+        <RouterLink :to="{ name: 'golf-guia' }"><span><IconoLinea nombre="info" :lado="20" /> Cómo se usa</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
+      </li>
       <li><button @click="guardarCopia"><span><IconoLinea nombre="tarjeta" :lado="20" /> Guardar una copia de todo</span></button></li>
       <li><button @click="guardarGolpes"><span><IconoLinea nombre="barras" :lado="20" /> Golpes para hoja de cálculo</span></button></li>
       <li><button @click="salir"><span><IconoLinea nombre="salir" :lado="20" /> Cerrar sesión</span></button></li>

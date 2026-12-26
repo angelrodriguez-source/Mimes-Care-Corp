@@ -26,6 +26,13 @@ const router = createRouter({
       meta: { golf: true },
     },
     {
+      // Como se usa: publica, para ensenarla tambien a quien aun no ha entrado
+      path: '/guia',
+      name: 'golf-guia',
+      component: () => import('../golf/views/GuiaView.vue'),
+      meta: { golf: true },
+    },
+    {
       // Seguir una partida con su enlace: sin cuenta y en solo lectura
       path: '/ver/:enlace',
       name: 'golf-ver',

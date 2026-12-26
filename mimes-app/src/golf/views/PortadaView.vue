@@ -68,6 +68,7 @@ async function entrar() {
         {{ ocupado ? 'Un momento…' : golf.identidad ? `Entrar como ${golf.identidad.apodo}` : 'Entrar con Google' }}
       </button>
       <p class="nota">Solo para jugadores invitados.</p>
+      <RouterLink :to="{ name: 'golf-guia' }" class="g-enlace guia">Cómo se usa</RouterLink>
     </section>
 
     <RouterLink :to="{ name: 'login' }" class="mimes">
@@ -107,6 +108,7 @@ async function entrar() {
 .acceso .g-boton { width: 100%; margin-top: 16px; }
 .lema { font-size: 20px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .nota { margin-top: 10px; color: var(--g-tinta-suave); font-size: 15px; text-align: center; }
+.guia { display: flex; justify-content: center; }
 
 .aviso {
   margin-top: 14px;

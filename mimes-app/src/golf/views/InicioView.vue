@@ -130,7 +130,10 @@ const plantillas = computed(() => golf.identidad?.perfil?.plantillas ?? [])
       </RouterLink>
     </li>
   </ul>
-  <p v-else class="g-ayuda">Aquí quedarán las partidas que cerréis.</p>
+  <template v-else>
+    <p class="g-ayuda">Aquí quedarán las partidas que cerréis.</p>
+    <RouterLink :to="{ name: 'golf-guia' }" class="g-enlace">¿Primera vez? Mira cómo se usa</RouterLink>
+  </template>
   <button v-if="cerradas.length > mostrar" class="g-enlace" @click="mostrar += POR_PAGINA">Ver más</button>
 
   <h2 class="g-rotulo">Campos <RouterLink :to="{ name: 'golf-campo' }" class="g-enlace anadir">Añadir</RouterLink></h2>
