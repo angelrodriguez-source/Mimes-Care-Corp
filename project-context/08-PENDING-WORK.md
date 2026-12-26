@@ -65,7 +65,8 @@ por pantalla y orden de trabajo en [11-MIMESGOLF-ESTILO.md](11-MIMESGOLF-ESTILO.
 boceto, en `design/golf/estilo-vivo.css`. Ya hecho de ese cambio: los dibujos del dueño
 en la barra de abajo (ahora clara) y en el caddy, y «Numeros» pasa a llamarse «Estadisticas».
 - [ ] Hacer el cambio de aspecto (esperando el visto bueno a la propuesta)
-- [ ] El logo de entrada y el icono de la app, en el estilo de los dibujos
+- [ ] El logo de la portada (entrar), en el estilo de los dibujos: el icono de la app
+  instalada ya es la bola; la portada sigue con la bola y la cerveza de antes
 
 Sin tocar la base de datos, despues de la v27: **el (+) flotante** en cada seccion (añade
 lo que toca en la pantalla: partida, campo, liga, reto, foto, mensaje, jugador; se arrastra

@@ -314,6 +314,12 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   las pantallas de golf.
 - La barra es clara: los dibujos llevan el trazo oscuro y sobre el verde hondo se perdian. La
   seccion en la que se esta sale a todo color y algo mas grande; las demas, un poco apagadas.
+- **El icono de la app instalada** es el dibujo de «Inicio» (la bola) sobre cielo y cesped. Lo
+  genera `design/golf/icono-app.py` en `mimes-app/public/`: `icon-180` (iPhone), `icon-192` e
+  `icon-512`, `icon-maskable-512` (Android lo recorta en circulo: el dibujo va mas pequeño) y
+  `favicon.ico`. `icon.svg` (la bola con la cerveza) queda solo como logo de la portada.
+  En un iPhone el icono no cambia solo: hay que quitar la app de la pantalla de inicio y
+  volver a añadirla; en Android se actualiza al cabo de un tiempo.
 - La seccion «Numeros» se llama ahora **«Estadisticas»** en todo lo que se lee. Por dentro
   (ruta `golf-numeros`, `NumerosView.vue`, `cuentaParaNumeros`) conserva el nombre.
 
