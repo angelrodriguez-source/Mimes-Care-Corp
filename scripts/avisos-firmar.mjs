@@ -28,8 +28,16 @@ const HORAS = 20
 /** A quien escribir si nuestros avisos dan guerra: lo piden los servicios. La web, no un correo */
 const CONTACTO = process.env.AVISOS_CONTACTO || 'https://angelrodriguez-source.github.io/Mimes-Care-Corp/'
 
-const sql = (consulta, entrada) => execFileSync('psql', [DB, '-qAtX', '-v', 'ON_ERROR_STOP=1', ...(entrada === undefined ? ['-c', consulta] : ['-f', '-'])],
-  { input: entrada, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'] }).trim()
+function sql(consulta, entrada) {
+  try {
+    return execFileSync('psql', [DB, '-qAtX', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=terse', ...(entrada === undefined ? ['-c', consulta] : ['-f', '-'])],
+      { input: entrada, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'] }).trim()
+  } catch (e) {
+    // El error de Node lleva la orden entera, con la cadena de conexion: no se imprime
+    console.error(`ERROR: psql ha fallado (codigo ${e.status ?? '?'})`)
+    process.exit(1)
+  }
+}
 const lit = texto => `'${String(texto).replace(/'/g, "''")}'`
 const b64 = dato => Buffer.from(dato).toString('base64url')
 

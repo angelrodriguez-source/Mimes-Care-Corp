@@ -73,6 +73,16 @@ o desde el recordatorio de «Peña». Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.
   estan los de Chrome/Edge/Android, Firefox, Safari/iOS y Windows.
 - Si el secret `SUPABASE_DB_URL` deja de valer, las firmas caducan en 20 h y los avisos
   dejan de salir (los mensajes siguen).
+- Comprobar en el panel de Supabase (Settings → API → «Exposed schemas») que el esquema
+  `net` no esta expuesto: pg_net da permisos amplios sobre sus tablas y desde aqui no se ve.
+- `utils/avisos.ts` y el texto de la notificacion (`redactar`, en `sw/sw.js`) no tienen
+  pruebas unitarias; los cubre el recorrido en navegador.
+- `p256dh` y `auth` se guardan sin usarse: son para el dia que el aviso lleve contenido cifrado.
+
+Una revision independiente de los avisos (sin fallos graves) encontro que el secreto del
+navegador seguia valiendo al cambiar el correo de una ficha, que cerrar sesion desde Mimes
+Care Corp no los apagaba, que el aviso de prueba no tenia limite real y que una caida del
+servidor podia hacer borrar una suscripcion sana. Corregido, con sus pruebas.
 
 Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
 estan corregidos, cada uno con su prueba: quien llega tarde ya no reabre los hoyos
@@ -133,8 +143,8 @@ rechazada por falta de sitio se puede reintentar.
 - [ ] A distancia, a quien se apunta se elige cada vez que se entra en «Apuntar» (no se recuerda)
 - [ ] Cambiar una partida empezada entre «juntos» y «a distancia» no pide confirmacion
 - [ ] La licencia federativa solo la pone cada uno en su perfil; el admin la ve pero no la edita
-- [ ] Mensajes: no avisan con la app cerrada (notificaciones push) ni llevan fotos; llegan
-  al abrir la app, al volver a ella y cada minuto (cada 12 s con la conversacion abierta)
+- [ ] Mensajes: no llevan fotos. Con la app abierta llegan al abrirla, al volver a ella y cada
+  minuto (cada 12 s con la conversacion abierta); con la app cerrada, por los avisos
 - [ ] Mensajes: no se pueden editar, solo borrar; a un invitado (sin cuenta) no se le escribe
 - [ ] Insultos y halagos: una frase de la lista no se edita (se quita y se pone otra); el
   emoticono no se comprueba que sea un emoticono de verdad, solo que no sean letras ni cifras

@@ -116,7 +116,10 @@ async function queHay() {
 /** Titulo, texto y conversacion de la notificacion */
 function redactar(hay) {
   if (hay?.prueba) return { titulo: 'MimesGolf', texto: 'Los avisos funcionan en este móvil 👍', hilo: PENA }
-  if (!hay?.n) return { titulo: 'MimesGolf', texto: 'Tienes mensajes nuevos', hilo: PENA }
+  // No se ha podido preguntar: algo hay, aunque no se sepa que
+  if (!hay) return { titulo: 'MimesGolf', texto: 'Tienes mensajes nuevos', hilo: PENA }
+  // Ya lo ha leido en otro movil, o lo han borrado: el aviso hay que ensenarlo igual
+  if (!hay.n) return { titulo: 'MimesGolf', texto: 'Estás al día: no te queda nada por leer', hilo: PENA }
   const mas = hay.n > 1 ? `\n(y ${hay.n - 1} más sin leer)` : ''
   if (hay.clase) {
     const hace = hay.clase === 'insulto' ? 'insulta' : 'halaga'
@@ -127,9 +130,15 @@ function redactar(hay) {
   return { titulo: `${hay.de}${donde}`, texto: `${hay.texto}${mas}`, hilo: hay.hilo }
 }
 
+/** Las ventanas de esta app (en el mismo dominio puede haber otras webs) */
+async function ventanasDeLaApp() {
+  const todas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  return todas.filter((v) => v.url.startsWith(self.registration.scope))
+}
+
 async function avisar() {
   const hay = await queHay().catch(() => null)
-  const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  const ventanas = await ventanasDeLaApp()
   // Con la app abierta, que se ponga al dia ya
   ventanas.forEach((v) => v.postMessage('MENSAJES'))
   const delante = ventanas.some((v) => v.visibilityState === 'visible')
@@ -140,7 +149,7 @@ async function avisar() {
     tag: ETIQUETA,
     // Con la app delante no hace falta que suene: ya se esta viendo
     renotify: !delante,
-    silent: delante,
+    silent: delante || hay?.n === 0,
     icon: './icon-192.png',
     badge: './icon-192.png',
     lang: 'es',
@@ -154,9 +163,10 @@ self.addEventListener('push', (event) => {
 
 /** Abre la conversacion de un aviso: en la app ya abierta, o en una nueva */
 async function abrirAviso(hilo) {
-  const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-  const abierta = ventanas.find((v) => v.url.startsWith(self.registration.scope))
+  const [abierta] = await ventanasDeLaApp()
   if (!abierta) return self.clients.openWindow(`./#/golf/mensajes${hilo === PENA ? '' : `/${hilo}`}`)
+  // La app cambia de pantalla ella sola, este en la que este: aqui no se sabe cual es
+  // (la direccion que se ve de la ventana es la de cuando se cargo)
   await abierta.focus().catch(() => {})
   abierta.postMessage({ abrir: hilo })
 }

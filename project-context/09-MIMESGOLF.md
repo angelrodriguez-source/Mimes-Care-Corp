@@ -163,7 +163,8 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   grupo. En el servidor queda la fila sin texto, para que desaparezca tambien de los
   demas moviles. No hay edicion.
 - **Limites**: 500 caracteres por mensaje y 300 mensajes por jugador y dia.
-- No hay avisos con la app cerrada (notificaciones push), ni fotos en los mensajes.
+- Con la app cerrada avisan las notificaciones (ver «Avisos de mensajes nuevos», mas abajo). Los
+  mensajes no llevan fotos.
 - **Privado no es cifrado**. El texto esta en la base de datos tal cual: lo lee quien
   tenga acceso a Supabase. Y quien administra la lista de correos podria, cambiando el
   correo de la ficha de un jugador por otro suyo, entrar como el y leer sus privados (lo
@@ -229,8 +230,10 @@ Sin servidor propio: los manda la base de datos. Las piezas, en orden:
    etiqueta). Si no puede preguntar, avisa igual sin detalle: un aviso que no enseña nada
    hace que el navegador retire el permiso. Con la app delante suena en silencio y la app
    se pone al dia al momento.
-4. **Tocar el aviso** abre esa conversacion, en la app ya abierta o en una nueva. Al leer,
-   la app recoge el aviso y el numero del icono (`recoger`).
+4. **Tocar el aviso** abre esa conversacion: en la app ya abierta, este en la pantalla
+   que este (golf, la portada o Mimes Care Corp: lo escucha el router, porque el service
+   worker no sabe en cual esta), o en una nueva. Al leer, la app recoge el aviso y el
+   numero del icono (`recoger`).
 
 Lo que conviene saber:
 
@@ -247,12 +250,24 @@ Lo que conviene saber:
   la base (https y el dominio exacto de cada servicio): una direccion a cualquier otro
   sitio no se admite. Un servicio nuevo hay que añadirlo ahi y en `golf_avisos_origenes`.
 - **Cambiar de cuenta en el mismo movil**: al entrar (`repasar`) la suscripcion de otra
-  cuenta se quita; al cerrar sesion desde «Yo», tambien. Como mucho diez navegadores por
-  jugador.
+  cuenta se quita; al cerrar sesion, tambien, se cierre desde «Yo» o desde Mimes Care
+  Corp (`apagar`), y si la sesion se va sola el navegador se da de baja por su lado
+  (`soltarAqui`). Como mucho diez navegadores por jugador.
+- **La suscripcion es de quien entra con el correo de la ficha**. Si el administrador
+  cambia ese correo o da de baja al jugador, sus navegadores se sueltan
+  (`golf_avisos_soltar`): quien entraba antes deja de recibir y su secreto de abrir nada.
+  Quien entre despues se apunta de nuevo.
 - **iPhone**: solo hay avisos con la app puesta en la pantalla de inicio (y iOS 16.4 o
   mas). La tarjeta lo explica cuando toca.
-- **«Enviarme un aviso de prueba»** hace el camino entero (base → servicio → movil); de
-  tarde en tarde, para no abusar.
+- **«Enviarme un aviso de prueba»** hace el camino entero (base → servicio → movil). Por
+  jugador, una cada diez segundos y veinte al dia (`golf_avisos_pruebas`): la base no se
+  pone a llamar sin freno, que el servicio podria vetar la clave de toda la peña.
+- **Un servicio que aun no tiene firma** (un navegador de un servicio que nadie usaba,
+  como cada region de Windows) no recibe hasta la siguiente pasada del trabajo, 4 h como
+  mucho. La prueba dice que no ha salido.
+- **pg_net renumera sus peticiones tras una caida del servidor**. Por eso el apunte de
+  cada llamada se pisa con la de ahora y la limpieza solo cree una respuesta posterior a
+  su llamada: una direccion sana no se borra por la respuesta de otra.
 - **No se puede probar de punta a punta en CI**: el servicio de avisos de verdad queda
   fuera. Lo que se prueba: los permisos y a quien se avisa con un pg_net de mentira
   (`supabase/tests/golf_avisos.sql`) y, a mano, con pg_net de verdad contra un servidor

@@ -8,7 +8,6 @@ import { useMensajesStore } from '../stores/mensajesStore'
 import { useMomentosStore } from '../stores/momentosStore'
 import { AVISO_DESHACER, usePartidasStore } from '../stores/partidasStore'
 import { explicarFallo } from '../services/golfService'
-import { PENA } from '../logica/mensajes'
 import { escuchar, recoger, repasar } from '../utils/avisos'
 import { guardarDestino } from '../utils/destino'
 import { EN_EJEMPLO } from '../guia/modo'
@@ -76,18 +75,18 @@ function alVolver() {
   void mensajes.alDia()
 }
 
-// Los avisos: al tocar uno se abre su conversacion, y con la app abierta sirven para ponerse al dia ya
+// Los avisos: con la app abierta sirven para ponerse al dia ya (tocar uno lo atiende el router)
 let dejarDeOir = () => {}
-const abrirHilo = (hilo: string) => router.push({ name: 'golf-mensajes', params: hilo === PENA ? {} : { hilo } })
-// Leido todo, se recogen las notificaciones; y el icono de la app lleva la cuenta
-watch(() => mensajes.sinLeer, n => void recoger(n), { immediate: true })
+// Leido todo, se recogen las notificaciones; y el icono de la app lleva la cuenta.
+// En el recorrido de ejemplo no: sus mensajes son de mentira y los avisos, los de verdad
+if (!EN_EJEMPLO) watch(() => mensajes.sinLeer, n => void recoger(n), { immediate: true })
 
 onMounted(() => {
   void partidas.sincronizar()
   void mensajes.alDia()
   if (!EN_EJEMPLO) {
     if (golf.identidad) void repasar(golf.identidad.id)
-    dejarDeOir = escuchar(() => void mensajes.alDia(), abrirHilo)
+    dejarDeOir = escuchar(() => void mensajes.alDia())
   }
   reloj = setInterval(mirar, CADA_MS)
   window.addEventListener('online', reintentar)

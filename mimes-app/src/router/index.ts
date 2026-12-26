@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import { useUserStore } from '../stores/userStore'
 import { useGolfStore } from '../golf/stores/golfStore'
 import { consumirDestino } from '../golf/utils/destino'
+import { PENA } from '../golf/logica/mensajes'
 
 /**
  * Dos apps en un mismo sitio:
@@ -134,5 +135,15 @@ router.afterEach((to) => {
   document.title = golf ? 'MimesGolf' : 'Mimes Care Corp'
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', golf ? '#0d4a33' : '#5c6bc0')
 })
+
+// Tocar un aviso de mensajes nuevos con la app abierta: el service worker dice que
+// conversacion abrir. Se escucha aqui y no dentro de golf porque la app puede estar en
+// la portada o en Mimes Care Corp, y el service worker no sabe en que pantalla esta
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (e: MessageEvent) => {
+    const hilo: unknown = e.data?.abrir
+    if (typeof hilo === 'string') void router.push({ name: 'golf-mensajes', params: hilo === PENA ? {} : { hilo } })
+  })
+}
 
 export default router

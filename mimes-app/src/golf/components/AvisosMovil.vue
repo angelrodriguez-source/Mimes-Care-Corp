@@ -37,27 +37,39 @@ const PEGAS: Partial<Record<Avisos, string>> = {
 const pega = computed(() => (avisos.value ? PEGAS[avisos.value] : undefined))
 const visible = computed(() => (props.breve ? !despachado.value && (avisos.value === 'apagado' || avisos.value === 'instalar') : avisos.value !== null))
 
+/** Mientras dura, los botones no admiten otro toque; y si algo salta, no se quedan cogidos */
+async function ocupando(hacer: () => Promise<void>) {
+  ocupado.value = true
+  try {
+    await hacer()
+  } catch {
+    nota.value = 'No se ha podido. Prueba de nuevo.'
+  } finally {
+    ocupado.value = false
+  }
+}
+
 async function cargar() {
+  // El recordatorio ya despachado no pregunta nada
+  if (props.breve && despachado.value) return
   const estado = await mirar()
   avisos.value = estado.avisos
   soloMios.value = estado.soloMios
 }
 
 async function activar() {
-  ocupado.value = true
   nota.value = ''
-  // El permiso se pide dentro de `encender`, lo primero: tiene que salir de este toque
-  const res = await encender(yo.value, soloMios.value)
-  avisos.value = res.avisos
-  nota.value = res.fallo ? `No se han podido activar. ${explicarFallo(res.fallo.codigo)}` : res.avisos === 'encendido' ? 'Activados. Te avisaremos de los mensajes nuevos.' : ''
-  ocupado.value = false
+  await ocupando(async () => {
+    // El permiso se pide dentro de `encender`, lo primero: tiene que salir de este toque
+    const res = await encender(yo.value, soloMios.value)
+    avisos.value = res.avisos
+    nota.value = res.fallo ? `No se han podido activar. ${explicarFallo(res.fallo.codigo)}` : res.avisos === 'encendido' ? 'Activados. Te avisaremos de los mensajes nuevos.' : ''
+  })
 }
 
 async function desactivar() {
-  ocupado.value = true
-  await apagar()
   nota.value = ''
-  ocupado.value = false
+  await ocupando(apagar)
   await cargar()
 }
 
@@ -67,9 +79,9 @@ async function cambiarSoloMios() {
 }
 
 async function prueba() {
-  ocupado.value = true
-  nota.value = await probar() ? 'Enviado. Debería llegarte en unos segundos.' : 'No se ha podido enviar la prueba. Prueba dentro de un rato.'
-  ocupado.value = false
+  await ocupando(async () => {
+    nota.value = await probar() ? 'Enviado. Debería llegarte en unos segundos.' : 'No se ha podido enviar la prueba. Prueba dentro de un rato.'
+  })
 }
 
 onMounted(cargar)

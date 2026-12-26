@@ -13,6 +13,7 @@ import { supabase } from '../../services/supabase'
 import { quienSoy, type CambiosPerfil, type RespuestaYo, type Rol } from '../services/golfService'
 import type { Perfil } from '../logica/tipos'
 import { conLimite } from '../utils/conLimite'
+import { soltarAqui } from '../utils/avisos'
 import { almacen, EN_EJEMPLO } from '../guia/modo'
 
 interface Identidad {
@@ -53,6 +54,8 @@ export const useGolfStore = defineStore('golf', () => {
     identidad.value = null
     estado.value = 'sin_comprobar'
     almacen.removeItem(CLAVE)
+    // Los avisos de mensajes eran de quien estaba: este navegador deja de recibirlos
+    void soltarAqui().catch(() => {})
   }
 
   async function preguntar(): Promise<{ yo: RespuestaYo | { estado: 'sin_sesion' }; userId?: string }> {

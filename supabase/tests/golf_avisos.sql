@@ -29,7 +29,7 @@ CREATE SCHEMA net;
 -- La cola de pg_net, y su funcion de siempre apuntando en otra tabla (por si la cola no esta)
 CREATE TABLE net.http_request_queue (id BIGSERIAL PRIMARY KEY, method TEXT, url TEXT, headers JSONB, body BYTEA, timeout_milliseconds INTEGER);
 CREATE TABLE net.por_funcion (id BIGSERIAL PRIMARY KEY, url TEXT, body JSONB, headers JSONB);
-CREATE TABLE net._http_response (id BIGINT, status_code INTEGER, timed_out BOOLEAN);
+CREATE TABLE net._http_response (id BIGINT, status_code INTEGER, timed_out BOOLEAN, created TIMESTAMPTZ NOT NULL DEFAULT NOW());
 CREATE FUNCTION net.http_post(url TEXT, body JSONB DEFAULT '{}', params JSONB DEFAULT '{}', headers JSONB DEFAULT '{}', timeout_milliseconds INTEGER DEFAULT 5000)
 RETURNS BIGINT LANGUAGE sql AS $$ INSERT INTO net.por_funcion (url, body, headers) VALUES (url, body, headers) RETURNING id + 1000 $$;
 -- A quien se ha llamado desde la ultima vez que se miro, en orden
@@ -146,6 +146,22 @@ SELECT public.golf_enviar_mensaje(pg_temp.msj('06', 'Con la firma de Apple caduc
 RESET ROLE;
 SELECT pg_temp.comprobar(pg_temp.llamados() = '' AND EXISTS (SELECT 1 FROM public.golf_mensajes WHERE texto LIKE 'Con la firma%'), 'con la firma a punto de caducar no se llama, y el mensaje se guarda igual');
 UPDATE public.golf_avisos_firmas SET caduca = NOW() + INTERVAL '10 hours' WHERE TRUE;
+-- Si falla la llamada a un navegador, los demas reciben la suya
+ALTER TABLE net.http_request_queue ADD CONSTRAINT rota CHECK (url NOT LIKE '%eva-1');
+CREATE OR REPLACE FUNCTION net.http_post(url TEXT, body JSONB DEFAULT '{}', params JSONB DEFAULT '{}', headers JSONB DEFAULT '{}', timeout_milliseconds INTEGER DEFAULT 5000)
+RETURNS BIGINT LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'esa direccion no va'; END $$;
+SET client_min_messages = error;
+SET LOCAL ROLE authenticated;
+SELECT public.golf_enviar_mensaje(pg_temp.msj('27', 'Luis, que una falla', '00000000-0000-0000-0000-00000000000a'));
+SELECT public.golf_enviar_mensaje(pg_temp.msj('28', 'Y esta es para todos'));
+RESET ROLE;
+SET client_min_messages = notice;
+SELECT pg_temp.comprobar(pg_temp.llamados() = 'luis-1' AND (SELECT count(*) = 2 FROM public.golf_mensajes WHERE texto IN ('Luis, que una falla', 'Y esta es para todos')),
+  'si falla la llamada a un navegador, los demas reciben la suya y el mensaje se guarda');
+DELETE FROM public.golf_mensajes WHERE texto IN ('Luis, que una falla', 'Y esta es para todos');
+ALTER TABLE net.http_request_queue DROP CONSTRAINT rota;
+CREATE OR REPLACE FUNCTION net.http_post(url TEXT, body JSONB DEFAULT '{}', params JSONB DEFAULT '{}', headers JSONB DEFAULT '{}', timeout_milliseconds INTEGER DEFAULT 5000)
+RETURNS BIGINT LANGUAGE sql AS $$ INSERT INTO net.por_funcion (url, body, headers) VALUES (url, body, headers) RETURNING id + 1000 $$;
 -- Con un pg_net de otra hechura (sin esa cola), sale por su funcion
 ALTER TABLE net.http_request_queue RENAME TO cola_apartada;
 SET LOCAL ROLE authenticated;
@@ -196,6 +212,29 @@ SELECT pg_temp.comprobar(public.golf_avisos_probar('https://fcm.googleapis.com/f
 SELECT pg_temp.comprobar(NOT public.golf_avisos_probar('https://fcm.googleapis.com/fcm/send/luis-1'), 'pero no dos seguidos');
 RESET ROLE;
 SELECT pg_temp.comprobar(pg_temp.llamados() = 'luis-1', 'y sale una sola llamada, a su navegador');
+-- Darse de baja y volver a apuntarse no salta el limite: va por jugador
+SET LOCAL ROLE authenticated;
+SELECT public.golf_avisos_quitar('https://fcm.googleapis.com/fcm/send/luis-1');
+SELECT public.golf_avisos_suscribir(pg_temp.sus('https://fcm.googleapis.com/fcm/send/luis-1', 'LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL', TRUE));
+SELECT pg_temp.comprobar(NOT public.golf_avisos_probar('https://fcm.googleapis.com/fcm/send/luis-1'), 'quitar el navegador y volver a apuntarlo no da otra prueba');
+RESET ROLE;
+UPDATE public.golf_avisos_pruebas SET en = NOW() - INTERVAL '1 minute' WHERE TRUE;
+INSERT INTO public.golf_avisos_pruebas (jugador, en) SELECT '00000000-0000-0000-0000-00000000000a', NOW() - INTERVAL '1 hour' FROM generate_series(1, 19);
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.comprobar(NOT public.golf_avisos_probar('https://fcm.googleapis.com/fcm/send/luis-1'), 'ni mas de veinte en un dia');
+RESET ROLE;
+DELETE FROM public.golf_avisos_pruebas WHERE en < NOW() - INTERVAL '30 minutes';
+-- Sin firma para su servicio la prueba no sale, y no se queda esperando: el siguiente aviso de verdad no se toma por prueba
+UPDATE public.golf_avisos_firmas SET caduca = NOW() WHERE origen LIKE '%googleapis%';
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.comprobar(NOT public.golf_avisos_probar('https://fcm.googleapis.com/fcm/send/luis-1'), 'sin firma para ese servicio, la prueba dice que no ha salido');
+RESET ROLE;
+SELECT pg_temp.comprobar((SELECT prueba_hasta IS NULL FROM public.golf_avisos_suscripciones WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/luis-1') AND pg_temp.llamados() = '', 'y no deja nada a medias');
+UPDATE public.golf_avisos_firmas SET caduca = NOW() + INTERVAL '10 hours' WHERE TRUE;
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.comprobar(public.golf_avisos_probar('https://fcm.googleapis.com/fcm/send/luis-1'), 'con firma de nuevo, sale');
+RESET ROLE;
+SELECT pg_temp.llamados();
 SET LOCAL ROLE anon;
 SELECT pg_temp.comprobar((public.golf_aviso_ver('LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL') ->> 'prueba')::boolean, 'el navegador ve que es una prueba');
 SELECT pg_temp.comprobar(public.golf_aviso_ver('LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL') ->> 'prueba' IS NULL, 'una sola vez');
@@ -236,10 +275,27 @@ RESET ROLE;
 -- El servicio dice que la direccion nueva de Eva ya no existe
 INSERT INTO net._http_response (id, status_code) SELECT peticion, 410 FROM public.golf_avisos_envios WHERE endpoint LIKE '%eva-nueva';
 INSERT INTO net._http_response (id, status_code) SELECT peticion, 201 FROM public.golf_avisos_envios WHERE endpoint LIKE '%luis-1';
+-- Y una respuesta vieja con el numero de una llamada de ahora (pg_net renumera tras una caida) no cuenta
+INSERT INTO net._http_response (id, status_code, created) SELECT peticion, 410, NOW() - INTERVAL '1 hour' FROM public.golf_avisos_envios WHERE endpoint LIKE '%luis-1';
 SELECT pg_temp.comprobar((public.golf_avisos_limpiar() ->> 'quitadas')::int = 1, 'la limpieza cuenta una direccion muerta');
 SELECT pg_temp.comprobar(NOT EXISTS (SELECT 1 FROM public.golf_avisos_suscripciones WHERE endpoint LIKE '%eva-nueva')
   AND EXISTS (SELECT 1 FROM public.golf_avisos_suscripciones WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/luis-1'), 'la limpieza quita la direccion que el servicio da por muerta, y solo esa');
 SELECT pg_temp.comprobar(public.golf_avisos_limpiar()::text !~ 'googleapis.com/fcm|@|secret', 'y su resumen no lleva direcciones ni datos de nadie');
+-- La ficha cambia de correo: quien entraba con el anterior deja de recibir, y su secreto de abrir
+SELECT pg_temp.comprobar((SELECT count(*) = 1 FROM public.golf_avisos_suscripciones WHERE jugador = '00000000-0000-0000-0000-00000000000b'), 'Eva tiene un navegador apuntado');
+UPDATE public.golf_jugadores SET apodo = 'Evita', email = email WHERE apodo = 'Eva';
+SELECT pg_temp.comprobar((SELECT count(*) = 1 FROM public.golf_avisos_suscripciones WHERE jugador = '00000000-0000-0000-0000-00000000000b'), 'cambiarle el apodo no lo toca');
+UPDATE public.golf_jugadores SET email = 'otra@prueba.test' WHERE apodo = 'Evita';
+SELECT pg_temp.comprobar((SELECT count(*) = 0 FROM public.golf_avisos_suscripciones WHERE jugador = '00000000-0000-0000-0000-00000000000b'), 'si el administrador cambia el correo de la ficha, sus navegadores se sueltan');
+SET LOCAL ROLE anon;
+SELECT pg_temp.comprobar(public.golf_aviso_ver('NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN') IS NULL, 'y el secreto de quien entraba antes ya no abre nada');
+RESET ROLE;
+UPDATE public.golf_jugadores SET apodo = 'Eva', email = 'eva@prueba.test' WHERE apodo = 'Evita';
+SELECT pg_temp.entrar('eva@prueba.test');
+SET LOCAL ROLE authenticated;
+SELECT public.golf_avisos_suscribir(pg_temp.sus('https://fcm.googleapis.com/fcm/send/eva-otra', 'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN'));
+RESET ROLE;
+SELECT pg_temp.entrar('ana@prueba.test');
 -- Dado de baja: ni se le avisa ni su navegador ve nada
 SELECT pg_temp.llamados();
 UPDATE public.golf_jugadores SET activo = FALSE WHERE apodo = 'Eva';
@@ -250,14 +306,26 @@ SELECT pg_temp.comprobar(pg_temp.llamados() = '', 'a un jugador dado de baja no 
 SET LOCAL ROLE anon;
 SELECT pg_temp.comprobar(public.golf_aviso_ver('NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN') IS NULL, 'ni su navegador ve nada');
 RESET ROLE;
+SELECT pg_temp.comprobar((SELECT count(*) = 0 FROM public.golf_avisos_suscripciones WHERE jugador = '00000000-0000-0000-0000-00000000000b'), 'y sus navegadores se sueltan: si vuelve, se apunta de nuevo');
+-- pg_net vuelve a numerar tras una caida: el numero repetido es de la llamada de ahora, no de la de entonces
+INSERT INTO public.golf_avisos_envios (peticion, endpoint, en) VALUES (424242, 'https://fcm.googleapis.com/fcm/send/de-entonces', NOW() - INTERVAL '1 day');
+SELECT setval('net.http_request_queue_id_seq', 424241);
+SELECT pg_temp.llamados();
+SELECT pg_temp.entrar('luis@prueba.test');
+SET LOCAL ROLE authenticated;
+SELECT public.golf_enviar_mensaje(pg_temp.msj('29', 'Ana, tras la caida', '00000000-0000-0000-0000-0000000000aa', TRUE));
+RESET ROLE;
+SELECT pg_temp.comprobar((SELECT endpoint LIKE '%/ana-%' AND en > NOW() - INTERVAL '1 minute' FROM public.golf_avisos_envios WHERE peticion = 424242), 'un numero de peticion repetido se apunta a la llamada de ahora');
 
 -- --- Todo cerrado por defecto ---
 SELECT pg_temp.comprobar(NOT EXISTS (
   SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = 'public' AND p.proname IN ('golf_aviso_origen', 'golf_aviso_huella', 'golf_aviso_sin_leer', 'golf_aviso_llamar', 'golf_avisar_mensaje', 'golf_avisos_origenes', 'golf_avisos_limpiar')
+  WHERE n.nspname = 'public' AND p.proname IN ('golf_aviso_origen', 'golf_aviso_huella', 'golf_aviso_sin_leer', 'golf_aviso_llamar', 'golf_avisar_mensaje', 'golf_avisos_soltar', 'golf_avisos_origenes', 'golf_avisos_limpiar')
     AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))),
   'las funciones internas no las ejecuta nadie de fuera');
 SELECT pg_temp.comprobar((SELECT array_agg(p.proname::text ORDER BY 1) = ARRAY['golf_aviso_ver'] FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public' AND p.proname LIKE 'golf\_aviso%' AND has_function_privilege('anon', p.oid, 'EXECUTE')), 'sin sesion solo se puede preguntar con el secreto');
 SELECT pg_temp.comprobar((SELECT bool_and(relrowsecurity) FROM pg_class WHERE relname LIKE 'golf\_avisos\_%' AND relkind = 'r' AND relnamespace = 'public'::regnamespace), 'las tablas de avisos tienen RLS');
+SELECT pg_temp.comprobar((SELECT count(*) = 5 AND NOT bool_or(has_table_privilege(r, c.oid, p)) FROM pg_class c, unnest(ARRAY['anon', 'authenticated']) r, unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) p
+  WHERE c.relname LIKE 'golf\_avisos\_%' AND c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace GROUP BY r, p LIMIT 1), 'y nadie de fuera las lee ni las toca, la de pruebas incluida');
 ROLLBACK;

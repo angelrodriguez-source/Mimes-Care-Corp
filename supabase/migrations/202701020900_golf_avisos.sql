@@ -64,12 +64,21 @@ CREATE TABLE IF NOT EXISTS public.golf_avisos_envios (
 );
 CREATE INDEX IF NOT EXISTS golf_avisos_envios_en ON public.golf_avisos_envios (en);
 
+-- Los avisos de prueba pedidos: se cuentan por jugador, para que nadie ponga a la
+-- base a llamar sin freno (dar de baja el navegador y volver a apuntarlo no lo salta)
+CREATE TABLE IF NOT EXISTS public.golf_avisos_pruebas (
+  jugador UUID NOT NULL REFERENCES public.golf_jugadores(id) ON DELETE CASCADE,
+  en      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS golf_avisos_pruebas_jugador ON public.golf_avisos_pruebas (jugador, en);
+
 ALTER TABLE public.golf_avisos_claves ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.golf_avisos_firmas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.golf_avisos_suscripciones ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.golf_avisos_envios ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.golf_avisos_claves, public.golf_avisos_firmas, public.golf_avisos_suscripciones, public.golf_avisos_envios
-  FROM PUBLIC, anon, authenticated;
+ALTER TABLE public.golf_avisos_pruebas ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.golf_avisos_claves, public.golf_avisos_firmas, public.golf_avisos_suscripciones, public.golf_avisos_envios,
+  public.golf_avisos_pruebas FROM PUBLIC, anon, authenticated;
 
 -- ------------------------------------------------------------
 -- Internas
@@ -155,7 +164,9 @@ BEGIN
   IF v_peticion IS NULL THEN
     RETURN FALSE;
   END IF;
-  INSERT INTO public.golf_avisos_envios (peticion, endpoint) VALUES (v_peticion, p_endpoint) ON CONFLICT DO NOTHING;
+  -- pg_net vuelve a numerar desde 1 tras una caida del servidor: el numero es de la llamada de ahora
+  INSERT INTO public.golf_avisos_envios (peticion, endpoint) VALUES (v_peticion, p_endpoint)
+  ON CONFLICT (peticion) DO UPDATE SET endpoint = EXCLUDED.endpoint, en = NOW();
   RETURN TRUE;
 END;
 $$;
@@ -177,7 +188,12 @@ BEGIN
       WHERE su.jugador <> NEW.de
         AND (NEW.para = su.jugador OR (NOT NEW.privado AND NOT su.solo_mios))
     LOOP
-      PERFORM public.golf_aviso_llamar(s.endpoint);
+      -- Cada uno por su lado: que falle una direccion no deja sin aviso a los demas
+      BEGIN
+        PERFORM public.golf_aviso_llamar(s.endpoint);
+      EXCEPTION WHEN OTHERS THEN
+        RAISE WARNING 'No se ha podido avisar a un navegador: %', SQLERRM;
+      END;
     END LOOP;
   EXCEPTION WHEN OTHERS THEN
     RAISE WARNING 'No se ha podido avisar del mensaje: %', SQLERRM;
@@ -189,6 +205,26 @@ $$;
 DROP TRIGGER IF EXISTS golf_mensajes_avisar ON public.golf_mensajes;
 CREATE TRIGGER golf_mensajes_avisar AFTER INSERT ON public.golf_mensajes
   FOR EACH ROW EXECUTE FUNCTION public.golf_avisar_mensaje();
+
+-- La suscripcion es de quien entra con el correo de esa ficha. Si el administrador le
+-- cambia el correo o le da de baja, sus navegadores dejan de recibir (y su secreto de
+-- abrir nada): quien vuelva a entrar se apunta de nuevo
+CREATE OR REPLACE FUNCTION public.golf_avisos_soltar()
+RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF NOT NEW.activo OR NEW.email IS DISTINCT FROM OLD.email THEN
+    DELETE FROM public.golf_avisos_suscripciones WHERE jugador = NEW.id;
+  END IF;
+  RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS golf_jugadores_soltar_avisos ON public.golf_jugadores;
+CREATE TRIGGER golf_jugadores_soltar_avisos AFTER UPDATE OF email, activo ON public.golf_jugadores
+  FOR EACH ROW EXECUTE FUNCTION public.golf_avisos_soltar();
 
 -- Para el trabajo programado: los servicios para los que hay que dejar firma
 CREATE OR REPLACE FUNCTION public.golf_avisos_origenes()
@@ -218,6 +254,8 @@ BEGIN
         DELETE FROM public.golf_avisos_suscripciones s
         USING public.golf_avisos_envios e, net._http_response r
         WHERE e.endpoint = s.endpoint AND r.id = e.peticion AND r.status_code IN (404, 410)
+          -- La respuesta es de esa llamada, no de otra con el mismo numero de antes de una caida
+          AND r.created >= e.en - INTERVAL '1 minute'
         RETURNING s.endpoint)
       SELECT count(DISTINCT endpoint) FROM muertas $q$ INTO v_muertas;
     EXECUTE $q$
@@ -227,6 +265,7 @@ BEGIN
         WHERE e.en > NOW() - INTERVAL '6 hours' GROUP BY 1) t $q$ INTO v_codigos;
   END IF;
   DELETE FROM public.golf_avisos_envios WHERE en < NOW() - INTERVAL '2 days';
+  DELETE FROM public.golf_avisos_pruebas WHERE en < NOW() - INTERVAL '2 days';
   DELETE FROM public.golf_avisos_firmas WHERE caduca < NOW();
   RETURN json_build_object(
     'pg_net', (SELECT extversion FROM pg_extension WHERE extname = 'pg_net'),
@@ -284,6 +323,8 @@ BEGIN
     RAISE EXCEPTION 'Suscripcion no valida' USING ERRCODE = '22023';
   END IF;
 
+  -- De uno en uno por jugador: dos altas a la vez no se saltan el tope ni chocan por el secreto
+  PERFORM pg_advisory_xact_lock(hashtextextended('golf_avisos:' || v_yo::text, 0));
   -- El navegador ha cambiado de direccion y conserva su secreto: la anterior ya no vale
   DELETE FROM public.golf_avisos_suscripciones WHERE secreto = public.golf_aviso_huella(v_secreto) AND endpoint <> v_endpoint;
   INSERT INTO public.golf_avisos_suscripciones (endpoint, jugador, secreto, p256dh, auth, solo_mios)
@@ -314,7 +355,8 @@ BEGIN
 END;
 $$;
 
--- Manda un aviso de prueba a este navegador. Devuelve si ha salido la llamada
+-- Manda un aviso de prueba a este navegador. Devuelve si ha salido la llamada.
+-- Por jugador: una cada diez segundos y veinte al dia, como mucho
 CREATE OR REPLACE FUNCTION public.golf_avisos_probar(p_endpoint TEXT)
 RETURNS BOOLEAN
 LANGUAGE plpgsql SECURITY DEFINER
@@ -323,13 +365,19 @@ AS $$
 DECLARE
   v_yo UUID := public.golf_exigir_jugador();
 BEGIN
-  -- Una prueba cada diez segundos como mucho
-  UPDATE public.golf_avisos_suscripciones SET prueba_hasta = NOW() + INTERVAL '2 minutes'
-  WHERE endpoint = p_endpoint AND jugador = v_yo AND (prueba_hasta IS NULL OR prueba_hasta < NOW() + INTERVAL '110 seconds');
-  IF NOT FOUND THEN
+  PERFORM pg_advisory_xact_lock(hashtextextended('golf_avisos:' || v_yo::text, 0));
+  IF NOT EXISTS (SELECT 1 FROM public.golf_avisos_suscripciones WHERE endpoint = p_endpoint AND jugador = v_yo)
+     OR EXISTS (SELECT 1 FROM public.golf_avisos_pruebas WHERE jugador = v_yo AND en > NOW() - INTERVAL '10 seconds')
+     OR (SELECT count(*) FROM public.golf_avisos_pruebas WHERE jugador = v_yo AND en > NOW() - INTERVAL '1 day') >= 20 THEN
     RETURN FALSE;
   END IF;
-  RETURN public.golf_aviso_llamar(p_endpoint);
+  -- Sin firma para ese servicio (o sin pg_net) no sale: no se apunta nada, ni se da por prueba el siguiente aviso
+  IF NOT public.golf_aviso_llamar(p_endpoint) THEN
+    RETURN FALSE;
+  END IF;
+  INSERT INTO public.golf_avisos_pruebas (jugador) VALUES (v_yo);
+  UPDATE public.golf_avisos_suscripciones SET prueba_hasta = NOW() + INTERVAL '2 minutes' WHERE endpoint = p_endpoint;
+  RETURN TRUE;
 END;
 $$;
 
@@ -382,7 +430,7 @@ $$;
 -- ------------------------------------------------------------
 REVOKE EXECUTE ON FUNCTION
   public.golf_aviso_origen(TEXT), public.golf_aviso_huella(TEXT), public.golf_aviso_sin_leer(UUID, BOOLEAN),
-  public.golf_aviso_llamar(TEXT), public.golf_avisar_mensaje(),
+  public.golf_aviso_llamar(TEXT), public.golf_avisar_mensaje(), public.golf_avisos_soltar(),
   public.golf_avisos_origenes(), public.golf_avisos_limpiar(),
   public.golf_avisos(TEXT), public.golf_avisos_suscribir(JSONB), public.golf_avisos_quitar(TEXT), public.golf_avisos_probar(TEXT),
   public.golf_aviso_ver(TEXT)

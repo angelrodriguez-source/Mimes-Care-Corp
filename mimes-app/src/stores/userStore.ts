@@ -170,6 +170,8 @@ export const useUserStore = defineStore('user', () => {
    * Logout: cierra la sesión.
    */
   async function signOut() {
+    // La sesion es la misma que la de MimesGolf: sus avisos de mensajes se apagan con ella
+    await import('../golf/utils/avisos').then(m => m.apagar()).catch(() => {})
     await supabase.auth.signOut()
     user.value = null
     profile.value = null

@@ -253,6 +253,7 @@ Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Avisos de mensajes nuev
 | `golf_avisos_firmas` | Por servicio de avisos (`origen`), una firma ya hecha y cuando caduca. Las renueva `scripts/avisos-firmar.mjs` |
 | `golf_avisos_suscripciones` | Por navegador: `endpoint`, `jugador`, la huella de su `secreto`, `solo_mios` y hasta cuando vale la prueba pedida |
 | `golf_avisos_envios` | Que peticion de pg_net fue a que direccion, para quitar las que el servicio da por muertas |
+| `golf_avisos_pruebas` | Los avisos de prueba pedidos por cada jugador, para limitarlos (uno cada 10 s, veinte al dia) |
 
 Las cuatro, cerradas (RLS y sin permisos).
 
@@ -261,10 +262,10 @@ Las cuatro, cerradas (RLS y sin permisos).
 | `golf_avisos(endpoint)` | La clave publica y como esta este navegador: `{clave, activo, soloMios}` |
 | `golf_avisos_suscribir(p)` | Apunta o actualiza el navegador de quien llama. Solo direcciones de servicios conocidos (`22023`); diez por jugador |
 | `golf_avisos_quitar(endpoint)` | Da de baja uno de los suyos |
-| `golf_avisos_probar(endpoint)` | Manda un aviso de prueba a uno de los suyos; de tarde en tarde |
+| `golf_avisos_probar(endpoint)` | Manda un aviso de prueba a uno de los suyos. Limitado por jugador; `false` si no ha salido |
 | `golf_aviso_ver(secreto)` | **Abierta sin sesion**: con el secreto de un navegador dice cuantos mensajes tiene sin leer su jugador y cual es el ultimo. Sin secreto bueno, `NULL` |
 | `golf_avisar_mensaje()` | Disparador de `golf_mensajes`: llama a los navegadores de los destinatarios. Nunca impide guardar el mensaje |
-| `golf_aviso_origen`, `golf_aviso_huella`, `golf_aviso_sin_leer`, `golf_aviso_llamar`, `golf_avisos_origenes`, `golf_avisos_limpiar` | Internas, cerradas a todos. Las dos ultimas las usa el trabajo de firmas |
+| `golf_aviso_origen`, `golf_aviso_huella`, `golf_aviso_sin_leer`, `golf_aviso_llamar`, `golf_avisos_soltar` (disparador: suelta los navegadores de una ficha que cambia de correo o se da de baja), `golf_avisos_origenes`, `golf_avisos_limpiar` | Internas, cerradas a todos. Las dos ultimas las usa el trabajo de firmas |
 
 La v15 (`_heartbeat`, `keepalive_ping()`) es el latido del keepalive. La v17 cierra
 `log_pm` y `create_starter_mime` y guarda solo el nombre de pila de Google.

@@ -32,6 +32,9 @@ interface Llave {
 
 /** Lo que se espera al servidor al apagar los avisos; cerrar sesion no se queda colgado */
 const ESPERA_BAJA_MS = 3000
+/** Lo que se espera a que el service worker este en marcha (recien abierta la app aun se esta instalando) */
+const ESPERA_SW_MS = 5000
+const tras = (ms: number) => new Promise<null>(r => setTimeout(() => r(null), ms))
 
 const BD = 'mimesgolf-avisos'
 const ALMACEN = 'datos'
@@ -64,6 +67,8 @@ const sabe = () => 'serviceWorker' in navigator && 'PushManager' in window && 'N
 const esIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
 
 const registro = async () => (sabe() ? (await navigator.serviceWorker.getRegistration()) ?? null : null)
+/** El registro con su service worker ya en marcha: sin el no hay a quien suscribir */
+const registroListo = async () => (sabe() ? Promise.race([navigator.serviceWorker.ready, tras(ESPERA_SW_MS)]) : null)
 const suscripcion = async () => (await registro())?.pushManager.getSubscription() ?? null
 
 const aBase64 = (bytes: ArrayBuffer | null) =>
@@ -117,7 +122,7 @@ export async function mirar(): Promise<EstadoAvisos> {
 export async function encender(jugador: string, soloMios: boolean): Promise<{ avisos: Avisos; fallo?: servicio.Fallo }> {
   if (!sabe()) return { avisos: esIos() ? 'instalar' : 'sin-soporte' }
   if (await Notification.requestPermission() !== 'granted') return { avisos: Notification.permission === 'denied' ? 'bloqueado' : 'apagado' }
-  const reg = await registro()
+  const reg = await registroListo()
   if (!reg) return { avisos: 'sin-soporte' }
   const { datos, fallo } = await servicio.avisos(null)
   if (fallo) return { avisos: 'apagado', fallo }
@@ -143,12 +148,24 @@ export async function ajustar(jugador: string, soloMios: boolean): Promise<servi
   return s ? apuntar(s, jugador, soloMios) : null
 }
 
-/** Apaga los avisos de este navegador. Tambien al cerrar sesion: el siguiente que entre no hereda los de otro */
+/**
+ * Apaga los avisos de este navegador. Tambien al cerrar sesion, desde cualquiera
+ * de las dos apps: el siguiente que entre no hereda los de otro.
+ */
 export async function apagar(): Promise<void> {
+  if (!sabe()) return
   const s = await suscripcion().catch(() => null)
   // Sin cobertura no se espera al servidor: el navegador se da de baja igual y la direccion muere sola
-  if (s) await Promise.race([servicio.quitarAvisos(s.endpoint), new Promise(r => setTimeout(r, ESPERA_BAJA_MS))])
+  if (s) await Promise.race([servicio.quitarAvisos(s.endpoint), tras(ESPERA_BAJA_MS)])
   await soltar(s)
+}
+
+/**
+ * La sesion se ha ido sin pasar por «Cerrar sesion» (caducada, o cerrada en otra
+ * pestaña): ya no se puede avisar al servidor, pero este navegador deja de recibir.
+ */
+export async function soltarAqui(): Promise<void> {
+  if (sabe()) await soltar(await suscripcion().catch(() => null))
 }
 
 /** Pide un aviso de prueba para este navegador. Devuelve si el servidor lo ha mandado */
@@ -188,12 +205,11 @@ export async function recoger(sinLeer: number): Promise<void> {
   void (sinLeer ? icono.setAppBadge?.(sinLeer) : icono.clearAppBadge?.())?.catch(() => {})
 }
 
-/** Lo que cuenta el service worker a la app abierta: que hay mensajes, o que se ha tocado un aviso */
-export function escuchar(alLlegar: () => void, alTocar: (hilo: string) => void): () => void {
+/** El service worker cuenta a la app abierta que hay mensajes (tocar un aviso lo atiende el router) */
+export function escuchar(alLlegar: () => void): () => void {
   if (!('serviceWorker' in navigator)) return () => {}
   const oir = (e: MessageEvent) => {
     if (e.data === 'MENSAJES') alLlegar()
-    else if (typeof e.data?.abrir === 'string') alTocar(e.data.abrir)
   }
   navigator.serviceWorker.addEventListener('message', oir)
   return () => navigator.serviceWorker.removeEventListener('message', oir)
