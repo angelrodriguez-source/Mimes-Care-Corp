@@ -2,10 +2,11 @@
  * golfService.ts — Unico punto de MimesGolf que habla con Supabase.
  * Quien puede ver o tocar que lo decide la base de datos (RLS, v16).
  */
-import { supabase } from '../../services/supabase'
+import { SUPABASE_ANON_KEY, SUPABASE_URL, supabase } from '../../services/supabase'
 import { conLimite } from '../utils/conLimite'
 import { EN_EJEMPLO } from '../guia/modo'
 import type { Leidos, Mensaje } from '../logica/mensajes'
+import type { Frase } from '../logica/piques'
 import type { Ajustes, Apunte, CambioCampo, Campo, Extra, Juego, JugadorBasico, Liga, Momento, Participante, Partida, PartidaVista, Perfil, Reto } from '../logica/tipos'
 
 export type Rol = 'admin' | 'jugador'
@@ -181,8 +182,34 @@ export interface NovedadesMensajes {
 }
 export const bajarMensajes = (desde: string | null) => llamar<NovedadesMensajes>('golf_mensajes', { p_desde: desde })
 export const mensajesAntes = (hilo: string, antes: string) => llamar<Mensaje[]>('golf_mensajes_antes', { p_hilo: hilo, p_antes: antes })
-export const enviarMensaje = (m: Pick<Mensaje, 'id' | 'para' | 'privado' | 'texto'>) =>
-  llamar<null>('golf_enviar_mensaje', { p: { id: m.id, para: m.para, privado: m.privado, texto: m.texto } })
+export const enviarMensaje = (m: Pick<Mensaje, 'id' | 'para' | 'privado' | 'texto' | 'clase' | 'emoji'>) =>
+  llamar<null>('golf_enviar_mensaje', { p: { id: m.id, para: m.para, privado: m.privado, texto: m.texto, ...(m.clase ? { clase: m.clase, emoji: m.emoji } : {}) } })
+export const bajarFrases = () => llamar<Frase[]>('golf_frases', {})
+export const guardarFrase = (f: Pick<Frase, 'clase' | 'emoji' | 'texto'>) => llamar<string>('golf_guardar_frase', { p: { clase: f.clase, emoji: f.emoji, texto: f.texto } })
+export const retirarFrase = (id: string) => llamar<null>('golf_retirar_frase', { p_id: id })
+
+// ---------- Avisos (notificaciones push) ----------
+
+export interface EstadoAvisos {
+  /** La clave con la que suscribirse; sin ella, los avisos aun no estan listos */
+  clave: string | null
+  /** Este navegador esta apuntado a quien ha entrado */
+  activo: boolean
+  soloMios: boolean
+}
+export interface Suscripcion {
+  endpoint: string
+  secreto: string
+  p256dh: string | null
+  auth: string | null
+  soloMios: boolean
+}
+export const avisos = (endpoint: string | null) => llamar<EstadoAvisos>('golf_avisos', { p_endpoint: endpoint })
+export const suscribirAvisos = (s: Suscripcion) => llamar<null>('golf_avisos_suscribir', { p: s })
+export const quitarAvisos = (endpoint: string) => llamar<null>('golf_avisos_quitar', { p_endpoint: endpoint })
+export const probarAviso = (endpoint: string) => llamar<boolean>('golf_avisos_probar', { p_endpoint: endpoint })
+/** Con que pregunta el navegador, al despertar, que hay sin leer: lo usa el service worker, que no tiene sesion */
+export const accesoAvisos = () => ({ url: `${SUPABASE_URL}/rest/v1/rpc/golf_aviso_ver`, clave: SUPABASE_ANON_KEY })
 export const leerMensajes = (hilo: string, hasta: string) => llamar<null>('golf_leer_mensajes', { p_hilo: hilo, p_hasta: hasta })
 export const borrarMensaje = (id: string) => llamar<null>('golf_borrar_mensaje', { p_id: id })
 export const subirPerfil = (cambios: CambiosPerfil) => llamar<null>('golf_guardar_perfil', { p: cambios })

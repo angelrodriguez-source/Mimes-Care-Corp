@@ -1,11 +1,13 @@
 <script setup lang="ts">
-/** JugadoresView.vue — La peña: quien es quien y como vas contra cada uno. */
+/** JugadoresView.vue — La peña: quien es quien, como vas contra cada uno y lo que os escribis. */
 import { computed } from 'vue'
 import { useGolfStore } from '../stores/golfStore'
+import { useMensajesStore } from '../stores/mensajesStore'
 import { usePartidasStore } from '../stores/partidasStore'
 import { caraACara } from '../logica/estadisticas'
 import { calcularJuego, cuentaParaNumeros, juegoPrincipal } from '../logica/motor/catalogo'
 import { escribirIndice } from '../logica/texto'
+import { verJugador } from '../utils/hojaJugador'
 import { FOTO_PERFIL } from '../utils/imagen'
 import ElegirFoto from '../components/ElegirFoto.vue'
 import BuzonPena from '../components/BuzonPena.vue'
@@ -15,6 +17,7 @@ import IconoLinea from '../components/IconoLinea.vue'
 
 const golf = useGolfStore()
 const store = usePartidasStore()
+const mensajes = useMensajesStore()
 const miId = computed(() => golf.identidad?.id ?? '')
 
 const jugadas = computed(() => store.partidas.filter(cuentaParaNumeros))
@@ -32,6 +35,8 @@ const fichas = computed(() => store.datos.jugadores.filter(j => j.activo).map((j
 }).sort((a, b) => Number(b.yo) - Number(a.yo) || b.partidas - a.partidas || a.apodo.localeCompare(b.apodo, 'es')))
 const socios = computed(() => fichas.value.filter(j => !j.invitado))
 const invitados = computed(() => fichas.value.filter(j => j.invitado))
+/** Privados sin leer con cada uno */
+const sinLeer = computed(() => Object.fromEntries(mensajes.hilos.map(h => [h.hilo, h.sinLeer])))
 </script>
 
 <template>
@@ -45,8 +50,8 @@ const invitados = computed(() => fichas.value.filter(j => j.invitado))
 
   <h2 class="g-rotulo">Jugadores</h2>
   <ul class="socios">
-    <li v-for="j in socios" :key="j.id">
-      <RouterLink :to="{ name: 'golf-numeros', query: { jugador: j.id } }" class="g-tarjeta">
+    <li v-for="j in socios" :key="j.id" class="g-tarjeta">
+      <div class="ficha">
         <span class="cabeza">
           <FichaJugador :ids="j.id" :lado="48" />
           <span class="nombre">
@@ -60,11 +65,17 @@ const invitados = computed(() => fichas.value.filter(j => j.invitado))
           <span class="carril"><i :style="{ width: `${j.mio * 100}%` }" /></span>
           <b>{{ j.duelo.pierdo }} {{ j.apodo }}</b>
         </span>
-        <span class="pie">
-          {{ j.partidas === 1 ? '1 partida' : `${j.partidas} partidas` }}<template v-if="!j.yo && j.duelo.juntos"> · {{ j.duelo.juntos }} contigo</template>
-          <span>Sus números <IconoLinea nombre="adelante" :lado="16" /></span>
-        </span>
-      </RouterLink>
+        <span class="pie">{{ j.partidas === 1 ? '1 partida' : `${j.partidas} partidas` }}<template v-if="!j.yo && j.duelo.juntos"> · {{ j.duelo.juntos }} contigo</template></span>
+      </div>
+      <div class="acciones">
+        <template v-if="!j.yo">
+          <RouterLink :to="{ name: 'golf-mensajes', params: { hilo: j.id } }" :aria-label="`Mensajes con ${j.apodo}${sinLeer[j.id] ? `, ${sinLeer[j.id]} sin leer` : ''}`">
+            <IconoLinea nombre="mensaje" :lado="18" /> Mensajes <b v-if="sinLeer[j.id]" class="cuenta">{{ sinLeer[j.id] }}</b>
+          </RouterLink>
+          <button type="button" :aria-label="`Insultar o halagar a ${j.apodo}`" @click="verJugador(j.id)"><span aria-hidden="true">😈 😇</span></button>
+        </template>
+        <RouterLink :to="{ name: 'golf-numeros', query: { jugador: j.id } }">{{ j.yo ? 'Tus números' : 'Números' }} <IconoLinea nombre="adelante" :lado="16" /></RouterLink>
+      </div>
     </li>
   </ul>
 
@@ -84,8 +95,8 @@ const invitados = computed(() => fichas.value.filter(j => j.invitado))
 
 <style scoped>
 .socios { display: grid; gap: 10px; margin-top: 14px; list-style: none; }
-.socios a { display: block; padding: 14px 16px; color: inherit; text-decoration: none; }
-.socios a:active { background: var(--g-rocio); }
+.socios li { padding: 0; overflow: hidden; }
+.socios .ficha { padding: 14px 16px 12px; }
 .cabeza { display: flex; align-items: center; gap: 12px; }
 .nombre { flex: 1; min-width: 0; }
 .nombre strong { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 600; overflow-wrap: anywhere; }
@@ -98,8 +109,29 @@ const invitados = computed(() => fichas.value.filter(j => j.invitado))
 .duelo b { flex: none; font-weight: 600; }
 .carril { flex: 1; height: 8px; border-radius: 4px; background: var(--g-bandera); overflow: hidden; }
 .carril i { display: block; height: 100%; border-right: 2px solid var(--g-tarjeta); background: var(--g-bosque); }
-.pie { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--g-tinta-suave); font-size: 14px; }
-.pie span { display: inline-flex; align-items: center; color: var(--g-bosque); font-weight: 600; }
+.pie { display: block; margin-top: 10px; color: var(--g-tinta-suave); font-size: 14px; }
+.acciones { display: flex; border-top: 1px solid var(--g-linea); }
+.acciones > * {
+  flex: 1;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--g-bosque);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.acciones > * + * { border-left: 1px solid var(--g-linea); }
+.acciones > :active { background: var(--g-rocio); }
+.acciones button { flex: 0 0 84px; font-size: 20px; }
+.cuenta { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--g-bandera); color: var(--g-bandera-tinta); font-size: 13px; text-align: center; }
 
 .invitados { padding: 4px 16px; list-style: none; }
 .invitados li { display: flex; align-items: center; gap: 10px; min-height: 50px; }

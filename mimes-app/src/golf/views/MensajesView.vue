@@ -10,8 +10,12 @@ import { useMensajesStore } from '../stores/mensajesStore'
 import { usePartidasStore } from '../stores/partidasStore'
 import { explicarFallo } from '../services/golfService'
 import { LARGO_MENSAJE, PENA, deHilo, horaDe, limpiarTexto, nombreDeDia, porDias, type Mensaje } from '../logica/mensajes'
+import { CLASES, titularPique, type Clase, type Frase } from '../logica/piques'
 import { fechaCorta, hoy } from '../logica/texto'
+import { EN_EJEMPLO } from '../guia/modo'
+import ElegirFrase from '../components/ElegirFrase.vue'
 import FichaJugador from '../components/FichaJugador.vue'
+import HojaInferior from '../components/HojaInferior.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 
 const route = useRoute()
@@ -51,16 +55,47 @@ const RECHAZOS: Record<string, string> = {
 }
 const motivo = (codigo: string | undefined) => RECHAZOS[codigo ?? ''] ?? explicarFallo(codigo)
 
-function enviar() {
-  if (!limpio.value) return
-  const destino = esPena ? para.value : hilo
-  const privado = esPena ? soloEl.value && !!para.value : !aLaVista.value
-  mensajes.enviar(limpio.value, destino, privado)
-  texto.value = ''
-  // Cae en otra conversacion: se va alli, que es donde se ve
-  const donde = privado && destino ? destino : PENA
+/** A quien va lo que se escribe, y si solo lo ve esa persona */
+const destino = computed(() => (esPena ? para.value : hilo))
+const privado = computed(() => (esPena ? soloEl.value && !!para.value : !aLaVista.value))
+
+// Sin destinatario no hay «solo lo ve…»: que no se quede marcado sin verse
+watch(para, (a) => { if (!a) soloEl.value = false })
+
+/** Lo manda y, si cae en otra conversacion, se va alli, que es donde se ve */
+function mandar(escrito: string, a: string | null, soloParaEl: boolean, pique?: { clase: Clase; emoji: string }) {
+  const donde = soloParaEl && a ? a : PENA
+  mensajes.enviar(escrito, a, soloParaEl, pique)
   if (donde !== hilo) void router.replace({ name: 'golf-mensajes', params: donde === PENA ? {} : { hilo: donde } })
 }
+function enviar() {
+  if (!limpio.value) return
+  mandar(limpio.value, destino.value, privado.value)
+  texto.value = ''
+}
+
+// ---------- Insultar o halagar ----------
+
+/** Eligiendo frase de esta clase */
+const pique = ref<Clase | null>(null)
+const eligiendo = computed({ get: () => pique.value !== null, set: (si) => { if (!si) pique.value = null } })
+/** En la peña, a quien va: se elige en la hoja, sin tocar el «Para» de lo que se esta escribiendo */
+const aQuien = ref<string | null>(null)
+const victima = computed(() => (esPena ? aQuien.value : hilo))
+/** En la peña lo ve la peña; en un privado, quien vea esa conversacion */
+const piquePrivado = computed(() => !esPena && !aLaVista.value)
+function elegirPique(clase: Clase) {
+  aQuien.value = para.value
+  pique.value = clase
+}
+function soltar(frase: Frase) {
+  if (!pique.value || !victima.value) return
+  mandar(frase.texto, victima.value, piquePrivado.value, { clase: pique.value, emoji: frase.emoji })
+  pique.value = null
+}
+
+/** Se llega desde cualquier pantalla: se vuelve a la que era, o a la peña si se entro directo */
+const volver = () => (window.history.state?.back ? router.back() : void router.replace({ name: 'golf-jugadores' }))
 
 async function borrar(m: Mensaje) {
   if (!mensajes.esPendiente(m.id) && !confirm('¿Borramos este mensaje? Desaparece para todos.')) return
@@ -111,7 +146,7 @@ onUnmounted(() => {
 <template>
   <div class="conversacion">
     <header class="cabeza">
-      <RouterLink :to="{ name: 'golf-jugadores' }" class="g-icono" aria-label="Volver a la peña"><IconoLinea nombre="atras" /></RouterLink>
+      <button type="button" class="g-icono" aria-label="Volver" @click="volver"><IconoLinea nombre="atras" /></button>
       <FichaJugador v-if="!esPena" :ids="hilo" :lado="40" />
       <div>
         <h1 class="g-titulo">{{ esPena ? 'Chat de la peña' : store.apodo(hilo) }}</h1>
@@ -129,14 +164,20 @@ onUnmounted(() => {
     <ol v-else class="hilo" aria-label="Mensajes">
       <template v-for="d in dias" :key="d.dia">
         <li class="dia"><span>{{ nombreDeDia(d.dia, hoy(), fechaCorta) }}</span></li>
-        <li v-for="m in d.mensajes" :key="m.id" class="mensaje" :class="{ mio: m.de === yo, 'para-mi': m.para === yo && !m.privado }">
+        <li v-for="m in d.mensajes" :key="m.id" class="mensaje" :class="[m.clase, { mio: m.de === yo, 'para-mi': m.para === yo && !m.privado }]">
           <FichaJugador v-if="m.de !== yo && esPena" :ids="m.de" :lado="32" />
           <div class="globo">
-            <p v-if="(m.de !== yo && esPena) || (m.para && !m.privado)" class="quien">
-              <strong v-if="m.de !== yo && esPena">{{ store.apodo(m.de) }}</strong>
-              <span v-if="m.para && !m.privado" class="g-chip" :class="{ aviso: m.para === yo }">Para {{ m.para === yo ? 'ti' : store.apodo(m.para) }}</span>
-            </p>
-            <p class="texto">{{ m.texto }}</p>
+            <template v-if="m.clase && m.para">
+              <p class="quien"><strong>{{ titularPique(m.clase, m.de, m.para, yo, store.apodo) }}</strong></p>
+              <p class="pique"><span class="emoji" aria-hidden="true">{{ m.emoji }}</span> <span class="texto">{{ m.texto }}</span></p>
+            </template>
+            <template v-else>
+              <p v-if="(m.de !== yo && esPena) || (m.para && !m.privado)" class="quien">
+                <strong v-if="m.de !== yo && esPena">{{ store.apodo(m.de) }}</strong>
+                <span v-if="m.para && !m.privado" class="g-chip" :class="{ aviso: m.para === yo }">Para {{ m.para === yo ? 'ti' : store.apodo(m.para) }}</span>
+              </p>
+              <p class="texto">{{ m.texto }}</p>
+            </template>
             <p class="pie">
               <template v-if="mensajes.esPendiente(m.id)?.rechazo">
                 <span class="mal">No se ha enviado. {{ motivo(mensajes.esPendiente(m.id)?.rechazo) }}</span>
@@ -172,8 +213,24 @@ onUnmounted(() => {
         />
         <button class="g-boton bajo" :disabled="!limpio">Enviar</button>
       </div>
+      <div class="piques" :class="{ 'con-guia': EN_EJEMPLO }">
+        <button v-for="(c, nombre) in CLASES" :key="nombre" type="button" class="g-chip" @click="elegirPique(nombre)"><span aria-hidden="true">{{ c.emoji }}</span> {{ c.verbo }}</button>
+      </div>
     </form>
     <p v-else class="g-ayuda">{{ store.apodo(hilo) }} ya no puede recibir mensajes.</p>
+
+    <HojaInferior v-model="eligiendo" :titulo="pique ? `${CLASES[pique].verbo}${victima ? ` a ${store.apodo(victima)}` : ''}` : ''">
+      <template v-if="pique">
+        <label v-if="esPena" class="a-quien">¿A quién?
+          <select v-model="aQuien" class="g-control">
+            <option :value="null" disabled>Elige a alguien</option>
+            <option v-for="j in otros" :key="j.id" :value="j.id">{{ j.apodo }}</option>
+          </select>
+        </label>
+        <p v-if="victima" class="g-ayuda donde">{{ piquePrivado ? `Solo lo verá ${store.apodo(victima)}.` : 'Lo verá toda la peña.' }}</p>
+        <ElegirFrase v-if="victima" :clase="pique" @elegida="soltar" />
+      </template>
+    </HojaInferior>
   </div>
 </template>
 
@@ -194,6 +251,12 @@ onUnmounted(() => {
 .globo { min-width: 0; padding: 9px 13px 7px; border: 1px solid var(--g-linea); border-radius: 16px 16px 16px 4px; background: var(--g-tarjeta); }
 .mio .globo { border-color: transparent; border-radius: 16px 16px 4px; background: var(--g-rocio); }
 .para-mi .globo { border-color: var(--g-bandera); }
+/* Un pique se ve de lejos: el emoticono grande y su color */
+.insulto .globo { border-color: transparent; background: #fde3dc; }
+.halago .globo { border-color: transparent; background: #fff1c2; }
+.pique { display: flex; align-items: center; gap: 10px; }
+.pique .emoji { flex: none; font-size: 34px; line-height: 1.1; }
+.pique .texto { font-weight: 600; }
 .quien { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 2px; font-size: 14px; }
 .quien strong { color: var(--g-bosque); }
 .texto { overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -217,4 +280,11 @@ onUnmounted(() => {
 .caja { display: flex; align-items: flex-end; gap: 8px; }
 .caja textarea { flex: 1; min-width: 0; min-height: 52px; max-height: 140px; margin: 0; padding: 10px 12px; font-size: 16px; resize: none; }
 .caja .g-boton { flex: none; }
+.piques { display: flex; gap: 8px; margin-top: 8px; }
+/* En el recorrido de ejemplo, sitio para su pastilla, que cae justo aqui */
+.piques.con-guia { margin-bottom: 52px; }
+.piques .g-chip { min-height: 34px; border: 0; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.a-quien { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-weight: 600; }
+.a-quien select { flex: 1; margin: 0; }
+.donde { margin-bottom: 10px; }
 </style>

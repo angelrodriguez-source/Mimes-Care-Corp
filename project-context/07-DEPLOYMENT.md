@@ -76,6 +76,15 @@ Una sola PWA para las dos apps, con nombre e icono de MimesGolf (2026-12-25):
 proyecto. GitHub apaga los crons tras 60 dias sin commits (paso el 2026-11-25); el propio
 workflow se reactiva en cada pasada para evitarlo.
 
+### Firmas de los avisos de MimesGolf
+
+`avisos.yml` (cada 4 h, tras cada publicacion desde `deploy.yml`, y a mano) ejecuta
+`scripts/avisos-firmar.mjs` con el secret `SUPABASE_DB_URL`: renueva las firmas con las
+que la base de datos manda las notificaciones push, y la primera vez crea las claves.
+Si falla no bloquea la publicacion. `keepalive.yml` lo reactiva tambien, por lo mismo
+que a si mismo. Su registro dice cuantas suscripciones hay y que contestan los servicios
+de avisos: es donde mirar si no llegan. Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md).
+
 ### Dependencias principales
 
 | Paquete | Version | Uso |

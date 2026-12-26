@@ -4,6 +4,8 @@
  * llegan con los que ya habia. Puro.
  */
 
+import type { Clase } from './piques'
+
 export interface Mensaje {
   id: string
   de: string
@@ -16,6 +18,9 @@ export interface Mensaje {
   en: string
   /** Asi avisa el servidor de que hay que quitarlo */
   borrado?: boolean
+  /** Un pique: un insulto o un halago, con su emoticono */
+  clase?: Clase | null
+  emoji?: string | null
 }
 
 /** Hasta donde se ha leido cada conversacion: instante del ultimo mensaje visto */

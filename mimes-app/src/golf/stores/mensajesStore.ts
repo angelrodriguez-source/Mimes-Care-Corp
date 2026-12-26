@@ -9,6 +9,7 @@ import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import * as servicio from '../services/golfService'
 import { hilosDe, juntar, marcaDe, masLeido, paraMiSinLeer, recortar, sinLeer as contarSinLeer, type Leidos, type Mensaje } from '../logica/mensajes'
+import type { Frase, Pique } from '../logica/piques'
 import { almacen } from '../guia/modo'
 import { useGolfStore } from './golfStore'
 
@@ -23,6 +24,8 @@ interface Guardado {
   porApuntar: string[]
   /** Hasta cuando esta descargado */
   desde: string | null
+  /** La lista de insultos y halagos de la peña, para elegir sin cobertura */
+  frases: Frase[]
 }
 
 /** Los que se guardan en el movil de cada conversacion; los anteriores se piden al abrirla */
@@ -32,7 +35,7 @@ const TANDAS = 20
 /** Lo que trae cada pagina de anteriores: con menos, ya no hay mas */
 const PAGINA = 50
 
-const vacio = (): Guardado => ({ mensajes: [], pendientes: [], leidos: {}, porApuntar: [], desde: null })
+const vacio = (): Guardado => ({ mensajes: [], pendientes: [], leidos: {}, porApuntar: [], desde: null, frases: [] })
 const clave = (userId: string) => `mimesgolf-mensajes-${userId}`
 
 function cargar(userId: string): Guardado {
@@ -94,10 +97,13 @@ export const useMensajesStore = defineStore('golf-mensajes', () => {
   const paraMi = computed(() => paraMiSinLeer(datos.value.mensajes, yo.value, datos.value.leidos))
   const esPendiente = (id: string) => datos.value.pendientes.find(p => p.id === id)
 
-  /** Lo deja escrito en el movil y lo sube en cuanto puede */
-  function enviar(texto: string, para: string | null, privado: boolean) {
-    if (!yo.value) return
-    datos.value.pendientes.push({ id: crypto.randomUUID(), de: yo.value, para, privado: privado && !!para, texto, en: new Date().toISOString() })
+  /** Lo deja escrito en el movil y lo sube en cuanto puede. Con `pique` es un insulto o un halago para alguien */
+  function enviar(texto: string, para: string | null, privado: boolean, pique?: Pique) {
+    if (!yo.value || (pique && !para)) return
+    // Dos escritos en el mismo instante conservan su orden: el segundo va un pelo despues
+    const anterior = datos.value.pendientes.at(-1)?.en
+    const en = new Date(Math.max(Date.now(), anterior ? Date.parse(anterior) + 1 : 0)).toISOString()
+    datos.value.pendientes.push({ id: crypto.randomUUID(), de: yo.value, para, privado: privado && !!para, texto, en, ...pique })
     guardar()
     void alDia()
   }
@@ -182,7 +188,8 @@ export const useMensajesStore = defineStore('golf-mensajes', () => {
       // Subido: pasa a los descargados tal cual, hasta que la descarga traiga el del servidor
       else if (suyo) {
         datos.value.pendientes = datos.value.pendientes.filter(x => x.id !== p.id)
-        datos.value.mensajes = juntar(datos.value.mensajes, [{ id: p.id, de: p.de, para: p.para, privado: p.privado, texto: p.texto, en: p.en }])
+        const { rechazo: _, ...subido } = p
+        datos.value.mensajes = juntar(datos.value.mensajes, [subido])
       }
       guardar()
     }
@@ -210,5 +217,38 @@ export const useMensajesStore = defineStore('golf-mensajes', () => {
     if (nuevo.mas) otraVuelta = true
   }
 
-  return { todos, hilos, sinLeer, paraMi, enteros, fallo, esPendiente, enviar, leer, borrar, reintentar, anteriores, alDia }
+  // ---------- La lista de insultos y halagos ----------
+
+  const frases = computed(() => datos.value.frases)
+
+  /** Trae la lista de la peña y dice si ha llegado. Sin cobertura se queda la que habia */
+  async function cargarFrases(): Promise<boolean> {
+    const quien = userId
+    const { datos: lista } = await servicio.bajarFrases()
+    if (!lista || userId !== quien) return false
+    datos.value.frases = lista
+    guardar()
+    return true
+  }
+
+  /** Añade una frase a la lista de todos. Devuelve el fallo, si lo hay */
+  async function anadirFrase(frase: Pick<Frase, 'clase' | 'emoji' | 'texto'>): Promise<servicio.Fallo | null> {
+    const { fallo: f } = await servicio.guardarFrase(frase)
+    if (!f) await cargarFrases()
+    return f
+  }
+
+  async function quitarFrase(id: string): Promise<servicio.Fallo | null> {
+    const { fallo: f } = await servicio.retirarFrase(id)
+    if (!f) {
+      datos.value.frases = datos.value.frases.filter(x => x.id !== id)
+      guardar()
+    }
+    return f
+  }
+
+  return {
+    todos, hilos, sinLeer, paraMi, enteros, fallo, esPendiente, enviar, leer, borrar, reintentar, anteriores, alDia,
+    frases, cargarFrases, anadirFrase, quitarFrase,
+  }
 })

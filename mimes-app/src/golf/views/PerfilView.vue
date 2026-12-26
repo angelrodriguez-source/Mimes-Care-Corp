@@ -11,8 +11,10 @@ import { golpesEnCsv } from '../logica/exportar'
 import { COLORES, colorDe, escribirIndice, hoy, inicialesDe, leerIndice } from '../logica/texto'
 import type { Perfil } from '../logica/tipos'
 import { FOTO_PERFIL } from '../utils/imagen'
+import { apagar } from '../utils/avisos'
 import { EN_EJEMPLO, salirDeEjemplo } from '../guia/modo'
 import ElegirFoto from '../components/ElegirFoto.vue'
+import AvisosMovil from '../components/AvisosMovil.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 
 const router = useRouter()
@@ -94,6 +96,8 @@ const guardarGolpes = () => bajar(golpesEnCsv(store.partidas, store.apodo), 'tex
 async function salir() {
   if (EN_EJEMPLO) return salirDeEjemplo()
   if ((store.pendientes || momentos.pendientes.length) && !confirm('Hay cambios sin subir. Se quedan en este móvil hasta que vuelvas a entrar. ¿Cerrar sesión?')) return
+  // Antes de salir, que aun hay sesion: este móvil deja de recibir los avisos de esta cuenta
+  await apagar().catch(() => {})
   await userStore.signOut()
 }
 </script>
@@ -174,10 +178,18 @@ async function salir() {
       </ul>
     </template>
 
+    <template v-if="!EN_EJEMPLO">
+      <h2 class="g-rotulo">Avisos</h2>
+      <AvisosMovil />
+    </template>
+
     <h2 class="g-rotulo">Más</h2>
     <ul class="g-tarjeta enlaces">
       <li v-if="golf.esAdmin">
         <RouterLink :to="{ name: 'golf-admin' }"><span><IconoLinea nombre="escudo" :lado="20" /> Administración</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
+      </li>
+      <li>
+        <RouterLink :to="{ name: 'golf-frases' }"><span><span class="emoji" aria-hidden="true">😈</span> Insultos y halagos</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
       </li>
       <li>
         <RouterLink :to="{ name: 'golf-guia' }"><span><IconoLinea nombre="info" :lado="20" /> Cómo se usa</span><IconoLinea nombre="adelante" :lado="20" /></RouterLink>
@@ -224,5 +236,6 @@ async function salir() {
 }
 .enlaces span { display: inline-flex; align-items: center; gap: 10px; }
 .enlaces svg { color: var(--g-tinta-suave); }
+.enlaces .emoji { width: 20px; font-size: 18px; line-height: 1; text-align: center; }
 .pie { margin-top: 10px; }
 </style>

@@ -224,6 +224,48 @@ Solo anade. Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Mensajes de
 | `golf_borrar_mensaje(id)` | Quien lo escribio; el admin, solo los no privados (`GF003`). Un privado ajeno «no existe» (`GF002`) |
 | `golf_mensaje_json`, `golf_hilo_ok` | Internas. Cerradas a todos |
 
+### Piques: insultos y halagos (v25)
+
+Solo anade. Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Tocar a un jugador: mensajes, insultos y halagos».
+
+| Tabla | Que guarda |
+|-------|------------|
+| `golf_mensajes` | Dos columnas mas: `clase` (`'insulto'` o `'halago'`) y `emoji`. O van las dos y el mensaje es para alguien, o ninguna |
+| `golf_frases` | La lista de la peña: `clase`, `emoji`, `texto` (3 a 140), `creada_por` (NULL = de serie) y `retirada_en` (quitar no borra). Veinte de serie. Cerrada |
+
+| Funcion | Que hace |
+|---------|----------|
+| `golf_enviar_mensaje(p)` | Ademas admite `clase` y `emoji`: un pique va para alguien y lleva un emoticono valido (`22023` si no) |
+| `golf_frases()` | La lista sin las quitadas |
+| `golf_guardar_frase(p)` | Anade una frase de quien llama; si ya estaba, devuelve la que habia. 40 nuevas por jugador y dia y 400 en total (`GF009`) |
+| `golf_retirar_frase(id)` | Quien la puso o un admin (`GF003`); las de serie, solo el admin |
+| `golf_emoji_ok`, `golf_frase_limpia` | Internas: que es un emoticono (por lista de lo que vale) y la frase sin lo que no se ve. Cerradas a todos |
+| `golf_mensaje_json` | Un mensaje borrado baja sin `clase` ni `emoji` |
+
+### Avisos de mensajes nuevos (v26)
+
+Solo anade. Necesita la extension `pg_net` (si no se puede crear, todo sigue igual y no salen avisos).
+Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Avisos de mensajes nuevos».
+
+| Tabla | Que guarda |
+|-------|------------|
+| `golf_avisos_claves` | Una fila: el par de claves con el que se firman los avisos. La privada no sale de aqui |
+| `golf_avisos_firmas` | Por servicio de avisos (`origen`), una firma ya hecha y cuando caduca. Las renueva `scripts/avisos-firmar.mjs` |
+| `golf_avisos_suscripciones` | Por navegador: `endpoint`, `jugador`, la huella de su `secreto`, `solo_mios` y hasta cuando vale la prueba pedida |
+| `golf_avisos_envios` | Que peticion de pg_net fue a que direccion, para quitar las que el servicio da por muertas |
+
+Las cuatro, cerradas (RLS y sin permisos).
+
+| Funcion | Que hace |
+|---------|----------|
+| `golf_avisos(endpoint)` | La clave publica y como esta este navegador: `{clave, activo, soloMios}` |
+| `golf_avisos_suscribir(p)` | Apunta o actualiza el navegador de quien llama. Solo direcciones de servicios conocidos (`22023`); diez por jugador |
+| `golf_avisos_quitar(endpoint)` | Da de baja uno de los suyos |
+| `golf_avisos_probar(endpoint)` | Manda un aviso de prueba a uno de los suyos; de tarde en tarde |
+| `golf_aviso_ver(secreto)` | **Abierta sin sesion**: con el secreto de un navegador dice cuantos mensajes tiene sin leer su jugador y cual es el ultimo. Sin secreto bueno, `NULL` |
+| `golf_avisar_mensaje()` | Disparador de `golf_mensajes`: llama a los navegadores de los destinatarios. Nunca impide guardar el mensaje |
+| `golf_aviso_origen`, `golf_aviso_huella`, `golf_aviso_sin_leer`, `golf_aviso_llamar`, `golf_avisos_origenes`, `golf_avisos_limpiar` | Internas, cerradas a todos. Las dos ultimas las usa el trabajo de firmas |
+
 La v15 (`_heartbeat`, `keepalive_ping()`) es el latido del keepalive. La v17 cierra
 `log_pm` y `create_starter_mime` y guarda solo el nombre de pila de Google.
 

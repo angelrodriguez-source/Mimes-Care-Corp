@@ -1,0 +1,43 @@
+# Avisos de MimesGolf (notificaciones push)
+#
+# Cada llamada a un servicio de avisos (el de Google, el de Apple...) va
+# firmada, y las firmas caducan a las pocas horas. La base de datos no sabe
+# firmar: este trabajo le deja firmas ya hechas (scripts/avisos-firmar.mjs),
+# quita las suscripciones que los servicios dan por muertas y escribe en el
+# registro un resumen, sin datos de nadie, para ver si los avisos estan saliendo.
+#
+# Se lanza cada 4 horas (las firmas valen 20: aguanta varias pasadas
+# perdidas), tras cada publicacion (lo llama deploy.yml) y a mano.
+#
+# Necesita el secret SUPABASE_DB_URL, el mismo de las migraciones.
+name: Avisos MimesGolf
+
+on:
+  schedule:
+    - cron: '43 */4 * * *'
+  workflow_call:
+    secrets:
+      SUPABASE_DB_URL:
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmar:
+    # Contra produccion, solo lo que esta en main
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Renovar las firmas de los avisos
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Falta el secret SUPABASE_DB_URL: no se pueden renovar las firmas y los avisos dejaran de salir."
+            exit 1
+          fi
+          node scripts/avisos-firmar.mjs

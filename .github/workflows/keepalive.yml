@@ -61,8 +61,10 @@ jobs:
             exit 1
           fi
 
-      - name: Evitar que GitHub apague este cron por inactividad
+      - name: Evitar que GitHub apague este cron (y el de los avisos) por inactividad
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keepalive.yml/enable"
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keepalive.yml/enable"
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/avisos.yml/enable" || true

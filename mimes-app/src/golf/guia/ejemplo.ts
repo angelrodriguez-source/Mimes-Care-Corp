@@ -7,6 +7,7 @@
  * siempre el mismo y sus numeros cuadran.
  */
 import type { Mensaje } from '../logica/mensajes'
+import type { Frase } from '../logica/piques'
 import { montarPartida } from '../logica/partida'
 import { handicapDeCampo } from '../logica/puntuacion'
 import { escribirTiros, type Tiro } from '../logica/tiros'
@@ -213,8 +214,19 @@ function mensajesDeEjemplo(): Mensaje[] {
     { id: id(302), de: EVA, para: null, privado: false, texto: 'Me apunto. Esta vez me llevo yo los skins.', en: hace(25) },
     { id: id(303), de: LUIS, para: YO, privado: false, texto: 'Ana, te toca traer las bolas.', en: hace(3) },
     { id: id(304), de: EVA, para: YO, privado: true, texto: 'No le digas a Luis que he estado dando clases.', en: hace(2) },
+    { id: id(305), de: EVA, para: LUIS, privado: false, texto: 'Conoces mejor el bosque que la calle', en: hace(1), clase: 'insulto', emoji: '🌲' },
   ]
 }
+
+/** Unas pocas frases para soltarse en la peña inventada */
+const FRASES: Frase[] = ([
+  ['insulto', '🌲', 'Conoces mejor el bosque que la calle'],
+  ['insulto', '🐢', 'Juegas tan lento que nos caduca el green fee'],
+  ['insulto', '🏖️', 'Pasas más tiempo en el búnker que en tu casa'],
+  ['halago', '🔥', 'Hoy estás que te sales'],
+  ['halago', '🎯', 'Ese approach era de póster'],
+  ['halago', '🍻', 'Jugando así, la primera ronda la pago yo'],
+] as const).map(([clase, emoji, texto], i) => ({ id: id(401 + i), clase, emoji, texto, de: null }))
 
 /**
  * Deja el ejemplo en la pestaña. Se llama antes de entrar en el modo, asi
@@ -232,5 +244,6 @@ export async function sembrar() {
     fotos: Object.fromEntries(CON_FOTO.map(f => [f.jugador, { v: 1, imagen: pintar(f.escena, 192, 192) }])),
     momentos: momentos.map((m, i) => ({ ...m, mini: pintar(FOTOS[i]!.escena, 360, 360), imagen: pintar(FOTOS[i]!.escena, 1200, 900) })),
     mensajes: mensajesDeEjemplo(),
+    frases: FRASES,
   })
 }

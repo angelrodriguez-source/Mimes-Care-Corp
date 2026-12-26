@@ -171,6 +171,93 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   administrador se asume; si un dia importa, hay que atar la ficha a la cuenta con la
   que se entro la primera vez o dejar rastro de los cambios de correo.
 
+## Tocar a un jugador: mensajes, insultos y halagos
+
+- **Un jugador se toca en cualquier pantalla**. El disco de un jugador
+  (`components/FichaJugador.vue`) es un boton que abre su hoja
+  (`components/HojaJugador.vue`, una sola para toda la app, montada en `GolfLayout`; se
+  abre con `verJugador(id)` de `utils/hojaJugador.ts`): mensajes con el (con lo que hay
+  sin leer), insultar, halagar y sus numeros. No es boton cuando ya va dentro de otro
+  control (un enlace, un chip que se pulsa): ahi manda ese control; lo decide solo al
+  montarse, o se fuerza con `fijo`. Quien sigue una partida desde fuera no tiene hoja.
+  Es un `span` con papel de boton, no un `button`: asi no se repinta al saber donde ha caido.
+- **Las tarjetas de «Peña»** llevan abajo «Mensajes» (con los privados sin leer), el
+  😈 😇 que abre la hoja y «Numeros». El chat del grupo sigue arriba.
+- **La conversacion vuelve a donde se estaba**: su flecha deshace el camino, y solo va a
+  «Peña» si se entro directo por la direccion.
+- **Un pique** es un mensaje para alguien con una frase y su emoticono, de clase
+  `insulto` o `halago` (`logica/piques.ts`). Viaja por el mismo camino que los mensajes
+  (cola sin cobertura incluida) con dos campos mas, y en la conversacion se pinta aparte:
+  titular («Te insulta Luis», «Halagas a Eva»), emoticono grande y color propio. Desde
+  la hoja va al chat de la peña, a la vista de todos, salvo que se marque «Solo lo ve X»;
+  desde el chat de la peña lo ve la peña (se elige a quien en la misma hoja, sin tocar el
+  «Para» de lo que se esta escribiendo); desde un privado, quien vea esa conversacion.
+  El servidor no ata el texto a la lista (la frase pudo quitarse con el pique en la cola),
+  pero no admite mas de lo que mide una frase, 140. Borrado, no baja ni clase ni emoticono.
+- **La lista de frases es de toda la peña** (`golf_frases`): veinte de serie y las que se
+  añadan en «Yo» → «Insultos y halagos» (`views/FrasesView.vue`). Quita una quien la
+  puso; el administrador, cualquiera. Quitarla no toca lo ya mandado: el mensaje lleva
+  su texto, no una referencia. La lista se guarda en el movil, para elegir sin cobertura.
+- **El emoticono** es libre pero ha de ser un emoticono: hasta 16 caracteres, todos de
+  una lista de simbolos y emoticonos con sus piezas de union (variante, tono de piel,
+  banderas), y alguno que se vea. Es una lista de lo que vale y no de lo que no: asi no
+  cuela nada invisible ni que de la vuelta al texto, y no depende del idioma de la base
+  de datos. Lo comprueba el servidor (`golf_emoji_ok`) y, antes, el movil (`esEmoji`);
+  las dos listas han de ir a la par. Igual con la frase (`golf_frase_limpia` y
+  `limpiarFrase`): en una linea y sin caracteres que no se ven.
+
+## Avisos de mensajes nuevos (notificaciones push)
+
+Sin servidor propio: los manda la base de datos. Las piezas, en orden:
+
+1. **Activarlos** (`utils/avisos.ts`, `components/AvisosMovil.vue`: tarjeta en «Yo» y
+   recordatorio en «Peña», que se puede despachar). El navegador se suscribe a su servicio
+   de avisos (el de Google, el de Apple, el de Mozilla) con la clave publica de la peña y
+   la app apunta la direccion que le dan en `golf_avisos_suscripciones`. A la vez inventa
+   un **secreto** de ese navegador: al servidor le manda el secreto (se guarda su huella
+   sha256) y al service worker se lo deja en IndexedDB (`mimesgolf-avisos`), junto con la
+   direccion de la RPC.
+2. **Al guardarse un mensaje**, un disparador (`golf_avisar_mensaje`) llama con `pg_net`
+   a la direccion de cada destinatario: los demas de la peña, o solo quien lo recibe si es
+   privado; con «Solo lo que va para mi», solo privados, piques y lo que lleva su «Para».
+   La llamada va **vacia** (sin autor ni texto: el servicio de avisos no ve nada) y
+   firmada (VAPID). Si algo falla ahi, el mensaje se guarda igual.
+3. **El navegador despierta al service worker** (`sw/sw.js`, evento `push`), que no tiene
+   sesion: con el secreto pregunta a `golf_aviso_ver`, la unica RPC de avisos abierta sin
+   sesion, cuantos hay sin leer y cual es el ultimo, y enseña la notificacion («Luis ·
+   Chat de la peña», «Luis te insulta»…). Hay **una sola**, que se va renovando (misma
+   etiqueta). Si no puede preguntar, avisa igual sin detalle: un aviso que no enseña nada
+   hace que el navegador retire el permiso. Con la app delante suena en silencio y la app
+   se pone al dia al momento.
+4. **Tocar el aviso** abre esa conversacion, en la app ya abierta o en una nueva. Al leer,
+   la app recoge el aviso y el numero del icono (`recoger`).
+
+Lo que conviene saber:
+
+- **Las firmas**. Cada llamada va firmada para su servicio con un JWT que caduca. La base
+  no sabe firmar (ES256), asi que `scripts/avisos-firmar.mjs` (workflow `avisos.yml`: cada
+  4 h, tras cada publicacion y a mano) le deja firmas hechas para 20 h en
+  `golf_avisos_firmas`. La primera vez crea el par de claves (`golf_avisos_claves`); la
+  privada no sale de la base ni se imprime. Si el trabajo deja de pasar un dia entero,
+  dejan de salir avisos (los mensajes, no) hasta la siguiente pasada. El mismo trabajo
+  quita las suscripciones que el servicio da por muertas (404/410) y escribe un resumen
+  sin datos de nadie: version de pg_net, cuantas suscripciones y que han contestado los
+  servicios en las ultimas horas. Es donde mirar si «no llegan».
+- **Solo a servicios conocidos**. `golf_aviso_origen` es la lista de a donde puede llamar
+  la base (https y el dominio exacto de cada servicio): una direccion a cualquier otro
+  sitio no se admite. Un servicio nuevo hay que añadirlo ahi y en `golf_avisos_origenes`.
+- **Cambiar de cuenta en el mismo movil**: al entrar (`repasar`) la suscripcion de otra
+  cuenta se quita; al cerrar sesion desde «Yo», tambien. Como mucho diez navegadores por
+  jugador.
+- **iPhone**: solo hay avisos con la app puesta en la pantalla de inicio (y iOS 16.4 o
+  mas). La tarjeta lo explica cuando toca.
+- **«Enviarme un aviso de prueba»** hace el camino entero (base → servicio → movil); de
+  tarde en tarde, para no abusar.
+- **No se puede probar de punta a punta en CI**: el servicio de avisos de verdad queda
+  fuera. Lo que se prueba: los permisos y a quien se avisa con un pg_net de mentira
+  (`supabase/tests/golf_avisos.sql`) y, a mano, con pg_net de verdad contra un servidor
+  local y despertando al service worker desde las herramientas del navegador.
+
 ## Tarjetas de los campos
 
 Ademas del sitio, de casi todos los campos de España se tiene la tarjeta: par y handicap

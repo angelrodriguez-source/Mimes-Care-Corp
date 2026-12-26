@@ -106,6 +106,7 @@ Estados: ✅ hecho · 🔨 en curso · ⏭ despues · ✖ no cabe (motivo)
 - 🔨 La peña es el grupo entero: ranking, enfrentamientos, revancha
 - ✅ Retos de la peña y personales, e insignias · ✅ foto de perfil · ✅ fotos de las partidas (mural del grupo)
 - ✅ Chat de la peña y mensajes privados entre jugadores (solo texto)
+- ✅ Tocar a un jugador en cualquier pantalla para escribirle · ✅ insultos y halagos con frase y emoticono, de una lista de la peña · ✅ avisos (notificaciones push) de mensajes nuevos
 - ⏭ Convocatoria · ✖ videos (almacenamiento), seguidores
 
 ### Dispositivos y datos

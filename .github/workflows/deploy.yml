@@ -6,6 +6,7 @@
 # En main, ademas y en este orden:
 #   1. aplica las migraciones pendientes en Supabase
 #   2. solo si han ido bien, publica el frontend en gh-pages
+#      (y renueva las firmas de los avisos: ver avisos.yml)
 # Asi nunca llega a los moviles una version que pide tablas que no existen.
 name: CI y Deploy
 
@@ -75,6 +76,14 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: [frontend, base-de-datos]
     uses: ./.github/workflows/migrate.yml
+    secrets:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+  # Las firmas de los avisos, recien hechas: la primera vez crea ademas las claves.
+  # Si falla no impide publicar: lo reintenta el trabajo programado
+  avisos:
+    needs: migrar
+    uses: ./.github/workflows/avisos.yml
     secrets:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
 

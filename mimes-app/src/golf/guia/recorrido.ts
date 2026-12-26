@@ -138,6 +138,13 @@ export const PASOS: PasoGuia[] = [
     prueba: 'abre el chat y contesta a Luis.',
   },
   {
+    titulo: 'Insultos y halagos',
+    texto: 'Toca a un jugador en cualquier pantalla, o el 😈 😇 de su tarjeta: desde ahí le escribes, le sueltas un insulto de los de reírse o le halagas, con su frase y su emoticono. La lista de frases es de toda la peña y se amplía en «Yo», en «Insultos y halagos».',
+    ruta: { name: 'golf-jugadores' },
+    foco: '.socios li:nth-child(2) .acciones',
+    prueba: 'suéltale un halago a Eva.',
+  },
+  {
     titulo: 'Tu ficha',
     texto: 'Foto, apodo, índice, color y cuánto quieres apuntar de cada hoyo. Quien lleva la lista del grupo tiene aquí también la administración: los correos que pueden entrar.',
     ruta: { name: 'golf-yo' },

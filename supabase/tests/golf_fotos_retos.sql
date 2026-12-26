@@ -349,9 +349,10 @@ SELECT pg_temp.comprobar((SELECT bool_and(NOT has_function_privilege(r, f, 'EXEC
   'ninguna funcion nueva esta abierta a anon ni a PUBLIC');
 SELECT pg_temp.comprobar((SELECT bool_and(NOT has_function_privilege('authenticated', f, 'EXECUTE'))
   FROM unnest(ARRAY['public.golf_imagen(text, integer)', 'public.golf_en_base64(bytea)']) f), 'y las internas, a nadie');
-SELECT pg_temp.comprobar((SELECT array_agg(p.oid::regprocedure::text) = ARRAY['golf_ver_partida(uuid)']
+-- Las dos piden algo que solo tiene quien debe: el enlace de la partida, o el secreto de su navegador
+SELECT pg_temp.comprobar((SELECT array_agg(p.oid::regprocedure::text ORDER BY 1) = ARRAY['golf_aviso_ver(text)', 'golf_ver_partida(uuid)']
   FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname LIKE 'golf%' AND has_function_privilege('anon', p.oid, 'EXECUTE')),
-  'de todo golf, sin sesion solo se puede llamar a golf_ver_partida');
+  'de todo golf, sin sesion solo se puede seguir una partida por su enlace y preguntar que hay que avisar');
 SELECT pg_temp.comprobar((SELECT count(*) = 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname = 'golf_momentos'),
   'y de golf_momentos hay una sola version');
 SELECT pg_temp.comprobar((SELECT bool_and(c.relrowsecurity) AND count(*) = 3 FROM pg_class c

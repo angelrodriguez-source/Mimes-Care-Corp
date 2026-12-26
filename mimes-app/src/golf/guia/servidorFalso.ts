@@ -9,6 +9,7 @@
 import { usePartidasStore } from '../stores/partidasStore'
 import type { Jugador, Novedades } from '../services/golfService'
 import type { Mensaje } from '../logica/mensajes'
+import type { Frase } from '../logica/piques'
 import type { Momento, Partida, PartidaVista } from '../logica/tipos'
 import * as baul from '../utils/baul'
 import { USUARIO, YO } from './ejemplo'
@@ -21,6 +22,8 @@ interface Estado {
   /** Enlace para seguirla, por partida */
   enlaces?: Record<string, string>
   mensajes?: Mensaje[]
+  /** La lista de insultos y halagos */
+  frases?: Frase[]
   /** Hasta donde ha leido quien mira, por conversacion */
   leidos?: Record<string, string>
 }
@@ -114,6 +117,20 @@ export async function atender(funcion: string, p: any): Promise<unknown> {
       break
     case 'golf_leer_mensajes':
       e.leidos = { ...e.leidos, [p.p_hilo]: p.p_hasta }
+      break
+    case 'golf_frases':
+      return copia(e.frases ?? [])
+    case 'golf_guardar_frase': {
+      // Como el servidor de verdad: la que ya esta no se repite
+      const repetida = (e.frases ?? []).find(f => f.clase === p.p.clase && f.texto.toLowerCase() === p.p.texto.toLowerCase())
+      if (repetida) return repetida.id
+      const nueva: Frase = { ...p.p, id: crypto.randomUUID(), de: YO }
+      e.frases = [...(e.frases ?? []), nueva]
+      await guardar()
+      return nueva.id
+    }
+    case 'golf_retirar_frase':
+      e.frases = (e.frases ?? []).filter(f => f.id !== p.p_id)
       break
     case 'golf_borrar_mensaje':
       e.mensajes = (e.mensajes ?? []).map(m => (m.id === p.p_id ? { ...m, texto: '', borrado: true } : m))

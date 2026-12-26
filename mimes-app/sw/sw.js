@@ -72,3 +72,96 @@ self.addEventListener('fetch', (event) => {
   // Resto: red primero, cache si estamos offline
   event.respondWith(fetch(request).catch(() => caches.match(request, { ignoreVary: true })))
 })
+
+// ---------- Avisos de mensajes nuevos (MimesGolf) ----------
+//
+// El aviso llega vacio: solo despierta. Que hay sin leer se le pregunta al
+// servidor con la llave que dejo la app al activar los avisos
+// (src/golf/utils/avisos.ts): un secreto que solo conocen este navegador y
+// el servidor. Siempre se enseña algo: un aviso que no enseña nada hace
+// que el navegador retire el permiso.
+const ETIQUETA = 'mensajes'
+const PENA = 'pena'
+
+function leerLlave() {
+  return new Promise((resolve) => {
+    const abrir = indexedDB.open('mimesgolf-avisos', 1)
+    abrir.onupgradeneeded = () => abrir.result.createObjectStore('datos')
+    abrir.onerror = () => resolve(null)
+    abrir.onsuccess = () => {
+      try {
+        const pedido = abrir.result.transaction('datos').objectStore('datos').get('llave')
+        pedido.onsuccess = () => resolve(pedido.result ?? null)
+        pedido.onerror = () => resolve(null)
+      } catch {
+        resolve(null)
+      }
+    }
+  })
+}
+
+/** Lo que hay sin leer, o null si no se ha podido preguntar */
+async function queHay() {
+  const llave = await leerLlave()
+  if (!llave) return null
+  const res = await fetch(llave.url, {
+    method: 'POST',
+    headers: { apikey: llave.clave, Authorization: `Bearer ${llave.clave}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_secreto: llave.secreto }),
+    signal: AbortSignal.timeout(8000),
+  })
+  return res.ok ? res.json() : null
+}
+
+/** Titulo, texto y conversacion de la notificacion */
+function redactar(hay) {
+  if (hay?.prueba) return { titulo: 'MimesGolf', texto: 'Los avisos funcionan en este móvil 👍', hilo: PENA }
+  if (!hay?.n) return { titulo: 'MimesGolf', texto: 'Tienes mensajes nuevos', hilo: PENA }
+  const mas = hay.n > 1 ? `\n(y ${hay.n - 1} más sin leer)` : ''
+  if (hay.clase) {
+    const hace = hay.clase === 'insulto' ? 'insulta' : 'halaga'
+    const titulo = hay.paraMi ? `${hay.de} te ${hace}` : `${hay.de} ${hace} en el chat`
+    return { titulo, texto: `${hay.emoji ?? ''} ${hay.texto}${mas}`.trim(), hilo: hay.hilo }
+  }
+  const donde = hay.privado ? '' : hay.paraMi ? ' · Para ti' : ' · Chat de la peña'
+  return { titulo: `${hay.de}${donde}`, texto: `${hay.texto}${mas}`, hilo: hay.hilo }
+}
+
+async function avisar() {
+  const hay = await queHay().catch(() => null)
+  const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  // Con la app abierta, que se ponga al dia ya
+  ventanas.forEach((v) => v.postMessage('MENSAJES'))
+  const delante = ventanas.some((v) => v.visibilityState === 'visible')
+  if (hay && !hay.prueba) self.navigator.setAppBadge?.(hay.n).catch(() => {})
+  const { titulo, texto, hilo } = redactar(hay)
+  await self.registration.showNotification(titulo, {
+    body: texto,
+    tag: ETIQUETA,
+    // Con la app delante no hace falta que suene: ya se esta viendo
+    renotify: !delante,
+    silent: delante,
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    lang: 'es',
+    data: { hilo },
+  })
+}
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(avisar())
+})
+
+/** Abre la conversacion de un aviso: en la app ya abierta, o en una nueva */
+async function abrirAviso(hilo) {
+  const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  const abierta = ventanas.find((v) => v.url.startsWith(self.registration.scope))
+  if (!abierta) return self.clients.openWindow(`./#/golf/mensajes${hilo === PENA ? '' : `/${hilo}`}`)
+  await abierta.focus().catch(() => {})
+  abierta.postMessage({ abrir: hilo })
+}
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(abrirAviso(event.notification.data?.hilo ?? PENA))
+})

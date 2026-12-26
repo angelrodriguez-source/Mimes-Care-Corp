@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { reactive } from 'vue'
 
-const servicio = vi.hoisted(() => ({ bajarMensajes: vi.fn(), mensajesAntes: vi.fn(), enviarMensaje: vi.fn(), leerMensajes: vi.fn(), borrarMensaje: vi.fn() }))
+const servicio = vi.hoisted(() => ({
+  bajarMensajes: vi.fn(), mensajesAntes: vi.fn(), enviarMensaje: vi.fn(), leerMensajes: vi.fn(), borrarMensaje: vi.fn(),
+  bajarFrases: vi.fn(), guardarFrase: vi.fn(), retirarFrase: vi.fn(),
+}))
 vi.mock('../services/golfService', () => servicio)
 const golf = reactive({ identidad: null as { userId: string; id: string } | null })
 vi.mock('../stores/golfStore', () => ({ useGolfStore: () => golf }))
@@ -262,5 +265,65 @@ describe('salir y entrar otro', () => {
     soltar(); await pausa(); await s.alDia()
     expect(s.todos).toEqual([])
     expect(JSON.parse(disco.get('mimesgolf-mensajes-uB') ?? '{"pendientes":[],"mensajes":[]}').mensajes).toEqual([])
+  })
+})
+
+describe('piques: insultos y halagos', () => {
+  const FRASES = [
+    { id: 'f1', clase: 'insulto', emoji: '🌲', texto: 'Conoces mejor el bosque que la calle', de: null },
+    { id: 'f2', clase: 'halago', emoji: '🔥', texto: 'Hoy estás que te sales', de: LUIS },
+  ]
+
+  it('un pique sube con su clase y su emoticono, y se queda con ellos', async () => {
+    const m = abrir()
+    m.enviar('Conoces mejor el bosque que la calle', LUIS, false, { clase: 'insulto', emoji: '🌲' })
+    await m.alDia()
+    expect(servicio.enviarMensaje).toHaveBeenCalledWith(expect.objectContaining({ para: LUIS, privado: false, clase: 'insulto', emoji: '🌲' }))
+    expect(m.todos).toHaveLength(1)
+    expect(m.todos[0]).toMatchObject({ clase: 'insulto', emoji: '🌲', para: LUIS })
+    expect(m.todos[0]).not.toHaveProperty('rechazo')
+    expect(m.esPendiente(m.todos[0]!.id)).toBeUndefined()
+  })
+
+  it('sin destinatario no hay pique', () => {
+    const m = abrir()
+    m.enviar('Para nadie', null, false, { clase: 'halago', emoji: '🔥' })
+    expect(m.todos).toHaveLength(0)
+  })
+
+  it('la lista de frases se guarda en el movil y aguanta sin cobertura', async () => {
+    servicio.bajarFrases.mockResolvedValue({ datos: FRASES, fallo: null })
+    const m = abrir('fijo')
+    await m.cargarFrases()
+    expect(m.frases).toHaveLength(2)
+
+    servicio.bajarFrases.mockResolvedValue(SIN_RED)
+    const otra = abrir('fijo')
+    await otra.cargarFrases()
+    expect(otra.frases.map(f => f.id)).toEqual(['f1', 'f2'])
+  })
+
+  it('añadir vuelve a traer la lista; si el servidor no quiere, lo dice y no cambia nada', async () => {
+    servicio.bajarFrases.mockResolvedValue({ datos: FRASES, fallo: null })
+    servicio.guardarFrase.mockResolvedValue({ datos: 'f2', fallo: null })
+    const m = abrir()
+    expect(await m.anadirFrase({ clase: 'halago', emoji: '🔥', texto: 'Hoy estás que te sales' })).toBeNull()
+    expect(m.frases).toHaveLength(2)
+
+    servicio.guardarFrase.mockResolvedValue(rechazo('GF009'))
+    expect((await m.anadirFrase({ clase: 'halago', emoji: '🔥', texto: 'Otra' }))?.codigo).toBe('GF009')
+    expect(servicio.bajarFrases).toHaveBeenCalledTimes(1)
+  })
+
+  it('quitar la saca de la lista solo si el servidor la quita', async () => {
+    servicio.bajarFrases.mockResolvedValue({ datos: FRASES, fallo: null })
+    const m = abrir()
+    await m.cargarFrases()
+    servicio.retirarFrase.mockResolvedValue(rechazo('GF003'))
+    expect((await m.quitarFrase('f1'))?.codigo).toBe('GF003')
+    expect(m.frases).toHaveLength(2)
+    servicio.retirarFrase.mockResolvedValue(BIEN)
+    expect(await m.quitarFrase('f2')).toBeNull()
+    expect(m.frases.map(f => f.id)).toEqual(['f1'])
   })
 })

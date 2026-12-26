@@ -7,6 +7,8 @@ import { useMensajesStore } from '../stores/mensajesStore'
 import { usePartidasStore } from '../stores/partidasStore'
 import { PENA, horaDe, nombreDeDia, type Hilo } from '../logica/mensajes'
 import { diaDe, fechaCorta, hoy } from '../logica/texto'
+import { EN_EJEMPLO } from '../guia/modo'
+import AvisosMovil from './AvisosMovil.vue'
 import FichaJugador from './FichaJugador.vue'
 import IconoLinea from './IconoLinea.vue'
 
@@ -25,7 +27,7 @@ const nuevos = computed(() => {
 const destino = (h: Hilo) => ({ name: 'golf-mensajes', params: h.hilo === PENA ? {} : { hilo: h.hilo } })
 /** «Luis: nos vemos el sábado» */
 const resumen = (h: Hilo) => (h.ultimo
-  ? `${h.ultimo.de === yo.value ? 'Tú' : store.apodo(h.ultimo.de)}: ${h.ultimo.texto}`
+  ? `${h.ultimo.de === yo.value ? 'Tú' : store.apodo(h.ultimo.de)}: ${h.ultimo.emoji ? `${h.ultimo.emoji} ` : ''}${h.ultimo.texto}`
   : h.hilo === PENA ? 'Aún no ha escrito nadie' : '')
 /** Hoy, la hora; otro dia, el dia */
 function cuando(iso: string): string {
@@ -63,6 +65,7 @@ function escribirA(e: Event) {
       <option v-for="j in nuevos" :key="j.id" :value="j.id">{{ j.apodo }}</option>
     </select>
   </label>
+  <AvisosMovil v-if="!EN_EJEMPLO" breve />
 </template>
 
 <style scoped>

@@ -52,6 +52,28 @@ antiguas que desaparecian del buzon, la marca de leido, el tope diario); estan
 corregidos, con sus pruebas (`__tests__/mensajesStore.spec.ts`, `supabase/tests/golf_mensajes.sql`).
 Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Mensajes de la peña».
 
+Con la v25: **tocar a un jugador** en cualquier pantalla abre su hoja (mensajes con el,
+sus numeros) y las tarjetas de «Peña» llevan sus mensajes; e **insultos y halagos**: una
+frase con emoticono para un compañero, de una lista de la peña que se amplia en «Yo».
+Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Tocar a un jugador: mensajes, insultos y halagos».
+Su revision independiente no encontro agujeros de permisos; si un filtro de emoticonos
+que dejaba pasar caracteres invisibles (ahora es por lista de lo que vale) y varios
+detalles de uso, corregidos con sus pruebas.
+
+Con la v26: **avisos de mensajes nuevos** (notificaciones push), que se activan en «Yo»
+o desde el recordatorio de «Peña». Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion
+«Avisos de mensajes nuevos». Pendiente y a saber:
+- **Probarlo en moviles de verdad** (Android con Chrome y iPhone con la app en la
+  pantalla de inicio): desde aqui no se llega a los servicios de avisos. «Enviarme un
+  aviso de prueba», en «Yo», hace el camino entero; si no llega, mirar el registro del
+  workflow «Avisos MimesGolf».
+- Con la app abierta y delante tambien sale la notificacion (en silencio): el navegador
+  exige enseñar algo con cada aviso.
+- Un servicio de avisos que no este en la lista (`golf_aviso_origen`) no se admite: hoy
+  estan los de Chrome/Edge/Android, Firefox, Safari/iOS y Windows.
+- Si el secret `SUPABASE_DB_URL` deja de valer, las firmas caducan en 20 h y los avisos
+  dejan de salir (los mensajes siguen).
+
 Una revision independiente de las pantallas encontro 12 fallos de comportamiento y
 estan corregidos, cada uno con su prueba: quien llega tarde ya no reabre los hoyos
 jugados (se le apunta raya) y sus golpes esperan a que suba su alta; deshacer no
@@ -114,6 +136,8 @@ rechazada por falta de sitio se puede reintentar.
 - [ ] Mensajes: no avisan con la app cerrada (notificaciones push) ni llevan fotos; llegan
   al abrir la app, al volver a ella y cada minuto (cada 12 s con la conversacion abierta)
 - [ ] Mensajes: no se pueden editar, solo borrar; a un invitado (sin cuenta) no se le escribe
+- [ ] Insultos y halagos: una frase de la lista no se edita (se quita y se pone otra); el
+  emoticono no se comprueba que sea un emoticono de verdad, solo que no sean letras ni cifras
 - [ ] Mensajes: «privado» no es cifrado. El administrador podria leerlos haciendose pasar por
   un jugador (cambiando el correo de su ficha), y los cambios de correo no dejan rastro
 - [ ] Mensajes: quien entra nuevo en la peña ve como «sin leer» todo el chat anterior

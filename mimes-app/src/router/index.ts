@@ -55,6 +55,7 @@ const router = createRouter({
         { path: 'numeros', name: 'golf-numeros', component: () => import('../golf/views/NumerosView.vue') },
         { path: 'jugadores', name: 'golf-jugadores', component: () => import('../golf/views/JugadoresView.vue') },
         { path: 'mensajes/:hilo?', name: 'golf-mensajes', component: () => import('../golf/views/MensajesView.vue'), meta: { sinBarra: true } },
+        { path: 'frases', name: 'golf-frases', component: () => import('../golf/views/FrasesView.vue'), meta: { sinBarra: true } },
         { path: 'yo', name: 'golf-yo', component: () => import('../golf/views/PerfilView.vue') },
         { path: 'admin', name: 'golf-admin', component: () => import('../golf/views/AdminView.vue'), meta: { soloAdmin: true } },
       ],

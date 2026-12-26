@@ -8,11 +8,15 @@ import { useMensajesStore } from '../stores/mensajesStore'
 import { useMomentosStore } from '../stores/momentosStore'
 import { AVISO_DESHACER, usePartidasStore } from '../stores/partidasStore'
 import { explicarFallo } from '../services/golfService'
+import { PENA } from '../logica/mensajes'
+import { escuchar, recoger, repasar } from '../utils/avisos'
 import { guardarDestino } from '../utils/destino'
 import { EN_EJEMPLO } from '../guia/modo'
 import IconoLinea, { type NombreIcono } from '../components/IconoLinea.vue'
 import '../golf.css'
 
+// Aparte del arranque: la hoja de un jugador no hace falta para pintar la primera pantalla
+const HojaJugador = defineAsyncComponent(() => import('../components/HojaJugador.vue'))
 // Solo se descarga en el recorrido de ejemplo
 const RecorridoGuiado = defineAsyncComponent(() => import('../components/RecorridoGuiado.vue'))
 
@@ -72,14 +76,25 @@ function alVolver() {
   void mensajes.alDia()
 }
 
+// Los avisos: al tocar uno se abre su conversacion, y con la app abierta sirven para ponerse al dia ya
+let dejarDeOir = () => {}
+const abrirHilo = (hilo: string) => router.push({ name: 'golf-mensajes', params: hilo === PENA ? {} : { hilo } })
+// Leido todo, se recogen las notificaciones; y el icono de la app lleva la cuenta
+watch(() => mensajes.sinLeer, n => void recoger(n), { immediate: true })
+
 onMounted(() => {
   void partidas.sincronizar()
   void mensajes.alDia()
+  if (!EN_EJEMPLO) {
+    if (golf.identidad) void repasar(golf.identidad.id)
+    dejarDeOir = escuchar(() => void mensajes.alDia(), abrirHilo)
+  }
   reloj = setInterval(mirar, CADA_MS)
   window.addEventListener('online', reintentar)
   document.addEventListener('visibilitychange', alVolver)
 })
 onUnmounted(() => {
+  dejarDeOir()
   clearInterval(reloj)
   window.removeEventListener('online', reintentar)
   document.removeEventListener('visibilitychange', alVolver)
@@ -121,6 +136,7 @@ function volverAEntrar() {
         <b v-if="s.ruta === 'golf-jugadores' && mensajes.sinLeer" class="aviso" :aria-label="`${mensajes.sinLeer} mensajes sin leer`">{{ mensajes.sinLeer > 99 ? '99+' : mensajes.sinLeer }}</b>
       </RouterLink>
     </nav>
+    <HojaJugador />
     <RecorridoGuiado v-if="EN_EJEMPLO" />
   </div>
 </template>
