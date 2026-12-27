@@ -1,0 +1,1 @@
+var e={inicio:`/Mimes-Care-Corp/assets/inicio-BU9e4D_r.webp`,campos:`/Mimes-Care-Corp/assets/campos-BNxeI6tI.webp`,ligas:`/Mimes-Care-Corp/assets/ligas-Bo-f7axE.webp`,estadisticas:`/Mimes-Care-Corp/assets/estadisticas-jhRLuZH_.webp`,pena:`/Mimes-Care-Corp/assets/pena-BkypTOtU.webp`,yo:`/Mimes-Care-Corp/assets/yo-D36TBKFA.webp`};export{e as t};
