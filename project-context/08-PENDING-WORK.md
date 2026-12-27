@@ -44,6 +44,10 @@ quien lo cambio, historial, aviso de repetidos y retirar el que sobra) y el cent
 green de cada hoyo en la ficha del campo, con los que trae OpenStreetMap ya puestos.
 Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Seccion Campos».
 
+Sin tocar la base: **el plano del hoyo** en la hoja del caddy, campo a campo segun se pida
+(`datos/mapas/pedidos.json`), con lo que OpenStreetMap tiene dibujado y el jugador situado
+encima. Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), «El plano del hoyo».
+
 Sin tocar la base ni la app: **greens aportados**. El fichero de greens y salidas de 213
 campos (`datos/greens-campos-espana.md`) se suma al catalogo: rellena los hoyos que el
 mapa no numeraba (unos 300 greens en un centenar de campos, y el doble de campos con los
@@ -219,6 +223,13 @@ rechazada por falta de sitio se puede reintentar.
   cual acierta: Sancti Petri Hills (casi todos los hoyos), La Hacienda Links, y hoyos
   sueltos de Cerdaña (3 y 7), Bellavista (16) y «Front 9» (7); el registro del catalogo
   los lista como AVISO en cada pasada
+- [ ] Castropol no esta dibujado en OpenStreetMap (solo su contorno): su plano son los nueve
+  greens como circulos. Para tener calles, bunkers y salidas hay que trazarlos (a mano sobre
+  la ortofoto, o dibujandolo en OpenStreetMap, que ademas sirve a todo el mundo) y darle al
+  guion de planos una capa «a mano» que aun no tiene
+- [ ] El plano no se ha probado en un campo de verdad con el movil: ver si la orientacion y
+  el punto del jugador se entienden andando
+- [ ] El plano solo sale en la hoja del caddy; podria ir tambien en la ficha del campo
 - [ ] Las salidas de amarillas del fichero de greens no se usan: servirian para que el
   Caddy diga lo que mide el hoyo desde la salida o para dibujarlo
 - [ ] Un hoyo dibujado al reves en el mapa y sin el contorno de su green no se detecta:

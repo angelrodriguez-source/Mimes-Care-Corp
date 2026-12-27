@@ -319,6 +319,40 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
 - No sabe de viento, desnivel ni obstaculos, y no aprende las distancias de lo que se juega
   (ver pendientes).
 
+## El plano del hoyo
+
+En la hoja del caddy, arriba, sale el hoyo que se juega visto desde arriba
+(`components/MapaHoyo.vue`): la calle, los bunkers, el agua, las salidas y el green, con el
+green arriba, las marcas de 100, 150 y 200 m y, si el movil sabe donde esta, el jugador y lo
+que le queda. Solo en los campos que tienen plano.
+
+- **Uno a uno**. No se sacan los planos de todos los campos: solo los de
+  `datos/mapas/pedidos.json` (nombre y centro del catalogo), que se va ampliando segun
+  interese. Añadir uno a `main` lanza `.github/workflows/mapas.yml`.
+- **De donde sale**. `scripts/mapas-campos.sh` pregunta a OpenStreetMap (Overpass) lo que hay
+  dibujado alrededor de cada campo pedido y `scripts/mapa-campo.py` lo deja como plano en
+  `gh-pages`: `datos/mapas-v1/indice.json` (los campos con plano) y un `LAT_LON.json` por
+  campo, con la linea de juego de cada hoyo y las figuras (calle, green, bunker, salida,
+  agua y recinto), en millonesimas de grado desde el centro. Es ODbL, como el catalogo.
+- **El numero de cada hoyo** sale de su `ref` en el mapa si no se repite; lo que falte se
+  casa con `datos/greens-aportados.json` (el trazado que acaba en el green 7 es el 7). En un
+  campo confirmado mandan esos greens.
+- **Lo que el mapa no tiene**. Hay campos de los que el mapa solo trae el contorno. Si se
+  saben sus greens (aportados), el plano es el recinto y un circulo por green, y la app lo
+  avisa: «solo se sabe donde esta el green». Sin greens tampoco, no hay plano (sale como
+  AVISO en el registro). Para tener el dibujo de verdad hay que trazarlo: ver pendientes.
+- **En la app**. `utils/mapaDelCampo.ts` pide el plano al abrir la partida
+  (`services/mapasCampos.ts`), no al mirarlo, y se queda en el movil (los seis ultimos
+  campos): en el campo puede no haber cobertura. Con copia se responde sin esperar a la
+  red. El campo se casa por su sitio (50 m) o, si se dio de alta sin situar, por uno de sus
+  greens (hasta 1,5 km del centro). `logica/mapaHoyo.ts` (puro, con pruebas) gira el plano
+  para que se juegue hacia arriba, decide lo que cabe y coloca al jugador; el green marcado
+  por el grupo manda sobre el final de la linea. Sin linea de juego se dibujan los
+  alrededores del green con el norte arriba. «Acercar a lo que queda» enseña solo del
+  jugador al green. Quien esta en otro hoyo no se pinta.
+- **Para probarlo sin red**: `SIN_RED=1 PEDIDOS=... bash scripts/mapas-campos.sh DIR`, con
+  las respuestas de Overpass en `DIR/crudo/LAT_LON.json`.
+
 ## Los dibujos y el aspecto
 
 El aspecto de toda la app (el estilo «vivo», con modo claro y modo oscuro a elegir en «Yo»)

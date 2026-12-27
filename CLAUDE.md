@@ -50,6 +50,7 @@ mimes-app/sw/sw.js      # Plantilla del service worker (la rellena vite.config.t
 project-context/        # Documentacion (leer al inicio)
 supabase/migrations/    # Migraciones SQL (se aplican solas en main)
 supabase/tests/         # Pruebas de permisos (scripts/test-db.sh)
+datos/                  # Campos, tarjetas, greens y pedidos de planos (los publican scripts/ y workflows)
 design/mimes/           # Fichas de personalidad
 IDEAS.md                # Buzon de ideas futuras
 ```

@@ -10,6 +10,7 @@ import { usePartidasStore } from '../stores/partidasStore'
 import { cargarTarjetas } from '../services/catalogoCampos'
 import { aconsejar, bolsaDe, enEsteHoyo, esLaSalida, type PaloMedido } from '../logica/caddy'
 import { escribirDistancia } from '../logica/cercania'
+import type { MapaCampo } from '../logica/mapaHoyo'
 import type { Lado } from '../logica/motor/nucleo'
 import { metrosDelHoyo, type TarjetaCampo } from '../logica/tarjetas'
 import { decimal } from '../logica/texto'
@@ -20,11 +21,14 @@ import BotonFlotante from './BotonFlotante.vue'
 import DibujoCaddy from './DibujoCaddy.vue'
 import HojaInferior from './HojaInferior.vue'
 import IconoLinea from './IconoLinea.vue'
+import MapaHoyo from './MapaHoyo.vue'
 
 const props = defineProps<{
   partida: Partida
   hoyo: Hoyo
   alGreen: AlGreen
+  /** El plano del campo, si lo tiene */
+  mapa: MapaCampo | null
   /** Las filas del marcador: en un juego de una bola, la pareja comparte la suya */
   filas: Lado[]
   /** Golpes que recibe una fila en este hoyo (negativo si los da) */
@@ -140,6 +144,7 @@ const notas = computed(() => {
 
   <HojaInferior v-model="abierta" titulo="Caddy">
     <p class="hoyo">Hoyo {{ hoyo.n }} · Par {{ hoyo.par }} · Hcp {{ hoyo.hcp }}<template v-if="largo"> · {{ largo }} m</template></p>
+    <MapaHoyo v-if="mapa" :mapa="mapa" :hoyo="alGreen.numero" :green="alGreen.green" :aqui="alGreen.aqui" />
 
     <div v-if="partida.jugadores.length > 1" class="g-opciones envuelve" role="group" aria-label="Para quién es el consejo">
       <button v-for="j in partida.jugadores" :key="j.id" type="button" :aria-pressed="j.id === para" @click="elegido = j.id">{{ store.apodo(j.id) }}</button>

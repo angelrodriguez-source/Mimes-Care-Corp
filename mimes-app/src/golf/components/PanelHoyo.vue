@@ -22,6 +22,7 @@ import { describirApunte } from '../logica/texto'
 import { apunteDeTiros, cogioCalle, escribirTiros, leerTiros, resumenDe, type Tiro } from '../logica/tiros'
 import { claveGolpe, limpiarExtra, SIN_APUNTAR, type Apunte, type Extra, type Golpe, type Partida, type Salida } from '../logica/tipos'
 import { usarAlGreen } from '../utils/alGreen'
+import { usarMapaDelCampo } from '../utils/mapaDelCampo'
 import AlbumMomentos from './AlbumMomentos.vue'
 import CaddyVirtual from './CaddyVirtual.vue'
 import ContadorGolpes from './ContadorGolpes.vue'
@@ -84,6 +85,7 @@ const miBarra = computed(() => (props.partida.jugadores.find(j => j.id === golf.
 const conSalida = computed(() => golf.identidad?.perfil?.detalle === 'completo' && hoyo.value.par > 3)
 // Lo que queda hasta el green: lo ensenan la linea de distancia y el caddy
 const alGreen = usarAlGreen(() => props.partida.campoId, () => hoyo.value.n)
+const mapa = usarMapaDelCampo(() => alGreen.campo)
 const ultimo = computed(() => indice.value === props.partida.hoyos.length - 1)
 const todoApuntado = computed(() => props.partida.hoyos.every(h => completo(h.n)))
 
@@ -522,7 +524,7 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
     </template>
   </HojaInferior>
 
-  <CaddyVirtual v-if="partida.estado === 'en_juego'" :partida="partida" :hoyo="hoyo" :al-green="alGreen" :filas="todas" :recibe="fila => ctx.recibe(fila, hoyo)" />
+  <CaddyVirtual v-if="partida.estado === 'en_juego'" :partida="partida" :hoyo="hoyo" :al-green="alGreen" :mapa="mapa" :filas="todas" :recibe="fila => ctx.recibe(fila, hoyo)" />
 </template>
 
 <style scoped>
