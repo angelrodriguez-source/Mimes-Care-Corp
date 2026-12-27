@@ -1,0 +1,72 @@
+# Planos de los campos
+#
+# Saca de OpenStreetMap el plano, hoyo a hoyo, de los campos pedidos en
+# datos/mapas/pedidos.json (scripts/mapas-campos.sh) y los deja junto a la web, en
+# gh-pages/datos/mapas-v1/. MimesGolf los usa para dibujar el hoyo que se juega y
+# situar al jugador. No toca main ni la base de datos, y si falla la web sigue con
+# los planos anteriores.
+name: Planos de los campos
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'datos/mapas/pedidos.json'
+      - 'datos/greens-aportados.json'
+      - 'scripts/mapas-campos.sh'
+      - 'scripts/mapa-campo.py'
+      - '.github/workflows/mapas.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mapas
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar de OpenStreetMap y preparar
+        run: bash scripts/mapas-campos.sh salida
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mapas
+          path: salida/mapas-v1
+          retention-days: 7
+
+  publicar:
+    needs: generar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mapas
+          path: datos/mapas-v1
+
+      - name: Dejarlo junto a la web
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos/mapas-v1
+          if git diff --cached --quiet; then echo "Los planos no han cambiado"; exit 0; fi
+          git commit -m "datos: planos de los campos"
+          # Si justo se ha publicado la web o el catalogo, se vuelve a intentar encima de lo nuevo
+          for intento in 1 2 3 4 5; do
+            git push origin HEAD:gh-pages && exit 0
+            sleep 10
+            git pull --rebase origin gh-pages
+          done
+          exit 1
