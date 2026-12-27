@@ -5,11 +5,12 @@
  * movil sabe donde esta, el jugador y lo que le queda.
  */
 import { computed, ref } from 'vue'
-import { planoDe, type MapaCampo } from '../logica/mapaHoyo'
+import { creditosDe, planoDe, type MapaCampo } from '../logica/mapaHoyo'
 import type { Punto } from '../logica/tipos'
 import type { Lectura } from '../services/ubicacion'
 
-const props = defineProps<{ mapa: MapaCampo; hoyo: number; green: Punto | null; aqui: Lectura | null }>()
+/** `aqui`: donde esta el jugador; sin el (la ficha del campo) se ve solo el hoyo */
+const props = defineProps<{ mapa: MapaCampo; hoyo: number; green: Punto | null; aqui?: Lectura | null }>()
 
 const cerca = ref(false)
 const plano = computed(() => planoDe(props.mapa, props.hoyo, props.green, props.aqui, cerca.value))
@@ -57,7 +58,7 @@ const descripcion = computed(() => {
       <button v-if="plano.yo" type="button" class="g-chip" :aria-pressed="cerca" @click="cerca = !cerca">{{ cerca ? 'Ver el hoyo entero' : 'Acercar a lo que queda' }}</button>
       <span v-else-if="plano.lejos">No estás en este hoyo.</span>
       <span v-if="plano.pobre">De este hoyo solo se sabe dónde está el green: falta dibujarlo.</span>
-      <span class="fuente">Plano: © colaboradores de OpenStreetMap.</span>
+      <span class="fuente">Plano: {{ creditosDe(mapa) }}.</span>
     </figcaption>
   </figure>
 </template>

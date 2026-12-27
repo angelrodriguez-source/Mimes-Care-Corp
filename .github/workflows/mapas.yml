@@ -13,6 +13,7 @@ on:
     branches: [main]
     paths:
       - 'datos/mapas/pedidos.json'
+      - 'datos/mapas/a-mano/**'
       - 'datos/greens-aportados.json'
       - 'scripts/mapas-campos.sh'
       - 'scripts/mapa-campo.py'

@@ -9,7 +9,8 @@ Deja el plano para la app (formato de datos/mapas-v1/, ver mapas-campos.sh):
 
   {"n": nombre, "s": [lat, lon],
    "h": {"1": {"l": [dy, dx, dy, dx, ...], "p": 4}, ...},
-   "f": [["c", [dy, dx, ...]], ...]}
+   "f": [["c", [dy, dx, ...]], ...],
+   "o": ["osm"]}
 
   h  la linea de juego de cada hoyo, de la salida al green, y su par si el mapa lo dice
   f  las figuras del campo: c calle, g green, b bunker, s salida, a agua y
@@ -22,7 +23,12 @@ acaba en el green 7 es el 7. En un campo con la numeracion confirmada mandan
 esos greens. Un green sabido que el mapa no tiene dibujado se pinta como un
 circulo en su sitio: con el recinto y los greens ya hay plano, aunque pobre.
 
-Uso:  python3 scripts/mapa-campo.py CRUDO.json LAT LON NOMBRE SALIDA.json [APORTADOS.json]
+Un campo que el mapa no tiene dibujado se puede trazar a mano (datos/mapas/a-mano/):
+el mismo formato con los puntos en grados, [lat, lon], y "o" con la fuente del
+trazado. Si hay capa a mano, manda entera: del mapa solo se queda el recinto.
+El plano dice de donde sale en "o" (osm, pnoa), que la app cita al pie.
+
+Uso:  python3 scripts/mapa-campo.py CRUDO.json LAT LON NOMBRE SALIDA.json [APORTADOS.json [A_MANO.json]]
 Sale con 3, sin escribir nada, si el mapa no tiene nada dibujado de ese campo.
 """
 import json
@@ -39,6 +45,8 @@ FINURA_M = 0.8         # lo que puede apartarse una figura de su dibujo al alige
 FINURA_LINEA_M = 2
 GREEN_PINTADO_M = 9    # el radio del green que se pinta cuando el mapa no lo trae
 SIN_DIBUJO = 3         # codigo de salida: el mapa no tiene nada de ese campo
+A_MANO_LEJOS_M = 3000  # mas lejos del centro, un punto trazado a mano es un error
+FUENTES_A_MANO = {'pnoa'}  # ortofoto del PNOA (CC BY 4.0, scne.es)
 TIPOS = {'fairway': 'c', 'green': 'g', 'bunker': 'b', 'tee': 's',
          'water_hazard': 'a', 'lateral_water_hazard': 'a'}
 
@@ -123,7 +131,36 @@ def aligerar(puntos, finura, origen):
     return [p for p, q in zip(puntos, quedan) if q]
 
 
-def plano(elementos, sitio, nombre, greens_sabidos, confirmado):
+def leer_a_mano(ruta, sitio):
+    """La capa trazada a mano de un campo; ValueError si algo no cuadra"""
+    with open(ruta, encoding='utf-8') as f:
+        capa = json.load(f)
+
+    def puntos(lista, minimo):
+        if not isinstance(lista, list) or len(lista) < minimo:
+            raise ValueError(f'faltan puntos: {lista!r}')
+        for p in lista:
+            if (not isinstance(p, list) or len(p) != 2 or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in p)
+                    or not all(math.isfinite(v) for v in p) or metros(p, sitio) > A_MANO_LEJOS_M):
+                raise ValueError(f'punto mal escrito o fuera del campo: {p!r}')
+        return [tuple(p) for p in lista]
+
+    if not isinstance(capa, dict) or capa.get('o') not in FUENTES_A_MANO:
+        raise ValueError('la capa a mano no dice de donde sale ("o")')
+    hoyos = {}
+    for n, h in capa.get('h', {}).items():
+        if not re.fullmatch(r'[1-9]|1[0-8]', n) or not isinstance(h, dict) or h.get('p') not in (None, 3, 4, 5, 6):
+            raise ValueError(f'hoyo mal escrito: {n!r}')
+        hoyos[int(n)] = {'trazo': puntos(h.get('l'), 2), 'par': h.get('p')}
+    figuras = []
+    for figura in capa.get('f', []):
+        if not isinstance(figura, list) or len(figura) != 2 or figura[0] not in set(TIPOS.values()):
+            raise ValueError(f'figura mal escrita: {str(figura)[:60]}')
+        figuras.append((figura[0], puntos(figura[1], 3)))
+    return {'o': capa['o'], 'h': hoyos, 'f': figuras}
+
+
+def plano(elementos, sitio, nombre, greens_sabidos, confirmado, a_mano=None):
     """El plano del campo que esta en `sitio`, y un resumen de lo que trae"""
     campos = [e for e in elementos if e.get('tags', {}).get('leisure') == 'golf_course']
     contornos = []
@@ -142,21 +179,23 @@ def plano(elementos, sitio, nombre, greens_sabidos, confirmado):
             return metros(c, sitio) <= SIN_CONTORNO_M and not any(dentro(c, a) for a in ajenos)
         return any(dentro(c, a) or min(metros(c, q) for q in a) <= BORDE_M for a in contornos)
 
+    # Las figuras: las trazadas a mano si las hay y, si no, las del mapa
+    def del_mapa():
+        for e in elementos:
+            etiquetas = e.get('tags', {})
+            tipo = TIPOS.get(etiquetas.get('golf')) or ('a' if etiquetas.get('natural') == 'water' else None)
+            for anillo in (anillos_de(e) if tipo else []):
+                if es_suyo(anillo):
+                    yield tipo, anillo
+
     figuras, greens, cuenta = [], [], {}
-    for e in elementos:
-        etiquetas = e.get('tags', {})
-        tipo = TIPOS.get(etiquetas.get('golf')) or ('a' if etiquetas.get('natural') == 'water' else None)
-        if not tipo:
-            continue
-        for anillo in anillos_de(e):
-            if not es_suyo(anillo):
-                continue
-            if tipo == 'g':
-                greens.append(centro_de(anillo[:-1] if anillo[0] == anillo[-1] else anillo))
-            ligero = aligerar(anillo, FINURA_M, sitio)
-            if len(ligero) >= 3:
-                figuras.append((tipo, ligero))
-                cuenta[tipo] = cuenta.get(tipo, 0) + 1
+    for tipo, anillo in (a_mano['f'] if a_mano else del_mapa()):
+        if tipo == 'g':
+            greens.append(centro_de(anillo[:-1] if anillo[0] == anillo[-1] else anillo))
+        ligero = aligerar(anillo, FINURA_M, sitio)
+        if len(ligero) >= 3:
+            figuras.append((tipo, ligero))
+            cuenta[tipo] = cuenta.get(tipo, 0) + 1
 
     def cerca(p, lista):
         return min(((metros(p, q), q) for q in lista), default=(float('inf'), None))
@@ -174,7 +213,7 @@ def plano(elementos, sitio, nombre, greens_sabidos, confirmado):
         figuras.append(('r', aligerar(anillo, FINURA_LINEA_M, sitio)))
 
     trazados = []
-    for e in elementos:
+    for e in ([] if a_mano else elementos):
         etiquetas = e.get('tags', {})
         trazo = puntos_de(e.get('geometry'))
         if e['type'] != 'way' or etiquetas.get('golf') != 'hole' or len(trazo) < 2 or not es_suyo(trazo):
@@ -188,13 +227,13 @@ def plano(elementos, sitio, nombre, greens_sabidos, confirmado):
         trazados.append({'trazo': trazo, 'ref': int(numero.group(1)) if numero and 1 <= int(numero.group(1)) <= 18 else None,
                          'par': int(par.group(1)) if par else None})
 
-    hoyos = {}
-    if not confirmado:
+    hoyos = dict(a_mano['h']) if a_mano else {}
+    if not confirmado and not a_mano:
         for n in range(1, 19):
             suyos = [t for t in trazados if t['ref'] == n]
             if len(suyos) == 1:
                 hoyos[n] = suyos[0]
-    for n, green in greens_sabidos.items():
+    for n, green in ({} if a_mano else greens_sabidos).items():
         if n in hoyos:
             continue
         d, cual = min(((metros(t['trazo'][-1], green), i) for i, t in enumerate(trazados)
@@ -205,14 +244,15 @@ def plano(elementos, sitio, nombre, greens_sabidos, confirmado):
     def plegar(puntos):
         return [v for p in puntos for v in (round((p[0] - sitio[0]) * 1e6), round((p[1] - sitio[1]) * 1e6))]
 
-    salida = {'n': nombre, 's': list(sitio),
+    del_osm = bool(contornos) or not a_mano
+    salida = {'n': nombre, 's': list(sitio), 'o': (['osm'] if del_osm else []) + ([a_mano['o']] if a_mano else []),
               'h': {str(n): {'l': plegar(aligerar(h['trazo'], FINURA_LINEA_M, sitio)), **({'p': h['par']} if h['par'] else {})}
                     for n, h in sorted(hoyos.items())},
               'f': [[tipo, plegar(puntos)] for tipo, puntos in figuras]}
-    resumen = (f"{nombre}: contorno {'si' if contornos else 'NO'}; "
+    resumen = (f"{nombre}{' (trazado a mano)' if a_mano else ''}: contorno {'si' if contornos else 'NO'}; "
                f"calles {cuenta.get('c', 0)}, greens {cuenta.get('g', 0)}, bunkers {cuenta.get('b', 0)}, "
                f"salidas {cuenta.get('s', 0)}, agua {cuenta.get('a', 0)}, greens pintados {pintados}; "
-               f"hoyos trazados {len(trazados)}, con numero {len(hoyos)} ({', '.join(map(str, sorted(hoyos))) or 'ninguno'})")
+               f"hoyos trazados {len(a_mano['h']) if a_mano else len(trazados)}, con numero {len(hoyos)} ({', '.join(map(str, sorted(hoyos))) or 'ninguno'})")
     return salida, resumen
 
 
@@ -222,13 +262,14 @@ def main():
     with open(crudo, encoding='utf-8') as f:
         elementos = json.load(f)['elements']
     sabidos, confirmado = {}, False
-    if len(sys.argv) > 6:
+    if len(sys.argv) > 6 and sys.argv[6]:
         with open(sys.argv[6], encoding='utf-8') as f:
             for aporte in json.load(f):
                 if metros(aporte['s'], sitio) <= MISMO_CAMPO_M:
                     sabidos = {int(n): tuple(p) for n, p in aporte['g'].items()}
                     confirmado = aporte.get('f') is True
-    salida, resumen = plano(elementos, sitio, nombre, sabidos, confirmado)
+    a_mano = leer_a_mano(sys.argv[7], sitio) if len(sys.argv) > 7 and sys.argv[7] else None
+    salida, resumen = plano(elementos, sitio, nombre, sabidos, confirmado, a_mano)
     print(resumen)
     if not salida['h'] and all(tipo == 'r' for tipo, _ in salida['f']):
         sys.exit(SIN_DIBUJO)

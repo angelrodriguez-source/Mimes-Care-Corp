@@ -46,7 +46,7 @@ Las rutas anteriores (`/dashboard`, `/care/:id`, `/explore`) redirigen a las nue
 - `logica/`: tipos, puntuacion, estadisticas y textos. Funciones puras, con tests.
 - `services/golfService.ts`: unico sitio que habla con Supabase. Distingue fallo de conexion y rechazo.
 - `services/catalogoCampos.ts`: los archivos publicos que se publican con la web: el catalogo de campos (`datos/campos.json`), sus tarjetas (`datos/tarjetas-v1.json`, que casa `logica/tarjetas.ts`) y sus greens (`datos/greens-v1.json`).
-- `services/mapasCampos.ts`: el plano de un campo (`datos/mapas-v1/`), con copia en el movil. `logica/mapaHoyo.ts` lo convierte en el dibujo de un hoyo y `components/MapaHoyo.vue` lo pinta en la hoja del caddy.
+- `services/mapasCampos.ts`: el plano de un campo (`datos/mapas-v1/`), con copia en el movil. `logica/mapaHoyo.ts` lo convierte en el dibujo de un hoyo y `components/MapaHoyo.vue` lo pinta en la hoja del caddy y, con `components/PlanoCampo.vue`, en la ficha del campo.
 - `logica/campos.ts`: campos que parecen el mismo, autoria, greens del mapa y lectura de un punto pegado. `views/CamposView.vue` es la seccion; `views/CampoView.vue`, la ficha.
 - `logica/mensajes.ts` y `stores/mensajesStore.ts`: el chat de la peña y los mensajes privados, con su cola sin cobertura y las marcas de leido. `components/BuzonPena.vue` los lista en «Peña»; `views/MensajesView.vue` es una conversacion.
 - `components/FichaJugador.vue` (el disco de un jugador) abre `components/HojaJugador.vue`, la hoja global de un jugador (`utils/hojaJugador.ts`). `logica/piques.ts`, `components/ElegirFrase.vue` y `views/FrasesView.vue`: insultos y halagos y su lista de frases.

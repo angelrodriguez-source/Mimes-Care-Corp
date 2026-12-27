@@ -17,6 +17,8 @@ export interface MapaCampo {
   /** La linea de juego de cada hoyo, de la salida al green, y su par si el mapa lo dice */
   h: Record<string, { l: number[]; p?: number }>
   f: [TipoFigura, number[]][]
+  /** De donde sale el dibujo (ver FUENTES). Sin el, de OpenStreetMap */
+  o?: string[]
 }
 
 /** Un campo con plano: donde esta y como se llama su fichero */
@@ -46,6 +48,11 @@ export interface PlanoHoyo {
 }
 
 const TIPOS = 'cgbsar'
+/** Lo que hay que citar de cada fuente del dibujo */
+const FUENTES: Record<string, string> = {
+  osm: '© colaboradores de OpenStreetMap',
+  pnoa: 'trazado sobre la ortofoto del PNOA, CC BY 4.0 scne.es',
+}
 const ORDEN: TipoFigura[] = ['r', 'c', 'a', 's', 'g', 'b']
 const MARCAS = [100, 150, 200]
 const METROS_GRADO = 111_320
@@ -79,7 +86,17 @@ export function esMapaCampo(x: unknown): x is MapaCampo {
     && Object.entries(m.h).every(([n, h]) => /^([1-9]|1[0-8])$/.test(n) && esPlegado(h?.l, 2))
     && Array.isArray(m.f)
     && m.f.every(f => Array.isArray(f) && typeof f[0] === 'string' && f[0].length === 1 && TIPOS.includes(f[0]) && esPlegado(f[1], 3))
+    && (m.o === undefined || (Array.isArray(m.o) && m.o.every(o => typeof o === 'string')))
 }
+
+/** A quien se le debe el dibujo: va al pie del plano */
+export function creditosDe(mapa: MapaCampo): string {
+  const citas = (mapa.o ?? ['osm']).flatMap(o => FUENTES[o] ?? [])
+  return (citas.length ? citas : [FUENTES.osm]).join('; ')
+}
+
+/** Los hoyos que el plano tiene trazados, en orden */
+export const hoyosCon = (mapa: MapaCampo): number[] => Object.keys(mapa.h).map(Number).sort((a, b) => a - b)
 
 /**
  * El plano del campo que esta en ese sitio, si lo hay. Un campo dado de alta

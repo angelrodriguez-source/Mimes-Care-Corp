@@ -15,6 +15,8 @@
 #                       centro del catalogo. Por defecto datos/mapas/pedidos.json.
 #   APORTADOS=ruta      Greens con los que numerar los hoyos que el mapa no numera.
 #                       Por defecto datos/greens-aportados.json.
+#   A_MANO=dir          Campos trazados a mano, uno por fichero LAT_LON.json (formato
+#                       en mapa-campo.py). Por defecto datos/mapas/a-mano.
 #   SIN_RED=1           No descarga: reutiliza DIR_SALIDA/crudo/*.json (pruebas).
 #   OVERPASS_URLS="..." Servidores Overpass, separados por espacios.
 #
@@ -36,6 +38,7 @@ AQUI="$(dirname "$0")"
 SALIDA="${1:-./mapas-salida}"
 PEDIDOS="${PEDIDOS:-$AQUI/../datos/mapas/pedidos.json}"
 APORTADOS="${APORTADOS:-$AQUI/../datos/greens-aportados.json}"
+A_MANO="${A_MANO:-$AQUI/../datos/mapas/a-mano}"
 SIN_RED="${SIN_RED:-0}"
 OVERPASS_URLS="${OVERPASS_URLS:-https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter}"
 # User-Agent generico: no identifica ni al proyecto ni a personas.
@@ -138,7 +141,9 @@ while IFS=$'\t' read -r clave lat lon nombre; do
     sleep 5
   fi
   estado=0
-  python3 -I "$AQUI/mapa-campo.py" "$CRUDO/$clave.json" "$lat" "$lon" "$nombre" "$MAPAS/$clave.json" "$APORTADOS" || estado=$?
+  a_mano=""
+  [ -f "$A_MANO/$clave.json" ] && a_mano="$A_MANO/$clave.json"
+  python3 -I "$AQUI/mapa-campo.py" "$CRUDO/$clave.json" "$lat" "$lon" "$nombre" "$MAPAS/$clave.json" "$APORTADOS" "$a_mano" || estado=$?
   if [ "$estado" = "3" ]; then
     echo "AVISO: el mapa no tiene nada dibujado de $nombre: se queda sin plano" >&2
   elif [ "$estado" != "0" ]; then
@@ -164,6 +169,12 @@ https://opendatacommons.org/licenses/odbl/1-0/
 Son bases de datos derivadas y se distribuyen bajo esa misma licencia
 ODbL 1.0. Los derechos sobre cada contenido individual se rigen por la Database
 Contents License 1.0: https://opendatacommons.org/licenses/dbcl/1-0/
+
+Los planos que llevan "pnoa" en su campo "o" tienen ademas figuras y lineas de
+juego trazadas a mano sobre la ortofoto del PNOA (Instituto Geografico Nacional):
+Obra derivada de PNOA CC BY 4.0 scne.es — https://www.scne.es/
+Las salidas de esos planos estan deducidas de la foto y de la tarjeta del campo.
+
 Este aviso debe conservarse junto a los ficheros.
 EOF
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { entradaEn, esEntradaMapa, esMapaCampo, planoDe, type MapaCampo } from '../logica/mapaHoyo'
+import { creditosDe, entradaEn, esEntradaMapa, esMapaCampo, hoyosCon, planoDe, type MapaCampo } from '../logica/mapaHoyo'
 import type { Punto } from '../logica/tipos'
 
 /** Un campo en el ecuador, donde un grado mide lo mismo a lo largo que a lo ancho: 9 millonesimas son un metro */
@@ -122,6 +122,21 @@ describe('lo que se baja', () => {
     expect(esMapaCampo({ ...mapa, f: [['c', [0, 0, 1.5, 1, 2, 2]]] })).toBe(false)
     expect(esMapaCampo({ ...mapa, s: [91, 0] })).toBe(false)
     expect(esMapaCampo(null)).toBe(false)
+  })
+
+  it('cita de donde sale el dibujo: del mapa, de la ortofoto o de los dos', () => {
+    expect(creditosDe(mapa)).toBe('© colaboradores de OpenStreetMap')
+    expect(creditosDe({ ...mapa, o: ['osm', 'pnoa'] })).toBe('© colaboradores de OpenStreetMap; trazado sobre la ortofoto del PNOA, CC BY 4.0 scne.es')
+    expect(creditosDe({ ...mapa, o: ['pnoa'] })).toBe('trazado sobre la ortofoto del PNOA, CC BY 4.0 scne.es')
+    // Una fuente que esta version no conoce no deja el plano sin cita
+    expect(creditosDe({ ...mapa, o: ['otra'] })).toBe('© colaboradores de OpenStreetMap')
+    expect(esMapaCampo({ ...mapa, o: ['osm', 'pnoa'] })).toBe(true)
+    expect(esMapaCampo({ ...mapa, o: 'pnoa' })).toBe(false)
+    expect(esMapaCampo({ ...mapa, o: [3] })).toBe(false)
+  })
+
+  it('dice que hoyos tiene trazados, en orden', () => {
+    expect(hoyosCon({ ...mapa, h: { 10: { l: [0, 0, 1, 1] }, 2: { l: [0, 0, 1, 1] } } })).toEqual([2, 10])
   })
 
   it('del indice solo vale una clave con forma de coordenadas: va a una direccion', () => {

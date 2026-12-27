@@ -14,6 +14,7 @@ import { leerNumero } from '../logica/texto'
 import type { Punto } from '../logica/tipos'
 import GreensCampo from '../components/GreensCampo.vue'
 import HistorialCampo from '../components/HistorialCampo.vue'
+import PlanoCampo from '../components/PlanoCampo.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 
 const router = useRouter()
@@ -269,6 +270,8 @@ function guardar() {
       <button v-else-if="!traido" type="button" class="g-boton claro bajo" @click="traer(tarjeta, tarjeta.r[0]!)">Rellenar con ella</button>
     </section>
   </div>
+
+  <PlanoCampo :sitio="sitio" :greens="greens" :cuantos="cuantos" />
 
   <form @submit.prevent="guardar">
     <label class="g-dato">Nombre<input v-model="nombre" class="g-control" required maxlength="60" autocomplete="off" /></label>

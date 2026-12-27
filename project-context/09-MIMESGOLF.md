@@ -324,7 +324,8 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
 En la hoja del caddy, arriba, sale el hoyo que se juega visto desde arriba
 (`components/MapaHoyo.vue`): la calle, los bunkers, el agua, las salidas y el green, con el
 green arriba, las marcas de 100, 150 y 200 m y, si el movil sabe donde esta, el jugador y lo
-que le queda. Solo en los campos que tienen plano.
+que le queda. Solo en los campos que tienen plano. Tambien se ve en la ficha del campo
+(`components/PlanoCampo.vue`): se elige el hoyo y sale dibujado, sin jugador.
 
 - **Uno a uno**. No se sacan los planos de todos los campos: solo los de
   `datos/mapas/pedidos.json` (nombre y centro del catalogo), que se va ampliando segun
@@ -340,8 +341,18 @@ que le queda. Solo en los campos que tienen plano.
 - **Lo que el mapa no tiene**. Hay campos de los que el mapa solo trae el contorno. Si se
   saben sus greens (aportados), el plano es el recinto y un circulo por green, y la app lo
   avisa: «solo se sabe donde esta el green». Sin greens tampoco, no hay plano (sale como
-  AVISO en el registro). Para tener el dibujo de verdad hay que trazarlo: ver pendientes.
-- **En la app**. `utils/mapaDelCampo.ts` pide el plano al abrir la partida
+  AVISO en el registro). Para tener el dibujo de verdad hay que trazarlo a mano.
+- **Trazado a mano** (`datos/mapas/a-mano/LAT_LON.json`, la misma clave que el plano). El
+  mismo formato con los puntos en grados, `[lat, lon]`, y `"o"` con la fuente. Si un campo
+  tiene capa a mano, manda entera: del mapa solo se queda el recinto (si un dia alguien lo
+  dibuja en OpenStreetMap, se borra la capa y vuelve a salir de alli). Una capa mal escrita
+  para la publicacion: no sale nada a medias. Castropol esta trazado asi sobre la ortofoto
+  del PNOA (CC BY 4.0, scne.es): calles, greens, bunkers y charcas se ven en la foto; **las
+  salidas estan deducidas** de la foto y de los metros de la tarjeta, sin confirmar en el
+  campo. Tres charcas tienen vegetacion encima y se han pintado como agua.
+- **De quien es el dibujo**. El plano lo dice en `"o"` (`osm`, `pnoa`) y la app lo cita al
+  pie (`creditosDe`); `ATRIBUCION.txt` acompaña a los ficheros con las dos licencias.
+- **En la app**. `utils/mapaDelCampo.ts` pide el plano al abrir la partida o la ficha
   (`services/mapasCampos.ts`), no al mirarlo, y se queda en el movil (los seis ultimos
   campos): en el campo puede no haber cobertura. Con copia se responde sin esperar a la
   red. El campo se casa por su sitio (50 m) o, si se dio de alta sin situar, por uno de sus
