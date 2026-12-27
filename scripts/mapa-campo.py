@@ -12,13 +12,15 @@ Deja el plano para la app (formato de datos/mapas-v1/, ver mapas-campos.sh):
    "f": [["c", [dy, dx, ...]], ...]}
 
   h  la linea de juego de cada hoyo, de la salida al green, y su par si el mapa lo dice
-  f  las figuras del campo: c calle, g green, b bunker, s salida, a agua
+  f  las figuras del campo: c calle, g green, b bunker, s salida, a agua y
+     r el recinto del campo
   Los puntos van en millonesimas de grado (unos 10 cm) contadas desde `s`.
 
 El numero de cada hoyo sale de su etiqueta `ref` si no se repite en el campo. Lo
 que falte se casa con los greens de datos/greens-aportados.json: el hoyo que
 acaba en el green 7 es el 7. En un campo con la numeracion confirmada mandan
-esos greens.
+esos greens. Un green sabido que el mapa no tiene dibujado se pinta como un
+circulo en su sitio: con el recinto y los greens ya hay plano, aunque pobre.
 
 Uso:  python3 scripts/mapa-campo.py CRUDO.json LAT LON NOMBRE SALIDA.json [APORTADOS.json]
 Sale con 3, sin escribir nada, si el mapa no tiene nada dibujado de ese campo.
@@ -35,6 +37,7 @@ GREEN_CERCA_M = 30     # hasta aqui del final del hoyo, un green es el suyo
 GREEN_ENCIMA_M = 15    # y hasta aqui del principio, el hoyo esta dibujado al reves
 FINURA_M = 0.8         # lo que puede apartarse una figura de su dibujo al aligerarla
 FINURA_LINEA_M = 2
+GREEN_PINTADO_M = 9    # el radio del green que se pinta cuando el mapa no lo trae
 SIN_DIBUJO = 3         # codigo de salida: el mapa no tiene nada de ese campo
 TIPOS = {'fairway': 'c', 'green': 'g', 'bunker': 'b', 'tee': 's',
          'water_hazard': 'a', 'lateral_water_hazard': 'a'}
@@ -158,6 +161,18 @@ def plano(elementos, sitio, nombre, greens_sabidos, confirmado):
     def cerca(p, lista):
         return min(((metros(p, q), q) for q in lista), default=(float('inf'), None))
 
+    # Los greens que se saben y el mapa no dibuja (los de la segunda vuelta de un campo de 9 ya estan)
+    pintados = 0
+    for green in greens_sabidos.values():
+        if cerca(green, greens)[0] > GREEN_CERCA_M:
+            ancho = GREEN_PINTADO_M / 111320
+            figuras.append(('g', [(green[0] + ancho * math.sin(a), green[1] + ancho * math.cos(a) / math.cos(math.radians(green[0])))
+                                  for a in (2 * math.pi * i / 16 for i in range(17))]))
+            greens.append(green)
+            pintados += 1
+    for anillo in contornos:
+        figuras.append(('r', aligerar(anillo, FINURA_LINEA_M, sitio)))
+
     trazados = []
     for e in elementos:
         etiquetas = e.get('tags', {})
@@ -196,7 +211,7 @@ def plano(elementos, sitio, nombre, greens_sabidos, confirmado):
               'f': [[tipo, plegar(puntos)] for tipo, puntos in figuras]}
     resumen = (f"{nombre}: contorno {'si' if contornos else 'NO'}; "
                f"calles {cuenta.get('c', 0)}, greens {cuenta.get('g', 0)}, bunkers {cuenta.get('b', 0)}, "
-               f"salidas {cuenta.get('s', 0)}, agua {cuenta.get('a', 0)}; "
+               f"salidas {cuenta.get('s', 0)}, agua {cuenta.get('a', 0)}, greens pintados {pintados}; "
                f"hoyos trazados {len(trazados)}, con numero {len(hoyos)} ({', '.join(map(str, sorted(hoyos))) or 'ninguno'})")
     return salida, resumen
 
@@ -215,7 +230,7 @@ def main():
                     confirmado = aporte.get('f') is True
     salida, resumen = plano(elementos, sitio, nombre, sabidos, confirmado)
     print(resumen)
-    if not salida['f'] and not salida['h']:
+    if not salida['h'] and all(tipo == 'r' for tipo, _ in salida['f']):
         sys.exit(SIN_DIBUJO)
     with open(destino, 'w', encoding='utf-8') as f:
         f.write(json.dumps(salida, ensure_ascii=False, separators=(',', ':')) + '\n')
