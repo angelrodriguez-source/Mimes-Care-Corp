@@ -11,4 +11,10 @@ https://opendatacommons.org/licenses/odbl/1-0/
 Son bases de datos derivadas y se distribuyen bajo esa misma licencia
 ODbL 1.0. Los derechos sobre cada contenido individual se rigen por la Database
 Contents License 1.0: https://opendatacommons.org/licenses/dbcl/1-0/
+
+Los planos que llevan "pnoa" en su campo "o" tienen ademas figuras y lineas de
+juego trazadas a mano sobre la ortofoto del PNOA (Instituto Geografico Nacional):
+Obra derivada de PNOA CC BY 4.0 scne.es — https://www.scne.es/
+Las salidas de esos planos estan deducidas de la foto y de la tarjeta del campo.
+
 Este aviso debe conservarse junto a los ficheros.
