@@ -1,0 +1,14 @@
+Planos de campos de golf — bases de datos derivadas de OpenStreetMap
+Generados el 2026-12-27 con mapas-campos.sh y mapa-campo.py (consulta
+Overpass de leisure=golf_course, golf=* y natural=water alrededor de cada campo).
+
+Contiene informacion de OpenStreetMap (https://www.openstreetmap.org/), que se
+ofrece aqui bajo la Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+(c) Colaboradores de OpenStreetMap — https://www.openstreetmap.org/copyright
+
+Son bases de datos derivadas y se distribuyen bajo esa misma licencia
+ODbL 1.0. Los derechos sobre cada contenido individual se rigen por la Database
+Contents License 1.0: https://opendatacommons.org/licenses/dbcl/1-0/
+Este aviso debe conservarse junto a los ficheros.
