@@ -90,10 +90,9 @@ function guardar() {
   const licencia = (perfil.value.licencia ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
   if (licencia && !/^[A-Z0-9]{6,12}$/.test(licencia)) return void (error.value = 'Revisa la licencia: son entre 6 y 12 letras y cifras, como en tu carné.')
 
-  // Solo cuentan las de los palos que lleva: lo puesto en uno que se ha quitado se va con el
-  const suyas = Object.fromEntries(enBolsa.value.map(p => [p.id, distancias.value[p.id]] as const))
-  const medidas = leerDistancias(suyas)
-  const puestas = Object.values(suyas).filter(v => v !== '' && v != null).length
+  // Lo puesto en un palo que se ha quitado de la bolsa se guarda: vuelve con el si se añade otra vez
+  const medidas = leerDistancias(distancias.value)
+  const puestas = Object.values(distancias.value).filter(v => v !== '' && v != null).length
   if (Object.keys(medidas).length !== puestas) return void (error.value = `Revisa las distancias de los palos: entre ${METROS_MIN} y ${METROS_MAX} metros.`)
 
   error.value = ''
