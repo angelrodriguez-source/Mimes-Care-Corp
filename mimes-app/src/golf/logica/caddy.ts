@@ -57,21 +57,35 @@ export function leerDistancias(valor: unknown): Record<string, number> {
 }
 
 /**
- * Los palos entre los que se recomienda: los que el jugador ha medido (son los que
- * lleva). Si no ha puesto ninguno, un juego corriente con su distancia tipica.
+ * Los palos que lleva en la bolsa, en el orden de la lista: los que ha elegido
+ * (`perfil.palos`); si no ha elegido, los que tiene medidos; y si tampoco, un juego corriente.
  */
-export function bolsaDe(distancias: unknown): Bolsa {
+export function palosQueLleva(distancias: unknown, elegidos?: unknown): string[] {
+  const dichos = Array.isArray(elegidos) ? PALOS_CON_DISTANCIA.filter(p => elegidos.includes(p.id)) : []
+  if (dichos.length) return dichos.map(p => p.id)
   const suyas = leerDistancias(distancias)
-  const propia = Object.keys(suyas).length > 0
+  const medidos = PALOS_CON_DISTANCIA.filter(p => p.id in suyas).map(p => p.id)
+  return medidos.length ? medidos : DE_SERIE
+}
+
+/**
+ * Los palos entre los que se recomienda: de los que lleva, los que ha medido. Si no
+ * ha medido ninguno, todos los que lleva con su distancia tipica.
+ */
+export function bolsaDe(distancias: unknown, elegidos?: unknown): Bolsa {
+  const lleva = palosQueLleva(distancias, elegidos)
+  const suyas = leerDistancias(distancias)
+  const medidos = lleva.filter(id => id in suyas)
+  const propia = medidos.length > 0
   const palos = propia
-    ? Object.entries(suyas).map(([id, metros]) => ({ id, metros }))
-    : DE_SERIE.map(id => ({ id, metros: DISTANCIAS_TIPICAS[id]! }))
+    ? medidos.map(id => ({ id, metros: suyas[id]! }))
+    : lleva.map(id => ({ id, metros: DISTANCIAS_TIPICAS[id]! }))
   return { palos: palos.sort((a, b) => b.metros - a.metros), propia }
 }
 
 /** Los palos entre los que se apunta un golpe: los de su bolsa y el putt */
-export function palosDeLaBolsa(distancias: unknown): Palo[] {
-  const lleva = new Set(bolsaDe(distancias).palos.map(p => p.id))
+export function palosDeLaBolsa(distancias: unknown, elegidos?: unknown): Palo[] {
+  const lleva = new Set(palosQueLleva(distancias, elegidos))
   return PALOS.filter(p => lleva.has(p.id) || p.id === PUTT)
 }
 

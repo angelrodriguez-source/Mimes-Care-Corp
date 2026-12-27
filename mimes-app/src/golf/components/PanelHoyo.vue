@@ -330,7 +330,10 @@ function abrirHoja(id: string, modo?: 'total' | 'tiros') {
 }
 const enHoja = computed(() => tabla.value.find(f => f.id === hojaDe.value))
 /** Los palos que lleva cada uno, para apuntarle los golpes */
-const palosDe = (id: string) => palosDeLaBolsa(store.datos.jugadores.find(j => j.id === id)?.perfil?.distancias)
+function palosDe(id: string) {
+  const perfil = store.datos.jugadores.find(j => j.id === id)?.perfil
+  return palosDeLaBolsa(perfil?.distancias, perfil?.palos)
+}
 const hojaAbierta = computed({ get: () => !!enHoja.value, set: (abierta) => { if (!abierta) hojaDe.value = null } })
 const NUMEROS = Array.from({ length: 12 }, (_, i) => i + 1)
 const claseDe = (golpes: number) => {

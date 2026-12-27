@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aconsejar, bolsaDe, DISTANCIAS_TIPICAS, enEsteHoyo, esLaSalida, leerDistancias, PALOS_CON_DISTANCIA, palosDeLaBolsa } from '../logica/caddy'
+import { aconsejar, bolsaDe, DISTANCIAS_TIPICAS, enEsteHoyo, esLaSalida, leerDistancias, PALOS_CON_DISTANCIA, palosDeLaBolsa, palosQueLleva } from '../logica/caddy'
 import type { Golpe, Partida } from '../logica/tipos'
 
 const TIPICA = bolsaDe(undefined).palos
@@ -42,6 +42,23 @@ describe('las distancias de cada palo', () => {
   it('al apuntar un golpe se ofrecen los palos de la bolsa y el putt, en su orden', () => {
     expect(palosDeLaBolsa({ 56: 80, D: 230, 7: 140 }).map(p => p.id)).toEqual(['D', '7', '56', 'P'])
     expect(palosDeLaBolsa(undefined).map(p => p.id)).toEqual(['D', 'M3', 'M5', 'H4', '5', '6', '7', '8', '9', 'PW', '52', '56', 'P'])
+  })
+
+  it('la bolsa es la que el jugador elige; sin elegir, lo medido o un juego corriente', () => {
+    expect(palosQueLleva(undefined)).toEqual(['D', 'M3', 'M5', 'H4', '5', '6', '7', '8', '9', 'PW', '52', '56'])
+    expect(palosQueLleva({ 56: 80, D: 230, 7: 140 })).toEqual(['D', '7', '56'])
+    // Elegida: en el orden de la lista, sin el putt ni lo que no existe
+    expect(palosQueLleva({ D: 230 }, ['60', 'M7', 'D', 'P', 'ZZ', '7'])).toEqual(['D', 'M7', '7', '60'])
+    for (const nada of [[], ['ZZ'], 'D', null]) expect(palosQueLleva({ D: 230 }, nada)).toEqual(['D'])
+  })
+
+  it('con la bolsa elegida, el consejo va entre los que tienen distancia; sin ninguna, con las tipicas de esa bolsa', () => {
+    const elegida = ['D', 'M7', '7', '60']
+    expect(bolsaDe({ D: 230, 7: 140, 5: 160 }, elegida)).toEqual({ propia: true, palos: [{ id: 'D', metros: 230 }, { id: '7', metros: 140 }] })
+    expect(bolsaDe(undefined, elegida)).toEqual({ propia: false, palos: [{ id: 'D', metros: 200 }, { id: 'M7', metros: 165 }, { id: '7', metros: 125 }, { id: '60', metros: 55 }] })
+    // Lo medido en un palo que no lleva no cuenta
+    expect(bolsaDe({ 5: 160 }, elegida).propia).toBe(false)
+    expect(palosDeLaBolsa({ D: 230 }, elegida).map(p => p.id)).toEqual(['D', 'M7', '7', '60', 'P'])
   })
 
   it('con alguna propia, la bolsa son solo los palos medidos, del mas largo al mas corto', () => {

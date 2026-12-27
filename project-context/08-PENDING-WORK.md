@@ -45,7 +45,8 @@ green de cada hoyo en la ficha del campo, con los que trae OpenStreetMap ya pues
 Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Seccion Campos».
 
 Sin tocar la base: **mas palos**. Maderas e hibridos con numero, hierro 3, pitching y wedges
-por grados; cada jugador ve al apuntar los de su bolsa. Detalle en
+por grados; cada jugador elige su bolsa en «Yo» (salen los corrientes y añade o quita) y al
+apuntar ve los suyos. Detalle en
 [09-MIMESGOLF.md](09-MIMESGOLF.md), «El caddy virtual».
 
 Sin tocar la base: **el plano del hoyo** en la hoja del caddy, campo a campo segun se pida

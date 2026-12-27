@@ -7,7 +7,7 @@ import { useGolfStore } from '../stores/golfStore'
 import { useFotosStore } from '../stores/fotosStore'
 import { useMomentosStore } from '../stores/momentosStore'
 import { usePartidasStore } from '../stores/partidasStore'
-import { DISTANCIAS_TIPICAS, leerDistancias, METROS_MAX, METROS_MIN, PALOS_CON_DISTANCIA } from '../logica/caddy'
+import { DISTANCIAS_TIPICAS, leerDistancias, METROS_MAX, METROS_MIN, PALOS_CON_DISTANCIA, palosQueLleva } from '../logica/caddy'
 import { golpesEnCsv } from '../logica/exportar'
 import { plantillasQueCaben } from '../logica/perfil'
 import { COLORES, colorDe, escribirIndice, hoy, inicialesDe, leerIndice } from '../logica/texto'
@@ -50,6 +50,16 @@ const perfil = ref<Perfil>({ ...yo.value.perfil })
 const color = computed(() => colorDe(yo.value.id, perfil.value.color))
 /** Metros con cada palo, tal como estan en sus casillas (vacia = palo que no lleva o no ha medido) */
 const distancias = ref<Record<string, number | ''>>({ ...leerDistancias(yo.value.perfil?.distancias) })
+/** Los palos de su bolsa: de entrada los corrientes, y se añaden o quitan de entre todos */
+const bolsa = ref(palosQueLleva(yo.value.perfil?.distancias, yo.value.perfil?.palos))
+const enBolsa = computed(() => PALOS_CON_DISTANCIA.filter(p => bolsa.value.includes(p.id)))
+const eligiendo = ref(false)
+function alternarPalo(id: string) {
+  // Sin palos no hay bolsa: el ultimo no se quita
+  if (bolsa.value.includes(id) && bolsa.value.length === 1) return
+  bolsa.value = bolsa.value.includes(id) ? bolsa.value.filter(p => p !== id) : [...bolsa.value, id]
+  guardado.value = false
+}
 const palos = ref<HTMLElement>()
 // Desde el caddy se llega a poner las distancias: se traen a la vista
 if (useRoute().query.palos) traerALaVista(() => palos.value)
@@ -80,8 +90,10 @@ function guardar() {
   const licencia = (perfil.value.licencia ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
   if (licencia && !/^[A-Z0-9]{6,12}$/.test(licencia)) return void (error.value = 'Revisa la licencia: son entre 6 y 12 letras y cifras, como en tu carné.')
 
-  const medidas = leerDistancias(distancias.value)
-  const puestas = Object.values(distancias.value).filter(v => v !== '' && v != null).length
+  // Solo cuentan las de los palos que lleva: lo puesto en uno que se ha quitado se va con el
+  const suyas = Object.fromEntries(enBolsa.value.map(p => [p.id, distancias.value[p.id]] as const))
+  const medidas = leerDistancias(suyas)
+  const puestas = Object.values(suyas).filter(v => v !== '' && v != null).length
   if (Object.keys(medidas).length !== puestas) return void (error.value = `Revisa las distancias de los palos: entre ${METROS_MIN} y ${METROS_MAX} metros.`)
 
   error.value = ''
@@ -89,6 +101,8 @@ function guardar() {
   const nuevo: Perfil = {
     ...yo.value.perfil, color: suColor, barra, detalle, lema: lema?.trim() || undefined, licencia: licencia || undefined,
     distancias: puestas ? medidas : undefined,
+    // La bolsa se guarda si no es la que ya saldria sola (los medidos o, sin ninguno, la corriente)
+    palos: String(enBolsa.value.map(p => p.id)) === String(palosQueLleva(medidas)) ? undefined : enBolsa.value.map(p => p.id),
   }
   store.guardarPerfil({
     ...(otroApodo ? { apodo: nombre } : {}),
@@ -184,9 +198,9 @@ async function salir() {
 
     <!-- En la bienvenida, lo justo para entrar: las distancias se ponen despues -->
     <div v-if="!bienvenida" ref="palos" class="g-dato palos" role="group" aria-label="Distancia con cada palo">
-      Distancia con cada palo <small>en metros</small>
+      Mi bolsa <small>y los metros con cada palo</small>
       <div class="bolsa">
-        <label v-for="p in PALOS_CON_DISTANCIA" :key="p.id">
+        <label v-for="p in enBolsa" :key="p.id">
           {{ p.corto }}
           <input
             v-model.number="distancias[p.id]" class="g-control" type="number" inputmode="numeric" :min="METROS_MIN" :max="METROS_MAX"
@@ -194,7 +208,11 @@ async function salir() {
           />
         </label>
       </div>
-      <p class="g-ayuda">Lo que haces de media con cada uno: con eso te recomienda palo el caddy durante la partida. Rellena solo los que llevas: son también los que salen al apuntar golpe a golpe. Sin ninguno, usa un juego corriente con las distancias típicas (las que se ven en gris).</p>
+      <button type="button" class="g-enlace elegir" :aria-expanded="eligiendo" @click="eligiendo = !eligiendo">{{ eligiendo ? 'Listo' : 'Añadir o quitar palos' }}</button>
+      <div v-if="eligiendo" class="g-opciones envuelve todos" role="group" aria-label="Palos de tu bolsa">
+        <button v-for="p in PALOS_CON_DISTANCIA" :key="p.id" type="button" :aria-pressed="bolsa.includes(p.id)" :aria-label="p.nombre" @click="alternarPalo(p.id)">{{ p.corto }}</button>
+      </div>
+      <p class="g-ayuda">Son los palos que salen al apuntar golpe a golpe. Pon lo que haces de media con cada uno y el caddy te recomendará entre los que tengan distancia; sin ninguna, usa las típicas (las que se ven en gris).</p>
     </div>
 
     <label class="g-dato">Lema<input v-model="perfil.lema" class="g-control" maxlength="60" placeholder="Opcional. Lo ve la peña" autocomplete="off" @input="guardado = false" /></label>
@@ -264,6 +282,9 @@ async function salir() {
 .bolsa { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px 10px; margin-top: 8px; }
 .bolsa label { color: var(--g-tinta-suave); font-size: 15px; font-weight: 600; }
 .bolsa .g-control { min-width: 0; min-height: 46px; padding: 0 8px; text-align: center; }
+.elegir { margin-top: 12px; }
+.todos { margin-top: 8px; }
+.todos button { min-width: 64px; }
 
 .enlaces { padding: 4px 16px; list-style: none; }
 .enlaces li { display: flex; align-items: center; min-height: 56px; }

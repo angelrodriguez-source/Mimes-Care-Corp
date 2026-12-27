@@ -70,6 +70,8 @@ export interface Perfil {
   detalle?: 'rapido' | 'normal' | 'completo'
   /** Metros que hace con cada palo (por id de palo): con ellos recomienda el caddy */
   distancias?: Record<string, number>
+  /** Los palos que lleva en la bolsa (por id). Sin decirlo, los que tiene medidos o un juego corriente */
+  palos?: string[]
   plantillas?: Plantilla[]
 }
 

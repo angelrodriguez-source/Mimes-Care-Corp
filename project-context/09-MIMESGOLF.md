@@ -302,16 +302,19 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
     otras veces en ese hoyo de ese campo.
 - **Para quien**. De entrada, para quien lleva el movil; se puede pedir para otro de la partida
   y entonces usa las distancias de ese jugador (viajan en su perfil, que el grupo ya recibe).
-- **Las distancias de cada uno** se ponen en «Yo», «Distancia con cada palo» (metros; todos los
-  palos menos el putt) y van en `perfil.distancias`, por id de palo. No ha hecho falta tocar la
-  base de datos: el perfil es un JSON libre con tope de tamaño. Quien rellena alguno recibe
-  consejo solo entre sus palos medidos (son los que lleva); quien no ha puesto ninguno, con
-  distancias tipicas de aficionado (`DISTANCIAS_TIPICAS`), y el caddy lo avisa.
+- **La bolsa y las distancias de cada uno** se ponen en «Yo», «Mi bolsa». De entrada salen los
+  palos corrientes (`DE_SERIE`) y con «Añadir o quitar palos» se elige entre todos; cada palo
+  de la bolsa tiene su casilla de metros. Las distancias van en `perfil.distancias`, por id de
+  palo, y la bolsa en `perfil.palos` (solo si no es la que saldria sola). No ha hecho falta
+  tocar la base de datos: el perfil es un JSON libre con tope de tamaño. El consejo va entre
+  los palos de la bolsa que tienen distancia; si ninguno la tiene, entre todos los de la bolsa
+  con distancias tipicas de aficionado (`DISTANCIAS_TIPICAS`), y el caddy lo avisa.
 - **Los palos** (`PALOS`, en `logica/tiros.ts`): driver; maderas 3, 5 y 7; hibridos 3, 4 y 5;
   hierros del 3 al 9; pitching wedge; wedges por grados (50, 52, 54, 56, 58 y 60) y putt. Son
-  mas de los que caben en una bolsa: cada uno pone distancia a los que lleva y esos son los
-  suyos, para el consejo y para apuntar golpe a golpe (con «Otro palo» salen todos). Quien no
-  ha puesto ninguna juega con un juego corriente (`DE_SERIE`, en `logica/caddy.ts`). El id de
+  mas de los que caben en una bolsa: cada uno elige los que lleva (`palosQueLleva`, en
+  `logica/caddy.ts`) y esos son los suyos, para el consejo y para apuntar golpe a golpe (con
+  «Otro palo» salen todos). Quien no ha elegido lleva los que tiene medidos, y quien tampoco
+  ha medido ninguno, un juego corriente (`DE_SERIE`). El id de
   un palo viaja en los golpes apuntados y en el perfil: no se cambia ni se reutiliza. Los de
   antes, sin numero («Madera», «Hibrido», «Wedge», «Sand»), ya no se ofrecen; lo apuntado con
   ellos conserva su nombre y su distancia pasa al que hace de cada uno (`ANTES_ES`: madera 3,

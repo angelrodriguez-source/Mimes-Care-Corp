@@ -60,7 +60,10 @@ const para = computed(() => {
   return [elegido.value, yo.value].find(id => id && ids.includes(id)) ?? ids[0] ?? ''
 })
 const participante = computed(() => props.partida.jugadores.find(j => j.id === para.value))
-const bolsa = computed(() => bolsaDe(store.datos.jugadores.find(j => j.id === para.value)?.perfil?.distancias))
+const bolsa = computed(() => {
+  const perfil = store.datos.jugadores.find(j => j.id === para.value)?.perfil
+  return bolsaDe(perfil?.distancias, perfil?.palos)
+})
 const conMetros = (p: PaloMedido) => `${nombrePalo(p.id)} (${p.metros} m)`
 
 // ---------- Como lleva el hoyo ----------
