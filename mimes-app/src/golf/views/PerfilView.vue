@@ -194,7 +194,7 @@ async function salir() {
           />
         </label>
       </div>
-      <p class="g-ayuda">Lo que haces de media con cada uno: con eso te recomienda palo el caddy durante la partida. Rellena solo los que llevas. Sin ninguno, usa las distancias típicas (las que se ven en gris).</p>
+      <p class="g-ayuda">Lo que haces de media con cada uno: con eso te recomienda palo el caddy durante la partida. Rellena solo los que llevas: son también los que salen al apuntar golpe a golpe. Sin ninguno, usa un juego corriente con las distancias típicas (las que se ven en gris).</p>
     </div>
 
     <label class="g-dato">Lema<input v-model="perfil.lema" class="g-control" maxlength="60" placeholder="Opcional. Lo ve la peña" autocomplete="off" @input="guardado = false" /></label>

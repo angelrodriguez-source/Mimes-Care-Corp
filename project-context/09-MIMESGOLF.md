@@ -307,6 +307,15 @@ abre en `views/MensajesView.vue` (`#/golf/mensajes` y `#/golf/mensajes/<jugador>
   base de datos: el perfil es un JSON libre con tope de tamaño. Quien rellena alguno recibe
   consejo solo entre sus palos medidos (son los que lleva); quien no ha puesto ninguno, con
   distancias tipicas de aficionado (`DISTANCIAS_TIPICAS`), y el caddy lo avisa.
+- **Los palos** (`PALOS`, en `logica/tiros.ts`): driver; maderas 3, 5 y 7; hibridos 3, 4 y 5;
+  hierros del 3 al 9; pitching wedge; wedges por grados (50, 52, 54, 56, 58 y 60) y putt. Son
+  mas de los que caben en una bolsa: cada uno pone distancia a los que lleva y esos son los
+  suyos, para el consejo y para apuntar golpe a golpe (con «Otro palo» salen todos). Quien no
+  ha puesto ninguna juega con un juego corriente (`DE_SERIE`, en `logica/caddy.ts`). El id de
+  un palo viaja en los golpes apuntados y en el perfil: no se cambia ni se reutiliza. Los de
+  antes, sin numero («Madera», «Hibrido», «Wedge», «Sand»), ya no se ofrecen; lo apuntado con
+  ellos conserva su nombre y su distancia pasa al que hace de cada uno (`ANTES_ES`: madera 3,
+  hibrido 4, pitching y 56°) la proxima vez que se lee el perfil.
 - **Como elige** (`logica/caddy.ts`, puro y con sus pruebas en `__tests__/caddy.spec.ts`):
   el palo que deja mas cerca, contando doble lo que se queda corto (antes palo de sobra que no
   llegar). Si aun asi quedan mas de 15 m, es «de uno no llegas» y da el plan. Por debajo de tres

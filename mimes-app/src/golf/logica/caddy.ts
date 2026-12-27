@@ -2,13 +2,17 @@
  * caddy.ts — El caddy virtual: que palo coger para lo que queda hasta el green,
  * con las distancias de quien juega. Logica pura: no sabe de GPS ni de pantallas.
  */
-import { PALOS } from './tiros'
+import { ANTES_ES, PALOS, type Palo } from './tiros'
 import { claveGolpe, type Partida } from './tipos'
 
 /** Lo que hace con cada palo un aficionado medio, en metros: vale mientras el jugador no ponga lo suyo */
 export const DISTANCIAS_TIPICAS: Readonly<Record<string, number>> = {
-  D: 200, M: 180, H: 165, 4: 155, 5: 145, 6: 135, 7: 125, 8: 115, 9: 105, W: 90, S: 70,
+  D: 200, M3: 185, M5: 175, M7: 165, H3: 170, H4: 160, H5: 150,
+  3: 165, 4: 155, 5: 145, 6: 135, 7: 125, 8: 115, 9: 105,
+  PW: 95, 50: 85, 52: 80, 54: 75, 56: 70, 58: 60, 60: 55,
 }
+/** La bolsa de quien no ha dicho que palos lleva: un juego corriente, sin repetir huecos */
+const DE_SERIE = ['D', 'M3', 'M5', 'H4', '5', '6', '7', '8', '9', 'PW', '52', '56']
 /** Los palos a los que se les pone distancia: todos menos el putt */
 export const PALOS_CON_DISTANCIA = PALOS.filter(p => p.id in DISTANCIAS_TIPICAS)
 export const METROS_MIN = 10
@@ -31,26 +35,44 @@ export interface Bolsa {
   propia: boolean
 }
 
-/** Lo guardado en el perfil, sin lo que no se entiende ni los palos que no existen */
+/** El palo de antes del que hereda cada uno su distancia, si la tenia puesta */
+const ANTES_DE = Object.fromEntries(Object.entries(ANTES_ES).map(([antes, ahora]) => [ahora, antes]))
+
+/**
+ * Lo guardado en el perfil, sin lo que no se entiende ni los palos que no existen.
+ * Lo puesto con los palos de antes («Madera», «Sand») pasa al que hace de ellos.
+ */
 export function leerDistancias(valor: unknown): Record<string, number> {
   if (!valor || typeof valor !== 'object') return {}
   const guardadas = valor as Record<string, unknown>
+  const leida = (id: string | undefined): number | null => {
+    const puesto = id === undefined ? null : guardadas[id]
+    const metros = Number(puesto)
+    return puesto != null && puesto !== '' && Number.isFinite(metros) && metros >= METROS_MIN && metros <= METROS_MAX ? Math.round(metros) : null
+  }
   return Object.fromEntries(PALOS_CON_DISTANCIA.flatMap(({ id }) => {
-    const metros = Number(guardadas[id])
-    return guardadas[id] != null && guardadas[id] !== '' && Number.isFinite(metros) && metros >= METROS_MIN && metros <= METROS_MAX
-      ? [[id, Math.round(metros)] as const] : []
+    const metros = leida(id) ?? leida(ANTES_DE[id])
+    return metros === null ? [] : [[id, metros] as const]
   }))
 }
 
 /**
  * Los palos entre los que se recomienda: los que el jugador ha medido (son los que
- * lleva). Si no ha puesto ninguno, todos con su distancia tipica.
+ * lleva). Si no ha puesto ninguno, un juego corriente con su distancia tipica.
  */
 export function bolsaDe(distancias: unknown): Bolsa {
   const suyas = leerDistancias(distancias)
   const propia = Object.keys(suyas).length > 0
-  const palos = Object.entries(propia ? suyas : DISTANCIAS_TIPICAS).map(([id, metros]) => ({ id, metros }))
+  const palos = propia
+    ? Object.entries(suyas).map(([id, metros]) => ({ id, metros }))
+    : DE_SERIE.map(id => ({ id, metros: DISTANCIAS_TIPICAS[id]! }))
   return { palos: palos.sort((a, b) => b.metros - a.metros), propia }
+}
+
+/** Los palos entre los que se apunta un golpe: los de su bolsa y el putt */
+export function palosDeLaBolsa(distancias: unknown): Palo[] {
+  const lleva = new Set(bolsaDe(distancias).palos.map(p => p.id))
+  return PALOS.filter(p => lleva.has(p.id) || p.id === PUTT)
 }
 
 export interface Consejo {

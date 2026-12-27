@@ -44,6 +44,10 @@ quien lo cambio, historial, aviso de repetidos y retirar el que sobra) y el cent
 green de cada hoyo en la ficha del campo, con los que trae OpenStreetMap ya puestos.
 Detalle en [09-MIMESGOLF.md](09-MIMESGOLF.md), seccion «Seccion Campos».
 
+Sin tocar la base: **mas palos**. Maderas e hibridos con numero, hierro 3, pitching y wedges
+por grados; cada jugador ve al apuntar los de su bolsa. Detalle en
+[09-MIMESGOLF.md](09-MIMESGOLF.md), «El caddy virtual».
+
 Sin tocar la base: **el plano del hoyo** en la hoja del caddy, campo a campo segun se pida
 (`datos/mapas/pedidos.json`), con lo que OpenStreetMap tiene dibujado y el jugador situado
 encima; tambien en la ficha del campo, hoyo a hoyo. Un campo que el mapa no tiene dibujado

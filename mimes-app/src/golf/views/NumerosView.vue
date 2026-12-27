@@ -8,7 +8,7 @@ import { actuacionesDe, estadisticasDe } from '../logica/estadisticas'
 import { handicapAmistoso, MINIMO_VUELTAS } from '../logica/handicap'
 import { calcularJuego, cuentaParaNumeros, juegoPrincipal } from '../logica/motor/catalogo'
 import { decimal, escribirIndice, fechaCorta } from '../logica/texto'
-import { PALOS, usoDePalos } from '../logica/tiros'
+import { nombrePalo, usoDePalos } from '../logica/tiros'
 import FichaJugador from '../components/FichaJugador.vue'
 import IconoLinea from '../components/IconoLinea.vue'
 import BotonMas from '../components/BotonMas.vue'
@@ -61,7 +61,7 @@ const palmares = computed(() => {
 // ---------- Golpe a golpe ----------
 
 const palos = computed(() => usoDePalos(jugador.value, jugadas.value).map(u => ({
-  ...u, nombre: PALOS.find(p => p.id === u.palo)?.nombre ?? u.palo,
+  ...u, nombre: nombrePalo(u.palo),
 })))
 
 // ---------- Cifras ----------

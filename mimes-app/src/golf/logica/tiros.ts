@@ -14,20 +14,49 @@ export interface Tiro {
   fin?: string
 }
 
-export const PALOS: { id: string; nombre: string; corto: string }[] = [
+export interface Palo { id: string; nombre: string; corto: string }
+
+/**
+ * Los palos, del mas largo al mas corto. El id viaja en los golpes apuntados y
+ * en las distancias del perfil: ni se cambia ni se reutiliza (una o dos letras
+ * mayusculas o cifras, ver `leerTiros`).
+ */
+export const PALOS: Palo[] = [
   { id: 'D', nombre: 'Driver', corto: 'Driver' },
-  { id: 'M', nombre: 'Madera', corto: 'Madera' },
-  { id: 'H', nombre: 'Híbrido', corto: 'Híbrido' },
+  { id: 'M3', nombre: 'Madera 3', corto: 'Mad. 3' },
+  { id: 'M5', nombre: 'Madera 5', corto: 'Mad. 5' },
+  { id: 'M7', nombre: 'Madera 7', corto: 'Mad. 7' },
+  { id: 'H3', nombre: 'Híbrido 3', corto: 'Híb. 3' },
+  { id: 'H4', nombre: 'Híbrido 4', corto: 'Híb. 4' },
+  { id: 'H5', nombre: 'Híbrido 5', corto: 'Híb. 5' },
+  { id: '3', nombre: 'Hierro 3', corto: 'H3' },
   { id: '4', nombre: 'Hierro 4', corto: 'H4' },
   { id: '5', nombre: 'Hierro 5', corto: 'H5' },
   { id: '6', nombre: 'Hierro 6', corto: 'H6' },
   { id: '7', nombre: 'Hierro 7', corto: 'H7' },
   { id: '8', nombre: 'Hierro 8', corto: 'H8' },
   { id: '9', nombre: 'Hierro 9', corto: 'H9' },
-  { id: 'W', nombre: 'Wedge', corto: 'Wedge' },
-  { id: 'S', nombre: 'Sand', corto: 'Sand' },
+  { id: 'PW', nombre: 'Pitching wedge', corto: 'PW' },
+  { id: '50', nombre: 'Wedge de 50°', corto: '50°' },
+  { id: '52', nombre: 'Wedge de 52°', corto: '52°' },
+  { id: '54', nombre: 'Wedge de 54°', corto: '54°' },
+  { id: '56', nombre: 'Wedge de 56°', corto: '56°' },
+  { id: '58', nombre: 'Wedge de 58°', corto: '58°' },
+  { id: '60', nombre: 'Wedge de 60°', corto: '60°' },
   { id: 'P', nombre: 'Putt', corto: 'Putt' },
 ]
+/**
+ * Los palos de antes, sin numero ni grados. Ya no se ofrecen, pero lo apuntado
+ * con ellos se sigue leyendo con su nombre de entonces.
+ */
+const DE_ANTES: Palo[] = [
+  { id: 'M', nombre: 'Madera', corto: 'Madera' },
+  { id: 'H', nombre: 'Híbrido', corto: 'Híbrido' },
+  { id: 'W', nombre: 'Wedge', corto: 'Wedge' },
+  { id: 'S', nombre: 'Sand', corto: 'Sand' },
+]
+/** El palo de ahora que hace de cada uno de los de antes: su sitio en las listas y su distancia */
+export const ANTES_ES: Readonly<Record<string, string>> = { M: 'M3', H: 'H4', W: 'PW', S: '56' }
 export const FINES: { id: string; nombre: string }[] = [
   { id: 'c', nombre: 'Calle' },
   { id: 'r', nombre: 'Rough' },
@@ -53,7 +82,9 @@ export function cogioCalle(tiros: Tiro[]): boolean | null {
 }
 
 const nombreDe = <T extends { id: string }>(lista: T[], id: string | undefined) => lista.find(x => x.id === id)
-export const paloDe = (id: string) => nombreDe(PALOS, id)?.corto ?? id
+const palo = (id: string) => nombreDe(PALOS, id) ?? nombreDe(DE_ANTES, id)
+export const paloDe = (id: string) => palo(id)?.corto ?? id
+export const nombrePalo = (id: string) => palo(id)?.nombre ?? id
 export const finDe = (id: string | undefined) => nombreDe(FINES, id)?.nombre ?? ''
 
 /** Lo que no se entiende (otra version de la app) se salta: nunca rompe el hoyo */
@@ -131,6 +162,8 @@ export function usoDePalos(jugadorId: string, partidas: Partida[]): UsoPalo[] {
       }
     }
   }
+  // Los de antes van junto al que hace de ellos, delante
   const orden = PALOS.map(p => p.id)
-  return [...uso.values()].sort((a, b) => orden.indexOf(a.palo) - orden.indexOf(b.palo))
+  const sitio = (id: string) => (id in ANTES_ES ? orden.indexOf(ANTES_ES[id]!) - 0.5 : orden.indexOf(id))
+  return [...uso.values()].sort((a, b) => sitio(a.palo) - sitio(b.palo))
 }

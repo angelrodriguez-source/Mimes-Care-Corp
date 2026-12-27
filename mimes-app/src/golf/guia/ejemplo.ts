@@ -59,12 +59,12 @@ function dia(haceDias: number, ahora: Date): string {
 
 /** Los golpes de un hoyo, uno a uno, que cuadran con lo apuntado */
 function tirosDe(par: number, g: { golpes: number; putts: number; penalidad: number; bunker: boolean; salida: Salida | null }, azar: () => number): Tiro[] {
-  const elegir = (palos: string) => palos[Math.floor(azar() * palos.length)]!
+  const elegir = (palos: string[]) => palos[Math.floor(azar() * palos.length)]!
   const largos = g.golpes - g.penalidad - g.putts
   const tiros: Tiro[] = []
   for (let i = 0; i < largos; i++) {
     const ultimo = i === largos - 1
-    const palo = i === 0 ? (par === 3 ? elegir('6789') : elegir('DDDM')) : tiros[i - 1]!.fin === 'b' ? 'S' : ultimo ? elegir('W99S') : elegir('H5678')
+    const palo = i === 0 ? (par === 3 ? elegir(['6', '7', '8', '9']) : elegir(['D', 'D', 'D', 'M3'])) : tiros[i - 1]!.fin === 'b' ? '56' : ultimo ? elegir(['PW', '9', '9', '56']) : elegir(['H4', '5', '6', '7', '8'])
     const fin = ultimo ? (g.putts ? 'g' : 'o')
       : i === 0 && g.penalidad ? 'x'
         : g.bunker && i === largos - 2 ? 'b'

@@ -14,7 +14,7 @@ import type { MapaCampo } from '../logica/mapaHoyo'
 import type { Lado } from '../logica/motor/nucleo'
 import { metrosDelHoyo, type TarjetaCampo } from '../logica/tarjetas'
 import { decimal } from '../logica/texto'
-import { leerTiros, PALOS } from '../logica/tiros'
+import { leerTiros, nombrePalo } from '../logica/tiros'
 import { claveGolpe, type Hoyo, type Partida } from '../logica/tipos'
 import type { AlGreen } from '../utils/alGreen'
 import BotonFlotante from './BotonFlotante.vue'
@@ -61,8 +61,7 @@ const para = computed(() => {
 })
 const participante = computed(() => props.partida.jugadores.find(j => j.id === para.value))
 const bolsa = computed(() => bolsaDe(store.datos.jugadores.find(j => j.id === para.value)?.perfil?.distancias))
-const nombreDe = (palo: string) => PALOS.find(p => p.id === palo)?.nombre ?? palo
-const conMetros = (p: PaloMedido) => `${nombreDe(p.id)} (${p.metros} m)`
+const conMetros = (p: PaloMedido) => `${nombrePalo(p.id)} (${p.metros} m)`
 
 // ---------- Como lleva el hoyo ----------
 
@@ -111,12 +110,12 @@ const explicacion = computed(() => {
   switch (c.tipo) {
     default: return ''
     case 'green': return 'Estás en el green o a su borde: a patear, o un toque corto si aún no has subido.'
-    case 'corto': return `Golpe corto: ${medida.value.metros} m es menos que un ${nombreDe(c.palo)} entero (${c.hace} m). Swing a medias.`
+    case 'corto': return `Golpe corto: ${medida.value.metros} m es menos que un ${nombrePalo(c.palo)} entero (${c.hace} m). Swing a medias.`
     case 'llega':
       if (c.sobra! >= SE_NOTA) return `Con él haces ${c.hace} m: te sobran unos ${c.sobra}. No le des entero.`
       if (-c.sobra! >= SE_NOTA / 2) return `Con él haces ${c.hace} m: vas justo, a unos ${-c.sobra!} de llegar al centro.`
       return `Con él haces ${c.hace} m.`
-    case 'lejos': return `De uno no llegas. Con sus ${c.hace} m te quedarán unos ${c.queda} m${c.luego ? `: ${nombreDe(c.luego)}` : ''}.`
+    case 'lejos': return `De uno no llegas. Con sus ${c.hace} m te quedarán unos ${c.queda} m${c.luego ? `: ${nombrePalo(c.luego)}` : ''}.`
   }
 })
 
@@ -171,7 +170,7 @@ const notas = computed(() => {
       <DibujoCaddy entero :lado="84" />
       <section v-if="consejo" class="bocadillo consejo" aria-label="Palo recomendado" aria-live="polite">
         <p class="g-rotulo">{{ salida ? 'Para la salida' : 'Para este golpe' }}</p>
-        <h3>{{ nombreDe(consejo.palo) }}</h3>
+        <h3>{{ nombrePalo(consejo.palo) }}</h3>
         <p>{{ explicacion }}</p>
         <p v-if="consejo.mas || consejo.menos" class="otros">
           <span v-if="consejo.mas">Si pide más: <strong>{{ conMetros(consejo.mas) }}</strong></span>

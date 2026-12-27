@@ -22,6 +22,7 @@ import { describirApunte } from '../logica/texto'
 import { apunteDeTiros, cogioCalle, escribirTiros, leerTiros, resumenDe, type Tiro } from '../logica/tiros'
 import { claveGolpe, limpiarExtra, SIN_APUNTAR, type Apunte, type Extra, type Golpe, type Partida, type Salida } from '../logica/tipos'
 import { usarAlGreen } from '../utils/alGreen'
+import { palosDeLaBolsa } from '../logica/caddy'
 import { usarMapaDelCampo } from '../utils/mapaDelCampo'
 import AlbumMomentos from './AlbumMomentos.vue'
 import CaddyVirtual from './CaddyVirtual.vue'
@@ -328,6 +329,8 @@ function abrirHoja(id: string, modo?: 'total' | 'tiros') {
   hojaDe.value = id
 }
 const enHoja = computed(() => tabla.value.find(f => f.id === hojaDe.value))
+/** Los palos que lleva cada uno, para apuntarle los golpes */
+const palosDe = (id: string) => palosDeLaBolsa(store.datos.jugadores.find(j => j.id === id)?.perfil?.distancias)
 const hojaAbierta = computed({ get: () => !!enHoja.value, set: (abierta) => { if (!abierta) hojaDe.value = null } })
 const NUMEROS = Array.from({ length: 12 }, (_, i) => i + 1)
 const claseDe = (golpes: number) => {
@@ -473,7 +476,7 @@ watch(() => props.partida.id, () => { indice.value = Math.max(0, primeroSinAcaba
       </div>
     </template>
     <template v-if="enHoja && modoHoja === 'tiros'">
-      <GolpeAGolpe :tiros="enHoja.tiros" @cambia="ponerTiros(enHoja.id, $event)" />
+      <GolpeAGolpe :tiros="enHoja.tiros" :bolsa="palosDe(enHoja.id)" @cambia="ponerTiros(enHoja.id, $event)" />
       <div class="pie-hoja">
         <button class="g-enlace" @click="apuntar(enHoja.id, SIN_APUNTAR)"><IconoLinea nombre="papelera" :lado="18" /> Borrar este hoyo</button>
         <button class="g-boton bajo" @click="hojaDe = null">Listo</button>

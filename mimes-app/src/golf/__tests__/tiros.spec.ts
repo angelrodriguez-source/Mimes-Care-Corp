@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { apunteDeTiros, cogioCalle, escribirTiros, leerTiros, paloSugerido, resumenDe, usoDePalos } from '../logica/tiros'
+import { ANTES_ES, apunteDeTiros, cogioCalle, escribirTiros, leerTiros, nombrePalo, paloDe, PALOS, paloSugerido, resumenDe, usoDePalos } from '../logica/tiros'
 import { fundir, SIN_APUNTAR, type Partida } from '../logica/tipos'
 
 const tiros = (texto: string) => leerTiros(texto)
@@ -60,6 +60,28 @@ describe('golpe a golpe', () => {
     const suyo = { ...SIN_APUNTAR, extra: { tiros: 'Dr' } }
     expect(fundir(mio, suyo)).toBeNull()
     expect(fundir(mio, { ...SIN_APUNTAR, extra: { lobo: 'solo' } })?.extra).toEqual({ lobo: 'solo', tiros: 'Dc' })
+  })
+
+  it('cada palo tiene un id que cabe en lo apuntado, sin repetirse', () => {
+    const ids = PALOS.map(p => p.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const id of [...ids, ...Object.keys(ANTES_ES)]) expect(id).toMatch(/^[A-Z0-9]{1,2}$/)
+    expect(ids).toEqual(expect.arrayContaining(['M3', 'M5', 'M7', 'H3', '3', 'PW', '52', '56', '60']))
+    // Los de antes no se ofrecen, y el que hace de cada uno existe
+    for (const [antes, ahora] of Object.entries(ANTES_ES)) { expect(ids).not.toContain(antes); expect(ids).toContain(ahora) }
+  })
+
+  it('los palos con numero y grados se apuntan y se leen igual que los demas', () => {
+    const tiros = leerTiros('M3c.52g.PW.Po')
+    expect(tiros).toEqual([{ palo: 'M3', fin: 'c' }, { palo: '52', fin: 'g' }, { palo: 'PW' }, { palo: 'P', fin: 'o' }])
+    expect(escribirTiros(tiros)).toBe('M3c.52g.PW.Po')
+    expect([paloDe('M3'), paloDe('52'), nombrePalo('PW'), nombrePalo('56')]).toEqual(['Mad. 3', '52°', 'Pitching wedge', 'Wedge de 56°'])
+  })
+
+  it('lo apuntado con los palos de antes conserva su nombre', () => {
+    expect(leerTiros('Mc.Hr.Wg.Sb').map(t => nombrePalo(t.palo))).toEqual(['Madera', 'Híbrido', 'Wedge', 'Sand'])
+    expect(paloDe('S')).toBe('Sand')
+    expect(nombrePalo('ZZ')).toBe('ZZ')
   })
 
   it('resume como le va con cada palo', () => {
